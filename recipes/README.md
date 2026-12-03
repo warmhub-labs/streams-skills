@@ -1,8 +1,8 @@
 # Streams Scheduler Recipes
 
-Host-specific scheduler recipes that trigger Streams jobs against `@warmhub/streams-kit@^0.1.0`. The scheduler is only a trigger: judgment stays in each job's skill (`packages/streams-kit/skills/`) and the person's standing instructions in their graph.
+Host-specific scheduler recipes that trigger Streams jobs against `@warmhub/streams-kit@^0.1.0`. The scheduler is only a trigger: judgment stays in each job's skill and the person's standing instructions in their graph.
 
-These recipes are staged here alongside `packages/streams-kit/skills/` so they can move cleanly into the public `warmhub-labs/streams-skills` repository once it is created.
+These recipes and the skills beside them are mirrored to `warmhub-labs/streams-skills` with each kit release; install the skills from there with `npx skills add warmhub-labs/streams-skills -g`.
 
 ## How every recipe gates on `work-check`
 
@@ -21,7 +21,40 @@ Valid `--kind` values are `summary`, `topic-claim`, `placement`, `primer`, and `
 | `2` | Refused by a rule (bad input or config) | Stop and surface the refusal |
 | `1` | Unexpected error | Stop and surface the error |
 
-Inside a local clone of `warmhub-labs/Streams`, replace `npx -y @warmhub/streams-kit@^0.1.0` with `pnpm -s kit`.
+## The job command: the person's agent, with the skill
+
+The scheduler only wakes the person's own agent. The agent does the job, with the kit's tools and under the job's skill, exactly as it would in conversation, and the person can read and change what it was told. Never replace the agent with a script of your own that calls a model: the person cannot see or steer what such a script does.
+
+Fill `<job-command>` (`__JOB_COMMAND__` in the `launchd` template) with the agent product's own non-interactive command. Two that were run, with the published kit, on 3 December 2026:
+
+**Codex** (`codex exec`):
+
+```bash
+codex exec --skip-git-repo-check -s workspace-write \
+  -c sandbox_workspace_write.network_access=true \
+  --add-dir "$HOME/.cache/streams-kit" \
+  "Follow the streams-summarizer skill in scheduled mode against the graph in STREAMS_KIT_CONFIG. Stop when the cap in the person's standing instructions is reached. Report counts only."
+```
+
+Codex's sandbox needs network access for `npx` and the graph, and write access to the kit's text cache (`~/.cache/streams-kit/` by default, or the `cacheDir` in `kit.json`).
+
+**Claude Code** (`claude -p`):
+
+```bash
+claude -p "Follow the streams-summarizer skill in scheduled mode against the graph in STREAMS_KIT_CONFIG. Stop when the cap in the person's standing instructions is reached. Report counts only." \
+  --allowedTools "Bash(npx -y @warmhub/streams-kit@^0.1.0 *)" "Read" \
+  --add-dir "$HOME/.cache/streams-kit"
+```
+
+Change the skill name for the other jobs (`streams-topic-keeper`, `streams-list-keeper`, `streams-primer-keeper`), and `--kind` to match (`topic-claim`, `placement`, `primer`). The skills must already be installed for that agent (`npx skills add warmhub-labs/streams-skills -g`).
+
+## Setting up a schedule
+
+- **The person's word first.** Record it as a standing instruction (`instruction_set`, `appliesTo` set to the job) before loading any model-driven schedule, with the cap they gave.
+- **Kit files where they last.** `kit.json` and the token file stay in `~/.config/streams-kit/` (where `agent-token token` writes them), owner-only. Never in `/tmp`, a project folder or the scheduler's own file.
+- **A `PATH` that holds still.** Name the directories holding `node` (22 or later), `npx` and the agent's command. Not a version manager's per-shell path, which changes under the schedule.
+- **No logic in the scheduler file.** The scheduler runs `work-check`, then the agent's command. Anything more belongs in the skill, where the person can read it.
+- **Try it once by hand.** Run the job command in a terminal with the same `STREAMS_KIT_CONFIG` and watch it finish one item before loading the schedule.
 
 ## Standing rules for scheduled runs
 
@@ -38,9 +71,9 @@ Inside a local clone of `warmhub-labs/Streams`, replace `npx -y @warmhub/streams
 | Orca | [orca-bot/](orca-bot/README.md) | Proposes a scheduled Orca bot with `orca bot create --offer` (never edits `~/.orca/bots/<name>/`) |
 | Claude routines | [claude-routine/](claude-routine/README.md) | Routine prompt that runs `work-check` first and reads standing instructions before acting |
 
-## Proposed `warmhub-labs/streams-skills` repository layout
+## `warmhub-labs/streams-skills` layout
 
-When `warmhub-labs/streams-skills` (public) is created, this staging layout maps directly to it:
+The mirror lays these out as:
 
 ```text
 warmhub-labs/streams-skills/

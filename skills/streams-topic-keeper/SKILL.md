@@ -13,7 +13,7 @@ The outcome you are judged by: the person can find what they saved by subject; m
 
 ## What you may use
 
-Requires `@warmhub/streams-kit@^0.1.0`. Run the kit through `npx -y @warmhub/streams-kit@^0.1.0 <tool> '<json>'` (or `pnpm -s kit <tool> '<json>'` inside a local clone of `warmhub-labs/Streams`, or the same tools if your agent product was given them directly). For this job you need three:
+Requires `@warmhub/streams-kit@^0.1.0`. Run the kit through `npx -y @warmhub/streams-kit@^0.1.0 <tool> '<json>'` (or the same tools, if your agent product was given them directly). For this job you need three:
 
 | Tool | What it is for |
 |---|---|

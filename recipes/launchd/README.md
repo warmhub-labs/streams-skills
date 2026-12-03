@@ -11,8 +11,8 @@ Two `launchd` templates for macOS:
 2. Substitute the placeholders with owner-only local paths:
    - `__STREAMS_KIT_CONFIG__`: path to the schedule's `kit.json` (never a shared or repo-tracked file)
    - `__STREAMS_KIT_RUN_DIR__`: state directory for lock and `runs.jsonl` (e.g. `~/.local/state/streams-kit/<org>--<graph>`)
-   - `__PATH__`: `PATH` containing `node` and `npx` (and `pnpm` if running from a clone)
-   - For `com.warmhub.streams-job.plist.template`: `__WORK_KIND__` (`summary`, `topic-claim`, `placement`, or `primer`) and `__JOB_COMMAND__` (the command that invokes your agent with the matching job skill).
+   - `__PATH__`: `PATH` naming the directories that hold `node` (22 or later), `npx` and the agent's command, not a version manager's per-shell path
+   - For `com.warmhub.streams-job.plist.template`: `__WORK_KIND__` (`summary`, `topic-claim`, `placement`, or `primer`) and `__JOB_COMMAND__`, the agent's own command with the matching job skill ([the job command](../README.md#the-job-command-the-persons-agent-with-the-skill) gives Codex and Claude Code).
 3. Load only after the person has approved the schedule (for any model-driven job, their explicit word must first be recorded as a standing instruction):
 
 ```bash
@@ -24,5 +24,3 @@ To unload:
 ```bash
 launchctl bootout "gui/$(id -u)" ~/Library/LaunchAgents/com.warmhub.streams-acquisition.plist
 ```
-
-Inside a local clone of `warmhub-labs/Streams`, you can swap `npx -y @warmhub/streams-kit@^0.1.0 scheduled-run` for `pnpm -s kit:scheduled-run` with `WorkingDirectory` set to the clone root.
