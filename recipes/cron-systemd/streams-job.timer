@@ -1,0 +1,9 @@
+[Unit]
+Description=Hourly trigger for Streams scheduled job
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

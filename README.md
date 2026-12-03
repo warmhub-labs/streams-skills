@@ -1,0 +1,48 @@
+# Streams skills and scheduler recipes
+
+Agent skills and host scheduler recipes for [Streams](https://streams.warmhub.io), backed by [`@warmhub/streams-kit`](https://www.npmjs.com/package/@warmhub/streams-kit) (`^0.1.0`).
+
+> **Visibility:** Currently org-internal (`warmhub-labs`) while end-to-end testing completes; planned to go public once `@warmhub/streams-kit` is published.
+
+## Install
+
+Install with the universal `skills` CLI:
+
+```bash
+npx skills add warmhub-labs/streams-skills -g
+```
+
+Or target a specific agent (`claude-code`, `codex`, `antigravity`, `gemini-cli`):
+
+```bash
+npx skills add warmhub-labs/streams-skills -g --agent claude-code
+```
+
+Or paste one line into your agent:
+
+```text
+Install the Streams skill from github.com/warmhub-labs/streams-skills and connect it to my graph <org>/streams.capture
+```
+
+## Skills (`skills/`)
+
+Every skill requires `@warmhub/streams-kit@^0.1.0`, reads the person's standing instructions for its job and for `everything` before acting, treats outside text under `untrusted` strictly as data, and never runs the person's acts (`kit.person.*`) in `scheduled` mode.
+
+| Skill | Directory | Purpose |
+|---|---|---|
+| `streams-onboarding` | `skills/streams-onboarding/SKILL.md` | Interactive setup, standing instructions by talking (`instructions_list`, `instruction_set`, `instruction_withdraw`), initial lists, and topic vocabulary |
+| `streams-summarizer` | `skills/streams-summarizer/SKILL.md` | Writes one grounded summary per saved resource from its full text while in hand |
+| `streams-topic-keeper` | `skills/streams-topic-keeper/SKILL.md` | Claims adopted topics for saved items |
+| `streams-list-keeper` | `skills/streams-list-keeper/SKILL.md` | Places inbox saved items on open attention lists and removes finished items |
+| `streams-primer-keeper` | `skills/streams-primer-keeper/SKILL.md` | Researches and maintains one primer (`Primer`) per adopted topic |
+| `streams-composite-summarizer` | `skills/streams-composite-summarizer/SKILL.md` | Combines related saved items into a grounded `Brief` synthesis |
+
+## Scheduler recipes (`recipes/`)
+
+Schedulers are only triggers: every model-driven recipe runs `npx -y @warmhub/streams-kit@^0.1.0 work-check --kind <kind>` first (exit `0` = work left, exit `10` = none) and stops without spending model tokens when nothing is left. Only the non-model scheduled run (`enrich_resources`, `acquire_text`, `fill_titles`) runs on a clock without the person's word; scheduling any model-driven job requires the person's explicit word recorded as a standing instruction.
+
+See [`recipes/README.md`](recipes/README.md) for:
+- [`recipes/launchd/`](recipes/launchd/README.md) — macOS `launchd` templates
+- [`recipes/cron-systemd/`](recipes/cron-systemd/README.md) — Linux/macOS `cron` and `systemd` timer/service templates
+- [`recipes/orca-bot/`](recipes/orca-bot/README.md) — Orca bot proposal recipe (`orca bot create --offer`)
+- [`recipes/claude-routine/`](recipes/claude-routine/README.md) — Claude routine prompt recipe

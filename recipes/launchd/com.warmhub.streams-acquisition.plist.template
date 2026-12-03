@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>Label</key>
+    <string>com.warmhub.streams-acquisition</string>
+
+    <key>ProgramArguments</key>
+    <array>
+      <string>/usr/bin/env</string>
+      <string>npx</string>
+      <string>-y</string>
+      <string>@warmhub/streams-kit@^0.1.0</string>
+      <string>scheduled-run</string>
+    </array>
+
+    <key>StartInterval</key>
+    <integer>3600</integer>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+      <key>PATH</key>
+      <string>__PATH__</string>
+      <key>STREAMS_KIT_CONFIG</key>
+      <string>__STREAMS_KIT_CONFIG__</string>
+      <key>STREAMS_KIT_RUN_DIR</key>
+      <string>__STREAMS_KIT_RUN_DIR__</string>
+      <key>STREAMS_KIT_NOTIFY</key>
+      <string>on</string>
+    </dict>
+  </dict>
+</plist>

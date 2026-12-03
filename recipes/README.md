@@ -1,0 +1,72 @@
+# Streams Scheduler Recipes
+
+Host-specific scheduler recipes that trigger Streams jobs against `@warmhub/streams-kit@^0.1.0`. The scheduler is only a trigger: judgment stays in each job's skill (`packages/streams-kit/skills/`) and the person's standing instructions in their graph.
+
+These recipes are staged here alongside `packages/streams-kit/skills/` so they can move cleanly into the public `warmhub-labs/streams-skills` repository once it is created.
+
+## How every recipe gates on `work-check`
+
+Before starting a model-driven job, every scheduler recipe runs the side-effect-free precheck:
+
+```bash
+STREAMS_KIT_CONFIG=<path/to/kit.json> npx -y @warmhub/streams-kit@^0.1.0 work-check --kind <kind>
+```
+
+Valid `--kind` values are `summary`, `topic-claim`, `placement`, `primer`, and `text`. `work-check` prints counts only (never a saved item's name, title, or locator) and exits with:
+
+| Exit status | Meaning | What the scheduler recipe does |
+|---|---|---|
+| `0` | Work is left (`doable + stale > 0`) | Start the job |
+| `10` | No work is left | Stop cleanly; spend no model tokens |
+| `2` | Refused by a rule (bad input or config) | Stop and surface the refusal |
+| `1` | Unexpected error | Stop and surface the error |
+
+Inside a local clone of `warmhub-labs/Streams`, replace `npx -y @warmhub/streams-kit@^0.1.0` with `pnpm -s kit`.
+
+## Standing rules for scheduled runs
+
+- **No person acts on a schedule.** A scheduled run never carries the person's acts (`kit.person.*` is refused in `scheduled` mode; `vocabulary_set`, `instruction_set`, `list_set`, `claim_reject`, `primer_set` require the person in conversation).
+- **Non-model scheduled run vs. model-driven jobs.** Only the three non-model enrichment passes (`enrich_resources`, `acquire_text`, `fill_titles`, invoked via `scheduled-run`) run on a clock without the person's word. Scheduling any model-driven job (`summarizer`, `topic-keeper`, `list-keeper`, `primer-keeper`, `composite-summarizer`) requires the person's explicit word recorded as a standing instruction in their graph.
+- **No secrets or standing instructions in logs.** Never print tokens, `STREAMS_KIT_CONFIG` contents, verbatim standing instructions, saved item titles, or record names in scheduler logs.
+
+## Recipes
+
+| Host | Directory | Purpose |
+|---|---|---|
+| macOS `launchd` | [launchd/](launchd/README.md) | Non-model hourly `scheduled-run` and `work-check`-gated job templates |
+| Linux / Unix `cron` & `systemd` | [cron-systemd/](cron-systemd/README.md) | Crontab line and user `systemd` service + timer gated by `work-check` |
+| Orca | [orca-bot/](orca-bot/README.md) | Proposes a scheduled Orca bot with `orca bot create --offer` (never edits `~/.orca/bots/<name>/`) |
+| Claude routines | [claude-routine/](claude-routine/README.md) | Routine prompt that runs `work-check` first and reads standing instructions before acting |
+
+## Proposed `warmhub-labs/streams-skills` repository layout
+
+When `warmhub-labs/streams-skills` (public) is created, this staging layout maps directly to it:
+
+```text
+warmhub-labs/streams-skills/
+├── README.md
+├── skills/
+│   ├── streams-onboarding/SKILL.md
+│   ├── streams-summarizer/SKILL.md
+│   ├── streams-topic-keeper/SKILL.md
+│   ├── streams-list-keeper/SKILL.md
+│   ├── streams-primer-keeper/SKILL.md
+│   └── streams-composite-summarizer/SKILL.md
+└── recipes/
+    ├── README.md
+    ├── launchd/
+    │   ├── README.md
+    │   ├── com.warmhub.streams-acquisition.plist.template
+    │   └── com.warmhub.streams-job.plist.template
+    ├── cron-systemd/
+    │   ├── README.md
+    │   ├── streams-job.cron
+    │   ├── streams-job.service
+    │   └── streams-job.timer
+    ├── orca-bot/
+    │   ├── README.md
+    │   └── propose-bot.sh.template
+    └── claude-routine/
+        ├── README.md
+        └── routine-prompt.md
+```

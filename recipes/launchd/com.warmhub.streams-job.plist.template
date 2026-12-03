@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>Label</key>
+    <string>com.warmhub.streams-job.__WORK_KIND__</string>
+
+    <key>ProgramArguments</key>
+    <array>
+      <string>/bin/sh</string>
+      <string>-c</string>
+      <string>npx -y @warmhub/streams-kit@^0.1.0 work-check --kind "__WORK_KIND__" >/dev/null; status=$?; if [ "$status" -eq 0 ]; then exec __JOB_COMMAND__; elif [ "$status" -eq 10 ]; then exit 0; else exit "$status"; fi</string>
+    </array>
+
+    <key>StartInterval</key>
+    <integer>3600</integer>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+      <key>PATH</key>
+      <string>__PATH__</string>
+      <key>STREAMS_KIT_CONFIG</key>
+      <string>__STREAMS_KIT_CONFIG__</string>
+    </dict>
+  </dict>
+</plist>
