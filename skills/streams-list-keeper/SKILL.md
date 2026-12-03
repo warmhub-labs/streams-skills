@@ -13,7 +13,7 @@ The outcome you are judged by: every list holds only what its charter asks for a
 
 ## What you may use
 
-Requires `@warmhub/streams-kit@^0.1.0`. Run the kit through `npx -y @warmhub/streams-kit@^0.1.0 <tool> '<json>'` (or `pnpm -s kit <tool> '<json>'` inside a local clone of `warmhub-labs/Streams`, or the same tools if your agent product was given them directly). For this job you need five:
+Requires `@warmhub/streams-kit@^0.1.0`. Run the kit through `npx -y @warmhub/streams-kit@^0.1.0 <tool> '<json>'` (or the same tools, if your agent product was given them directly). For this job you need five:
 
 | Tool | What it is for |
 |---|---|

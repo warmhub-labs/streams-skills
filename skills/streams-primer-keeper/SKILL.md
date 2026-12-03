@@ -17,7 +17,7 @@ The outcome you are judged by: a fresh agent finds the primer from a plain cue; 
 
 ## What you may use
 
-Requires `@warmhub/streams-kit@^0.1.0`. For the graph, only the kit's tools, through `npx -y @warmhub/streams-kit@^0.1.0 <tool> '<json>'` (or `pnpm -s kit <tool> '<json>'` inside a local clone of `warmhub-labs/Streams`, or the same tools if your agent product was given them directly). For this job you need six. For the research, your agent product's own web search and page reads; the kit has none.
+Requires `@warmhub/streams-kit@^0.1.0`. For the graph, only the kit's tools, through `npx -y @warmhub/streams-kit@^0.1.0 <tool> '<json>'` (or the same tools, if your agent product was given them directly). For this job you need six. For the research, your agent product's own web search and page reads; the kit has none.
 
 In Code Mode (`@warmhub/streams-kit`), start by reading standing instructions with `kit.read.context({ scope: "primer-keeper" })` (returns standing instructions for `"primer-keeper"` and `"everything"`), and read full source texts chunk-by-chunk via `kit.content.read` (`section`, `outlineOnly`) instead of stopping at the 64 KB stored extract when deeper reading is needed.
 
