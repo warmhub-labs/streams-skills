@@ -1,6 +1,6 @@
 ---
 name: streams-onboarding
-version: 0.4.0
+version: 0.5.0
 kit: "@warmhub/streams-kit@^0.1.0"
 description: Set up Streams for a person, with them, in conversation, and carry their standing instructions for any job. Use when a person asks you to set up or tune their Streams, or to keep, show, change or withdraw a standing instruction for a job. Gets @warmhub/streams-kit ready, makes your agent token for their capture graph under their own WarmHub sign-in, asks the first three questions (your time, what you are working on, your subjects), keeps their answers in their own words, proposes a list for each thing they are working on, and proposes a short topic vocabulary for them to edit. The person must be in the conversation; never run on a schedule.
 ---
@@ -17,25 +17,25 @@ Skip any step that is already done; a second run of this skill usually starts at
 
 1. **The kit.** This skill requires `@warmhub/streams-kit@^0.1.0`, published on npm. Every kit command runs as `npx -y @warmhub/streams-kit@^0.1.0 <command>` from any folder, with no repository to clone; it needs Node 22 or later (`node --version`). If Node is missing or older, ask the person to install a current one, and go on when `node --version` says 22 or more.
 
-2. **Their WarmHub sign-in.** `wh auth status -P prod` says whether they are signed in. If `wh` is missing, `npm install -g @warmhub/cli`. If they are not signed in, ask them to run `wh auth login -P prod` themselves: it opens their browser. You never see or handle their sign-in.
+2. **Their WarmHub sign-in.** If `wh` is missing, `npm install -g @warmhub/cli`. `wh auth status` lists every sign-in on this machine, each a named profile with the address it signs in to; Streams' graphs are at `https://api.warmhub.ai/`. If only one profile points there, use it. If several do, ask the person which is theirs for Streams and name them; do not guess, and do not take `prod` for granted. If none does, ask them to run `wh auth login -P prod` themselves: it opens their browser. Use the chosen profile (`<profile>` below) on every `wh` command, as `-P <profile>`, and on every `agent-token` command, as `WARMHUB_PROFILE=<profile>`. You never see or handle their sign-in.
 
-3. **Their capture graph.** If they gave you a graph, as Start here's line does (`<org>/<graph>`, usually `<org>/streams.capture`), use it. Otherwise it is `streams.capture` in their personal org, which Streams made at their first sign-in to `https://streams.warmhub.io`; if they have never signed in there, ask them to do that first. Say the graph back to them and go on only when they agree it is theirs. Write to no other graph.
+3. **Their capture graph.** If they gave you a graph, as Start here's line does (`<org>/<graph>`, usually `<org>/streams.capture`), use it. Otherwise it is `streams.capture` in their personal org, which Streams made at their first sign-in to `https://streams.warmhub.io`; if they have never signed in there, ask them to do that first. Check that the profile reaches it: `wh graph view <org>/<graph> -P <profile> --json`. If it is not found, the graph is almost always there under another sign-in: go back to step 2 and ask which profile it is. Never offer to make the graph. Say the graph back to them and go on only when they agree it is theirs. Write to no other graph.
 
 4. **Your token.** You act through a service account of your own in their org, with the editor role, and one token of it that reads and writes this graph and nothing else. Tell them that, and that with it you may write whatever they may, and that the kit holds you to what its rules allow. Ask how many days it should last: 1 to 365, and it cannot be renewed, so they mint again when it ends. Thirty is a reasonable start. Then, with `<org>` and `<graph>` from step 3:
 
    ```
-   npx -y @warmhub/streams-kit@^0.1.0 agent-token account --org <org> --graph <graph> --agent streams-agent
+   WARMHUB_PROFILE=<profile> npx -y @warmhub/streams-kit@^0.1.0 agent-token account --org <org> --graph <graph> --agent streams-agent
    ```
 
    ```
-   npx -y @warmhub/streams-kit@^0.1.0 agent-token token --org <org> --graph <graph> --agent streams-agent --person-name "<the name they go by>" --days <their answer>
+   WARMHUB_PROFILE=<profile> npx -y @warmhub/streams-kit@^0.1.0 agent-token token --org <org> --graph <graph> --agent streams-agent --person-name "<the name they go by>" --days <their answer>
    ```
 
    The second writes the token to `~/.config/streams-kit/agent-token` and the kit's configuration to `~/.config/streams-kit/kit.json` (under `XDG_CONFIG_HOME` when that is set), and prints the token's name, reach and expiry, never the token. Never open, read or print the token file. Keep both files there: never in `/tmp` or a project folder, where they are lost or shared. If it refuses because a token already exists: when `~/.config/streams-kit/kit.json` on this machine names this graph, that token is yours until it expires, so go on. Otherwise it was minted on another machine, which WarmHub still knows: tell the person the date it ends, and either set up there, or, if they agree, use another `--agent` name here (run `account` with it first). To end a token early, run `npx -y @warmhub/streams-kit@^0.1.0 agent-token retire` with the same `--org`, `--graph` and `--agent` on the machine that minted it; it also deletes the service account, so run `account` again before minting another.
 
 5. **Check.** `npx -y @warmhub/streams-kit@^0.1.0 health '{}'` reads the graph with your token and changes nothing. Counts of zero are right for a new graph. A refusal means the token or the graph is wrong: stop and tell them what it said.
 
-6. **The other skills and scheduler recipes.** The Streams skills and the scheduler recipes (for `launchd`, cron or systemd, Orca bots, and Claude routines) are in `github.com/warmhub-labs/streams-skills`. If the person's agent does not have the job skills yet, `npx skills add warmhub-labs/streams-skills -g` installs them (add `--agent <name>` for one agent product). Tell the person they are there, then ask the first question.
+6. **The other skills and scheduler recipes.** The Streams skills and the scheduler recipes (for `launchd`, cron or systemd, Orca bots, and Claude routines) are in `github.com/warmhub-labs/streams-skills`. Run `npx skills add warmhub-labs/streams-skills -g -y` every time, even when the skills seem to be there: it installs them, or replaces older copies with the current ones (add `--agent <name>` for one agent product). Then check the `version:` of each Streams skill your agent product actually loads against the one in the repository. A copy it loads from somewhere that command did not write (for Codex, `~/.codex/skills/`, beside `~/.agents/skills/`) stays old: tell the person where it is and that it is older, and ask before replacing it. Tell the person the skills are there, then ask the first question.
 
 ## What you may use
 
@@ -79,7 +79,7 @@ npx -y @warmhub/streams-kit@^0.1.0 instruction_set '{"personSaid":"<their words 
 Each answer can become a list they keep. For each one, propose a list whose charter is that answer, by naming the instruction you just kept. You never write a charter; the tool copies their words:
 
 ```
-npx -y @warmhub/streams-kit@^0.1.0 list_propose '{"job":"onboarding","skillVersion":"0.4.0","model":"<the model you are>","label":"<two or three words>","instruction":"instruction/working-on-<the same words>","bound":7}'
+npx -y @warmhub/streams-kit@^0.1.0 list_propose '{"job":"onboarding","skillVersion":"0.5.0","model":"<the model you are>","label":"<two or three words>","instruction":"instruction/working-on-<the same words>","bound":7}'
 ```
 
 A proposed list holds nothing. Show them each one, its label, its charter and its bound, and ask which to open and how many items each should hold at most. A list is a selection, so the bound is small; seven is a starting point, not a rule. Carry what they say, one call each:
@@ -104,7 +104,7 @@ A list they did not speak about stays proposed. Do not open it for them.
 3. Propose a **short** vocabulary: five to twelve topics for a few hundred saved items, fewer for fewer. Each needs a label of two or three words and a boundary sentence saying what is in and what is out. Prefer subjects that hold several saved items of more than one kind (a paper, a talk about it, a repository) over one-off labels. Use their answer and what they are working on before your own reading. Propose each one:
 
    ```
-   npx -y @warmhub/streams-kit@^0.1.0 topic_propose '{"job":"onboarding","skillVersion":"0.4.0","model":"<the model you are>","label":"…","boundary":"…"}'
+   npx -y @warmhub/streams-kit@^0.1.0 topic_propose '{"job":"onboarding","skillVersion":"0.5.0","model":"<the model you are>","label":"…","boundary":"…"}'
    ```
 
    Each answer gives the topic's slug in `topic`. Use that slug from here on; do not work one out from the label.
