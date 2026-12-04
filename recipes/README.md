@@ -46,7 +46,9 @@ claude -p "Follow the streams-summarizer skill in scheduled mode against the gra
   --add-dir "$HOME/.cache/streams-kit"
 ```
 
-Change the skill name for the other jobs (`streams-topic-keeper`, `streams-list-keeper`, `streams-primer-keeper`), and `--kind` to match (`topic-claim`, `placement`, `primer`). The skills must already be installed for that agent (`npx skills add warmhub-labs/streams-skills -g`).
+Change the skill name for the other jobs (`streams-topic-keeper`, `streams-list-keeper`, `streams-primer-keeper`), and `--kind` to match (`topic-claim`, `placement`, `primer`). The skills must already be installed for that agent (`npx skills add warmhub-labs/streams-skills -g -y`).
+
+**Name the installed skill; do not copy it.** The job command names the skill as the agent has it installed, so `npx skills add warmhub-labs/streams-skills -g -y` updates what every later run follows. Do not copy a `SKILL.md` next to the schedule and point the prompt at the copy: a copy never gets fixes, and the person cannot tell which version their schedule runs. The skill version each run followed is in its writes (`skillVersion`).
 
 ## Setting up a schedule
 
