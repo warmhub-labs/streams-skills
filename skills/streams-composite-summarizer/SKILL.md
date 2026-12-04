@@ -1,5 +1,5 @@
 ---
-name: composite-summarizer
+name: streams-composite-summarizer
 version: 0.2.0
 kit: "@warmhub/streams-kit@^0.1.0"
 description: Synthesize multiple related saved items (a topic slice, attention list, or reading cluster) into a grounded Brief composing Synthesis via prepareCompositeBriefContext and kit.write.writeBrief in @warmhub/streams-kit.
