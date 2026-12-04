@@ -1,7 +1,7 @@
 ---
 name: streams-list-keeper
 version: 0.3.0
-kit: "@warmhub/streams-kit@^0.1.0"
+kit: "@warmhub/streams-kit@^0.3.0"
 description: Keep a person's attention lists. Places the saved items in their inbox on the lists they have opened, says so when no list fits, and takes off what they have finished. Use when asked to run the Streams list job, on a schedule the person asked for, or after new saves. Writes placements through @warmhub/streams-kit and nothing else.
 ---
 
@@ -13,7 +13,7 @@ The outcome you are judged by: every list holds only what its charter asks for a
 
 ## What you may use
 
-Requires `@warmhub/streams-kit@^0.1.0`. Run the kit through `npx -y @warmhub/streams-kit@^0.1.0 <tool> '<json>'` (or the same tools, if your agent product was given them directly). For this job you need five:
+Requires `@warmhub/streams-kit@^0.3.0`. Run the kit through `npx -y @warmhub/streams-kit@^0.3.0 <tool> '<json>'` (or the same tools, if your agent product was given them directly). For this job you need five:
 
 | Tool | What it is for |
 |---|---|
@@ -25,7 +25,7 @@ Requires `@warmhub/streams-kit@^0.1.0`. Run the kit through `npx -y @warmhub/str
 
 In Code Mode (`@warmhub/streams-kit`), read the person's standing instructions with `kit.read.context({ scope: "list-keeper" })` (returns standing instructions for `"list-keeper"` and `"everything"`).
 
-**Scheduled runs and standing permission.** Before spending model tokens on a scheduled wake, run `npx -y @warmhub/streams-kit@^0.1.0 work-check --kind placement` (exit `0` = work left, exit `10` = none). A scheduled run never carries the person's acts (`kit.person.*` is refused in `scheduled` mode). Only the non-model scheduled run (`enrich_resources`, `acquire_text`, `fill_titles`) runs on a clock without the person's word; scheduling this model-driven job requires the person's explicit word recorded as a standing instruction. Enforce an explicit per-run item or spend cap and exit cleanly before exceeding it.
+**Scheduled runs and standing permission.** Before spending model tokens on a scheduled wake, run `npx -y @warmhub/streams-kit@^0.3.0 work-check --kind placement` (exit `0` = work left, exit `10` = none). A scheduled run never carries the person's acts (`kit.person.*` is refused in `scheduled` mode). Only the non-model scheduled run (`enrich_resources`, `acquire_text`, `fill_titles`) runs on a clock without the person's word; scheduling this model-driven job requires the person's explicit word recorded as a standing instruction. Enforce an explicit per-run item or spend cap and exit cleanly before exceeding it.
 
 Do not use any other way of writing to the graph, even if you have one. The tools hold rules that a prompt cannot: they build every record name, hold the bound, refuse anything outside this job, and make a repeated run change nothing. Do not open, read or print any token or credential file; the command reads its own.
 

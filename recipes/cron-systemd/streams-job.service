@@ -5,4 +5,4 @@ Description=Streams scheduled job (work-check gated)
 Type=oneshot
 Environment=STREAMS_KIT_CONFIG=/path/to/kit.json
 # Replace --kind (summary|topic-claim|placement|primer) and <job-command>.
-ExecStart=/bin/sh -c 'npx -y @warmhub/streams-kit@^0.1.0 work-check --kind summary >/dev/null; s=$?; if [ "$s" -eq 0 ]; then exec <job-command>; elif [ "$s" -eq 10 ]; then exit 0; else exit "$s"; fi'
+ExecStart=/bin/sh -c 'npx -y @warmhub/streams-kit@^0.3.0 work-check --kind summary >/dev/null; s=$?; if [ "$s" -eq 0 ]; then exec <job-command>; elif [ "$s" -eq 10 ]; then exit 0; else exit "$s"; fi'

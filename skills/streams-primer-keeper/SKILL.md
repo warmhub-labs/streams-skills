@@ -1,7 +1,7 @@
 ---
 name: streams-primer-keeper
 version: 0.9.0
-kit: "@warmhub/streams-kit@^0.1.0"
+kit: "@warmhub/streams-kit@^0.3.0"
 description: Keep a person's primers. For a topic in their vocabulary, researches the public web's leading sources and writes one short explanation an agent starting work can find and use, augmented by what they saved, and revises it when they dispute it or the topic outgrows it. Use when asked to run the Streams primer job, to write or revise a primer, or on a schedule the person asked for. Writes to the graph through @warmhub/streams-kit and nothing else.
 ---
 
@@ -17,11 +17,11 @@ The outcome you are judged by: a fresh agent finds the primer from a plain cue; 
 
 ## What you may use
 
-Requires `@warmhub/streams-kit@^0.1.0`. For the graph, only the kit's tools, through `npx -y @warmhub/streams-kit@^0.1.0 <tool> '<json>'` (or the same tools, if your agent product was given them directly). For this job you need six. For the research, your agent product's own web search and page reads; the kit has none.
+Requires `@warmhub/streams-kit@^0.3.0`. For the graph, only the kit's tools, through `npx -y @warmhub/streams-kit@^0.3.0 <tool> '<json>'` (or the same tools, if your agent product was given them directly). For this job you need six. For the research, your agent product's own web search and page reads; the kit has none.
 
 In Code Mode (`@warmhub/streams-kit`), start by reading standing instructions with `kit.read.context({ scope: "primer-keeper" })` (returns standing instructions for `"primer-keeper"` and `"everything"`), and read full source texts chunk-by-chunk via `kit.content.read` (`section`, `outlineOnly`) instead of stopping at the 64 KB stored extract when deeper reading is needed.
 
-**Scheduled runs and standing permission.** Before spending model tokens on a scheduled wake, run `npx -y @warmhub/streams-kit@^0.1.0 work-check --kind primer` (exit `0` = work left, exit `10` = none). A scheduled run never carries the person's acts (`primer_set` and `kit.person.*` are refused in `scheduled` mode and require the person in conversation). Only the non-model scheduled run (`enrich_resources`, `acquire_text`, `fill_titles`) runs on a clock without the person's word; scheduling this model-driven job requires the person's explicit word recorded as a standing instruction.
+**Scheduled runs and standing permission.** Before spending model tokens on a scheduled wake, run `npx -y @warmhub/streams-kit@^0.3.0 work-check --kind primer` (exit `0` = work left, exit `10` = none). A scheduled run never carries the person's acts (`primer_set` and `kit.person.*` are refused in `scheduled` mode and require the person in conversation). Only the non-model scheduled run (`enrich_resources`, `acquire_text`, `fill_titles`) runs on a clock without the person's word; scheduling this model-driven job requires the person's explicit word recorded as a standing instruction.
 
 | Tool | What it is for |
 |---|---|

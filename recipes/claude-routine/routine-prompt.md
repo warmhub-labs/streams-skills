@@ -1,8 +1,8 @@
-Run a scheduled Streams `<skill-name>` wake using `@warmhub/streams-kit@^0.1.0`:
+Run a scheduled Streams `<skill-name>` wake using `@warmhub/streams-kit@^0.3.0`:
 
 1. First run the side-effect-free precheck:
    ```sh
-   STREAMS_KIT_CONFIG=<path/to/kit.json> npx -y @warmhub/streams-kit@^0.1.0 work-check --kind <work-kind>
+   STREAMS_KIT_CONFIG=<path/to/kit.json> npx -y @warmhub/streams-kit@^0.3.0 work-check --kind <work-kind>
    ```
    - If the command exits `10` (no work left), stop immediately and report `no work left`.
    - If the command exits `2` or `1`, stop and report the exit status without printing secrets or config contents.

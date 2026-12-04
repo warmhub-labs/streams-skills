@@ -1,20 +1,20 @@
 ---
 name: streams-composite-summarizer
 version: 0.2.0
-kit: "@warmhub/streams-kit@^0.1.0"
+kit: "@warmhub/streams-kit@^0.3.0"
 description: Synthesize multiple related saved items (a topic slice, attention list, or reading cluster) into a grounded Brief composing Synthesis via prepareCompositeBriefContext and kit.write.writeBrief in @warmhub/streams-kit.
 ---
 
 # Composite Summarizer (`Brief` Synthesis)
 
-Use this skill in Code Mode with `@warmhub/streams-kit@^0.1.0` when combining several saved items into one persistent, human-auditable `Brief` (`composite-summary`, `comparison`, `reading-route`, or `research-note`). A `Brief` composes `Synthesis`, sits alongside primers on `Topic` / `AttentionList` / anchor saved items, and is scoped per `authorLane`.
+Use this skill in Code Mode with `@warmhub/streams-kit@^0.3.0` when combining several saved items into one persistent, human-auditable `Brief` (`composite-summary`, `comparison`, `reading-route`, or `research-note`). A `Brief` composes `Synthesis`, sits alongside primers on `Topic` / `AttentionList` / anchor saved items, and is scoped per `authorLane`.
 
 ## Requirements and Capabilities
 
-- Package: `@warmhub/streams-kit@^0.1.0` (`import { prepareCompositeBriefContext, runKit } from "@warmhub/streams-kit"`, or `npx -y @warmhub/streams-kit@^0.1.0 ...` for CLI prechecks).
+- Package: `@warmhub/streams-kit@^0.3.0` (`import { prepareCompositeBriefContext, runKit } from "@warmhub/streams-kit"`, or `npx -y @warmhub/streams-kit@^0.3.0 ...` for CLI prechecks).
 - `capabilities.writeKinds` must include `"synthesis"`.
 - Target must be a live non-retired `Topic`, live non-closed `AttentionList`, or saved item of the person (`isTopicName`, `isListName`, or `isSavedItemName`).
-- **Scheduled runs and standing permission:** A scheduled run never carries the person's acts (`kit.person.*` is refused in `scheduled` mode). Only the non-model scheduled run (`enrich_resources`, `acquire_text`, `fill_titles`) runs on a clock without the person's word; scheduling this model-driven job requires the person's explicit word recorded as a standing instruction. Gate scheduled runs with `npx -y @warmhub/streams-kit@^0.1.0 work-check --kind summary` or `--kind primer` (exit `0` = work left, exit `10` = none) before spending model tokens.
+- **Scheduled runs and standing permission:** A scheduled run never carries the person's acts (`kit.person.*` is refused in `scheduled` mode). Only the non-model scheduled run (`enrich_resources`, `acquire_text`, `fill_titles`) runs on a clock without the person's word; scheduling this model-driven job requires the person's explicit word recorded as a standing instruction. Gate scheduled runs with `npx -y @warmhub/streams-kit@^0.3.0 work-check --kind summary` or `--kind primer` (exit `0` = work left, exit `10` = none) before spending model tokens.
 
 ## Workflow (Standing Instructions -> System 0 Gathering -> System 2 Synthesis -> Validated Write)
 
