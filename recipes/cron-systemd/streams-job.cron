@@ -1,6 +1,6 @@
 # Non-model enrichment chain (hourly, lock-protected inside scheduled-run):
-0 * * * * STREAMS_KIT_CONFIG=/path/to/kit.json npx -y @warmhub/streams-kit@^0.1.0 scheduled-run >/dev/null
+0 * * * * STREAMS_KIT_CONFIG=/path/to/kit.json npx -y @warmhub/streams-kit@^0.3.0 scheduled-run >/dev/null
 
 # Model-driven job (only after the person records a standing instruction for it).
 # Runs work-check first: exit 0 = work left, exit 10 = none (skip cleanly).
-15 * * * * /bin/sh -c 'STREAMS_KIT_CONFIG=/path/to/kit.json npx -y @warmhub/streams-kit@^0.1.0 work-check --kind summary >/dev/null; s=$?; [ "$s" -eq 0 ] && exec <job-command>; [ "$s" -eq 10 ] && exit 0; exit "$s"'
+15 * * * * /bin/sh -c 'STREAMS_KIT_CONFIG=/path/to/kit.json npx -y @warmhub/streams-kit@^0.3.0 work-check --kind summary >/dev/null; s=$?; [ "$s" -eq 0 ] && exec <job-command>; [ "$s" -eq 10 ] && exit 0; exit "$s"'

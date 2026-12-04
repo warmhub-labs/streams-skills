@@ -1,6 +1,6 @@
 # Streams Scheduler Recipes
 
-Host-specific scheduler recipes that trigger Streams jobs against `@warmhub/streams-kit@^0.1.0`. The scheduler is only a trigger: judgment stays in each job's skill and the person's standing instructions in their graph.
+Host-specific scheduler recipes that trigger Streams jobs against `@warmhub/streams-kit@^0.3.0`. The scheduler is only a trigger: judgment stays in each job's skill and the person's standing instructions in their graph.
 
 These recipes and the skills beside them are mirrored to `warmhub-labs/streams-skills` with each kit release; install the skills from there with `npx skills add warmhub-labs/streams-skills -g`.
 
@@ -9,7 +9,7 @@ These recipes and the skills beside them are mirrored to `warmhub-labs/streams-s
 Before starting a model-driven job, every scheduler recipe runs the side-effect-free precheck:
 
 ```bash
-STREAMS_KIT_CONFIG=<path/to/kit.json> npx -y @warmhub/streams-kit@^0.1.0 work-check --kind <kind>
+STREAMS_KIT_CONFIG=<path/to/kit.json> npx -y @warmhub/streams-kit@^0.3.0 work-check --kind <kind>
 ```
 
 Valid `--kind` values are `summary`, `topic-claim`, `placement`, `primer`, and `text`. `work-check` prints counts only (never a saved item's name, title, or locator) and exits with:
@@ -42,7 +42,7 @@ Codex's sandbox needs network access for `npx` and the graph, and write access t
 
 ```bash
 claude -p "Follow the streams-summarizer skill in scheduled mode against the graph in STREAMS_KIT_CONFIG. Stop when the cap in the person's standing instructions is reached. Report counts only." \
-  --allowedTools "Bash(npx -y @warmhub/streams-kit@^0.1.0 *)" "Read" \
+  --allowedTools "Bash(npx -y @warmhub/streams-kit@^0.3.0 *)" "Read" \
   --add-dir "$HOME/.cache/streams-kit"
 ```
 

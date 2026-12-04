@@ -2,7 +2,7 @@
 
 Two `launchd` templates for macOS:
 
-- [`com.warmhub.streams-acquisition.plist.template`](com.warmhub.streams-acquisition.plist.template): hourly non-model scheduled run (`enrich_resources`, `acquire_text`, `fill_titles` via `npx -y @warmhub/streams-kit@^0.1.0 scheduled-run`). Keeps its own lock and run line.
+- [`com.warmhub.streams-acquisition.plist.template`](com.warmhub.streams-acquisition.plist.template): hourly non-model scheduled run (`enrich_resources`, `acquire_text`, `fill_titles` via `npx -y @warmhub/streams-kit@^0.3.0 scheduled-run`). Keeps its own lock and run line.
 - [`com.warmhub.streams-job.plist.template`](com.warmhub.streams-job.plist.template): gates any model-driven job on `work-check` first (exit `0` = work left, exit `10` = none) and runs the job command only when exit status is `0`.
 
 ## Setup

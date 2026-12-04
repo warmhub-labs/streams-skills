@@ -1,6 +1,6 @@
 # Claude Routine Scheduler Recipe
 
-Runs a Streams job from a Claude routine, gating every wake on `@warmhub/streams-kit@^0.1.0 work-check` (exit `0` = work left, exit `10` = none) before reading standing instructions and doing the job.
+Runs a Streams job from a Claude routine, gating every wake on `@warmhub/streams-kit@^0.3.0 work-check` (exit `0` = work left, exit `10` = none) before reading standing instructions and doing the job.
 
 ## Setup
 

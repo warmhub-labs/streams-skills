@@ -1,6 +1,6 @@
 # `cron` and `systemd` Scheduler Recipe
 
-Minimal triggers for Linux or Unix hosts using `@warmhub/streams-kit@^0.1.0`. Every model-driven job runs `work-check` first (exit `0` = work left, exit `10` = none) so no model tokens are spent when nothing is left to do.
+Minimal triggers for Linux or Unix hosts using `@warmhub/streams-kit@^0.3.0`. Every model-driven job runs `work-check` first (exit `0` = work left, exit `10` = none) so no model tokens are spent when nothing is left to do.
 
 ## `cron`
 

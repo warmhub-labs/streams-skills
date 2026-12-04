@@ -10,7 +10,7 @@
       <string>/usr/bin/env</string>
       <string>npx</string>
       <string>-y</string>
-      <string>@warmhub/streams-kit@^0.1.0</string>
+      <string>@warmhub/streams-kit@^0.3.0</string>
       <string>scheduled-run</string>
     </array>
 

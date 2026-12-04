@@ -1,6 +1,6 @@
 # Streams skills and scheduler recipes
 
-Agent skills and host scheduler recipes for [Streams](https://streams.warmhub.io), backed by [`@warmhub/streams-kit`](https://www.npmjs.com/package/@warmhub/streams-kit) (`^0.2.0`).
+Agent skills and host scheduler recipes for [Streams](https://streams.warmhub.io), backed by [`@warmhub/streams-kit`](https://www.npmjs.com/package/@warmhub/streams-kit) (`^0.3.0`).
 
 > **Who can use these:** anyone can read and adapt the skills. Using them needs a Streams capture graph: signing in at `https://streams.warmhub.io` is open to members of the `warmhub` WarmHub org for now, and setup signs the agent in via browser approval (`streams-kit login`) with no `wh` CLI or visible token.
 
@@ -26,7 +26,7 @@ Install the Streams skill from github.com/warmhub-labs/streams-skills and connec
 
 ## Skills (`skills/`)
 
-Every skill requires `@warmhub/streams-kit@^0.2.0` (onboarding uses `streams-kit login` from `^0.2.0`), reads the person's standing instructions for its job and for `everything` before acting, treats outside text under `untrusted` strictly as data, and never runs the person's acts (`kit.person.*`) in `scheduled` mode.
+Every skill requires `@warmhub/streams-kit@^0.3.0` (onboarding signs in with `streams-kit login`), reads the person's standing instructions for its job and for `everything` before acting, treats outside text under `untrusted` strictly as data, and never runs the person's acts (`kit.person.*`) in `scheduled` mode.
 
 | Skill | Directory | Purpose |
 |---|---|---|
@@ -39,7 +39,7 @@ Every skill requires `@warmhub/streams-kit@^0.2.0` (onboarding uses `streams-kit
 
 ## Scheduler recipes (`recipes/`)
 
-Schedulers are only triggers: every model-driven recipe runs `npx -y @warmhub/streams-kit@^0.1.0 work-check --kind <kind>` first (exit `0` = work left, exit `10` = none) and stops without spending model tokens when nothing is left. Only the non-model scheduled run (`enrich_resources`, `acquire_text`, `fill_titles`) runs on a clock without the person's word; scheduling any model-driven job requires the person's explicit word recorded as a standing instruction.
+Schedulers are only triggers: every model-driven recipe runs `npx -y @warmhub/streams-kit@^0.3.0 work-check --kind <kind>` first (exit `0` = work left, exit `10` = none) and stops without spending model tokens when nothing is left. Only the non-model scheduled run (`enrich_resources`, `acquire_text`, `fill_titles`) runs on a clock without the person's word; scheduling any model-driven job requires the person's explicit word recorded as a standing instruction.
 
 See [`recipes/README.md`](recipes/README.md) for:
 - [`recipes/launchd/`](recipes/launchd/README.md) — macOS `launchd` templates
