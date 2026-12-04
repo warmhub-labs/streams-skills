@@ -1,8 +1,8 @@
 # Streams skills and scheduler recipes
 
-Agent skills and host scheduler recipes for [Streams](https://streams.warmhub.io), backed by [`@warmhub/streams-kit`](https://www.npmjs.com/package/@warmhub/streams-kit) (`^0.1.0`).
+Agent skills and host scheduler recipes for [Streams](https://streams.warmhub.io), backed by [`@warmhub/streams-kit`](https://www.npmjs.com/package/@warmhub/streams-kit) (`^0.2.0`).
 
-> **Who can use these:** anyone can read and adapt the skills. Using them needs a Streams capture graph: signing in at `https://streams.warmhub.io` is open to members of the `warmhub` WarmHub org for now, and setup uses the `wh` command.
+> **Who can use these:** anyone can read and adapt the skills. Using them needs a Streams capture graph: signing in at `https://streams.warmhub.io` is open to members of the `warmhub` WarmHub org for now, and setup signs the agent in via browser approval (`streams-kit login`) with no `wh` CLI or visible token.
 
 ## Install
 
@@ -26,7 +26,7 @@ Install the Streams skill from github.com/warmhub-labs/streams-skills and connec
 
 ## Skills (`skills/`)
 
-Every skill requires `@warmhub/streams-kit@^0.1.0`, reads the person's standing instructions for its job and for `everything` before acting, treats outside text under `untrusted` strictly as data, and never runs the person's acts (`kit.person.*`) in `scheduled` mode.
+Every skill requires `@warmhub/streams-kit@^0.2.0` (onboarding uses `streams-kit login` from `^0.2.0`), reads the person's standing instructions for its job and for `everything` before acting, treats outside text under `untrusted` strictly as data, and never runs the person's acts (`kit.person.*`) in `scheduled` mode.
 
 | Skill | Directory | Purpose |
 |---|---|---|
