@@ -39,7 +39,7 @@ Read before you ask anything, and say it back in a few lines:
 
 - `npx -y @warmhub/streams-kit@^0.3.0 instructions_list '{}'`: what they have already told you, for which jobs.
 - `npx -y @warmhub/streams-kit@^0.3.0 topics_left '{"limit":200}'`: their vocabulary, adopted and proposed.
-- `npx -y @warmhub/streams-kit@^0.3.0 lists_left '{}'`: their lists, open and proposed.
+- `npx -y @warmhub/streams-kit@^0.3.0 lists_left '{}'`: their open lists, with their charters and room, and what in their inbox is not yet placed.
 - `npx -y @warmhub/streams-kit@^0.3.0 work-check --kind <kind>` for each of `text`, `summary`, `topic-claim`, `placement` and `primer`: how much each job has waiting. It prints counts only and changes nothing; exit `10` means nothing is waiting, not a failure.
 
 For example: "You have 412 saved items. 37 are waiting for their words, 212 for a summary, and 180 have no topic yet. You have six topics adopted and two lists open." Say what is waiting in plain words, not the kinds' names. The graph does not say what runs on a schedule, so ask them.
@@ -62,7 +62,7 @@ Before proposing changes during a tune-up run, read existing standing instructio
 | `vocabulary_set` | The person's | Their edit: adopt, reword, add, retire, merge |
 | `list_propose` | Yours | Proposing a list from one of their answers |
 | `list_set` | The person's | Their act on a list: open it, change it, close it, or make their own |
-| `lists_left` | Reads only | Reading their lists, open and proposed |
+| `lists_left` | Reads only | Reading their open lists and what is not yet placed |
 | `work-check` | Reads only | Counting what each job has waiting |
 
 Trying a job, in [the jobs](#the-jobs), follows that job's own skill and uses the tools it names, in interactive mode.
@@ -147,13 +147,13 @@ Go through them in this order, a few sentences each: what it does for them, wher
 | Keeping saved items current (the scheduled run: `enrich_resources`, `acquire_text`, `fill_titles`) | Reads each saved item's title, description and picture, its own words (a page, a paper, a PDF, a README, a post) and fills missing titles, so every other job has something to read | Titles and pictures on every card; the words behind each summary | No model. A Cloudflare account to turn pages and PDFs into text and an X token for posts; without them those saved items are counted as not asked, not failed |
 | Summaries (`streams-summarizer`) | One short summary of each saved item, written from its whole text, saying only what the text says | On each saved item's page | Model tokens: one read of the whole text per summary |
 | Topics (`streams-topic-keeper`) | Says what each saved item is mainly about, in the topics they adopted, and says so when none fits | Topics, and each topic's page | Model tokens; adopted topics |
-| Lists (`streams-list-keeper`) | Places what is in the inbox on the lists they opened, within each list's bound, and takes off what they finished | On Today, with their open lists | Model tokens; open lists |
+| Lists (`streams-list-keeper`) | Places what is in the inbox on the lists they opened, within each list's bound, and takes off what they finished | Not yet on a page of the web app; you can read any list back to them (`lists_left`) | Model tokens; open lists |
 | Primers (`streams-primer-keeper`) | One short, maintained explanation per topic, researched from the web's leading sources and their own saved items, for any agent starting work on it | On the topic's page | Model tokens and your own web research. Adopted topics |
 | Briefs (`streams-composite-summarizer`) | One grounded write-up drawn from several saved items: a topic, a list or a reading cluster | On the topic's page | Model tokens. Runs when asked; it has no `work-check` count, so no recipe wakes it |
 
 ### 2. Try one now
 
-For each job they want to see, ask before you start, since it writes to their graph and spends tokens. Then follow that job's skill, in interactive mode, on three saved items unless they name another number or a selection (a topic, a list, a tag). For the scheduled run, run it once by hand:
+For each job they want to see, ask before you start, since it writes to their graph and spends tokens. Then follow that job's skill, in interactive mode, on a small piece they can check: three saved items for summaries, topics and lists; one topic for a primer; one topic or list for a brief. They may name another number or a selection (a topic, a list, a tag). For the scheduled run, run it once by hand:
 
 ```
 STREAMS_KIT_CONFIG=~/.config/streams-kit/kit.json npx -y @warmhub/streams-kit@^0.3.0 scheduled-run

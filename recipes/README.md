@@ -53,7 +53,7 @@ Change the skill name for the other jobs (`streams-topic-keeper`, `streams-list-
 ## Setting up a schedule
 
 - **The person's word first.** Record it as a standing instruction (`instruction_set`, `appliesTo` set to the job) before loading any model-driven schedule, with the cap they gave.
-- **Kit files where they last.** `kit.json` and the token file stay in `~/.config/streams-kit/` (where `agent-token token` writes them), owner-only. Never in `/tmp`, a project folder or the scheduler's own file.
+- **Kit files where they last.** `kit.json` and the token file stay in `~/.config/streams-kit/` (where `login` or `agent-token token` writes them), owner-only. Never in `/tmp`, a project folder or the scheduler's own file.
 - **A `PATH` that holds still.** Name the directories holding `node` (22 or later), `npx` and the agent's command. Not a version manager's per-shell path, which changes under the schedule.
 - **No logic in the scheduler file.** The scheduler runs `work-check`, then the agent's command. Anything more belongs in the skill, where the person can read it.
 - **Try it once by hand.** Run the job command in a terminal with the same `STREAMS_KIT_CONFIG` and watch it finish one item before loading the schedule.
