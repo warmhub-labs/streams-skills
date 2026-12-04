@@ -2,7 +2,7 @@
 
 Agent skills and host scheduler recipes for [Streams](https://streams.warmhub.io), backed by [`@warmhub/streams-kit`](https://www.npmjs.com/package/@warmhub/streams-kit) (`^0.1.0`).
 
-> **Visibility:** Currently org-internal (`warmhub-labs`) while end-to-end testing completes; planned to go public once `@warmhub/streams-kit` is published.
+> **Who can use these:** anyone can read and adapt the skills. Using them needs a Streams capture graph: signing in at `https://streams.warmhub.io` is open to members of the `warmhub` WarmHub org for now, and setup uses the `wh` command.
 
 ## Install
 
@@ -46,3 +46,7 @@ See [`recipes/README.md`](recipes/README.md) for:
 - [`recipes/cron-systemd/`](recipes/cron-systemd/README.md) — Linux/macOS `cron` and `systemd` timer/service templates
 - [`recipes/orca-bot/`](recipes/orca-bot/README.md) — Orca bot proposal recipe (`orca bot create --offer`)
 - [`recipes/claude-routine/`](recipes/claude-routine/README.md) — Claude routine prompt recipe
+
+## License
+
+MIT. See [LICENSE](LICENSE).
