@@ -1,6 +1,6 @@
 ---
 name: streams-composite-summarizer
-version: 0.2.0
+version: 0.2.1
 kit: "@warmhub/streams-kit@^0.3.0"
 description: Synthesize multiple related saved items (a topic slice, attention list, or reading cluster) into a grounded Brief composing Synthesis via prepareCompositeBriefContext and kit.write.writeBrief in @warmhub/streams-kit.
 ---
@@ -11,10 +11,10 @@ Use this skill in Code Mode with `@warmhub/streams-kit@^0.3.0` when combining se
 
 ## Requirements and Capabilities
 
-- Package: `@warmhub/streams-kit@^0.3.0` (`import { prepareCompositeBriefContext, runKit } from "@warmhub/streams-kit"`, or `npx -y @warmhub/streams-kit@^0.3.0 ...` for CLI prechecks).
+- Package: `@warmhub/streams-kit@^0.3.0` (`import { prepareCompositeBriefContext, runKit } from "@warmhub/streams-kit"`, or `npx -y @warmhub/streams-kit@^0.3.0 ...` for CLI reads).
 - `capabilities.writeKinds` must include `"synthesis"`.
 - Target must be a live non-retired `Topic`, live non-closed `AttentionList`, or saved item of the person (`isTopicName`, `isListName`, or `isSavedItemName`).
-- **Scheduled runs and standing permission:** A scheduled run never carries the person's acts (`kit.person.*` is refused in `scheduled` mode). Only the non-model scheduled run (`enrich_resources`, `acquire_text`, `fill_titles`) runs on a clock without the person's word; scheduling this model-driven job requires the person's explicit word recorded as a standing instruction. Gate scheduled runs with `npx -y @warmhub/streams-kit@^0.3.0 work-check --kind summary` or `--kind primer` (exit `0` = work left, exit `10` = none) before spending model tokens.
+- **On-request only (no scheduler gate):** Run this job in interactive mode when the person asks for a brief. `work-check` has no brief count (`summary` and `primer` count other jobs), so no scheduler recipe wakes this job. A scheduled run never carries the person's acts (`kit.person.*` is refused in `scheduled` mode).
 
 ## Workflow (Standing Instructions -> System 0 Gathering -> System 2 Synthesis -> Validated Write)
 
@@ -31,7 +31,7 @@ Use this skill in Code Mode with `@warmhub/streams-kit@^0.3.0` when combining se
    - Link **every** item in `builtFrom` using plain Markdown pointers (`[short label](resource/...)` or `[note](note/...)`), and never name a saved item in prose outside a Markdown pointer (`builtFrom` and `pointersIn(body)` must match as an exact set).
    - Keep `shortRead` (`brief`) to at most 2,000 characters and `body` to at most 65,536 characters.
 5. **Persist and pin evidence:**
-   Call `kit.write.writeBrief(stamp, { target, slug, briefKind, title, brief, body, builtFrom: ctx.builtFrom, groundedIn: ctx.groundedIn })` with `job: "composite-summarizer"`, `skillVersion: "0.2.0"`, `model`, and the record names of any applied standing instructions in `stamp.instructions` so `writeBrief` pins their current `@vN` versions.
+   Call `kit.write.writeBrief(stamp, { target, slug, briefKind, title, brief, body, builtFrom: ctx.builtFrom, groundedIn: ctx.groundedIn })` with `job: "composite-summarizer"`, `skillVersion: "0.2.1"`, `model`, and the record names of any applied standing instructions in `stamp.instructions` so `writeBrief` pins their current `@vN` versions.
    Pass `groundedIn` as plain representation names from `ctx.groundedIn`; `writeBrief` pins each to its current `@vN` after checking that its `source` belongs to `builtFrom`.
 6. **Revisions and human verdicts:**
    - Re-sending identical content returns `unchanged` unless the person disputed the current version (`Verdict` of `rejects`), in which case revise the content and include a concise `changed` sentence.
