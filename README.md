@@ -21,7 +21,7 @@ npx skills add warmhub-labs/streams-skills -g --agent claude-code
 Or paste one line into your agent:
 
 ```text
-Install the Streams skill from github.com/warmhub-labs/streams-skills and connect it to my graph <org>/streams.capture
+Install the Streams skills from github.com/warmhub-labs/streams-skills, read the installed streams-onboarding skill, connect to my graph <org>/streams.capture, and walk me through the jobs and schedules.
 ```
 
 ## Skills (`skills/`)
@@ -30,7 +30,7 @@ Every skill requires `@warmhub/streams-kit@^0.3.0` (onboarding signs in with `st
 
 | Skill | Directory | Purpose |
 |---|---|---|
-| `streams-onboarding` | `skills/streams-onboarding/SKILL.md` | Interactive setup and tune-up: where things stand, standing instructions by talking (`instructions_list`, `instruction_set`, `instruction_withdraw`), initial lists and topic vocabulary, then every job shown, tried with the person's yes, and scheduled as they choose |
+| `streams-onboarding` | `skills/streams-onboarding/SKILL.md` | Interactive setup and tune-up: where things stand, standing instructions by talking (`instructions_list`, `instruction_set`, `instruction_withdraw`), initial lists and topic vocabulary, then every job shown, tried with the person's yes, scheduled as they choose, followed by a check of the whole setup and recommendations for what else would help |
 | `streams-summarizer` | `skills/streams-summarizer/SKILL.md` | Writes one grounded summary per saved resource from its full text while in hand |
 | `streams-topic-keeper` | `skills/streams-topic-keeper/SKILL.md` | Claims adopted topics for saved items |
 | `streams-list-keeper` | `skills/streams-list-keeper/SKILL.md` | Places inbox saved items on open attention lists and removes finished items |

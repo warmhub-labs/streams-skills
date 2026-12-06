@@ -1,15 +1,15 @@
 ---
 name: streams-onboarding
-version: 0.7.0
+version: 0.8.0
 kit: "@warmhub/streams-kit@^0.3.0"
-description: Set up Streams for a person, with them, in conversation, and carry their standing instructions for any job. Use when a person asks you to set up or tune their Streams, or to keep, show, change or withdraw a standing instruction for a job. Gets @warmhub/streams-kit ready, signs the agent in via browser approval (no wh CLI or visible token), says where their Streams stands, asks the first three questions (your time, what you are working on, your subjects) in their own words with a list for each thing they are working on and a short topic vocabulary to edit, then walks them through every job their agent can do, tries the ones they want on a few saved items, and sets up the schedules they choose. The person must be in the conversation; never run on a schedule.
+description: Set up Streams for a person, with them, in conversation, and carry their standing instructions for any job. Use when a person asks you to set up or tune their Streams, or to keep, show, change or withdraw a standing instruction for a job. Gets @warmhub/streams-kit ready, signs the agent in via browser approval (no wh CLI or visible token), says where their Streams stands, asks the first three questions (your time, what you are working on, your subjects) in their own words with a list for each thing they are working on and a short topic vocabulary to edit, walks them through every job their agent can do, tries the ones they want on a few saved items, sets up the schedules they choose, and then checks the whole setup and evaluates what else would help. The person must be in the conversation; never run on a schedule.
 ---
 
 # Setting up Streams with a person
 
 This is a conversation, not a job. The person is here, and everything you keep is theirs: their answers go into their graph in their own words, and their vocabulary is whatever they say it is. Run it again later and it tunes what is there.
 
-It has four parts. First you get ready: the kit, their graph, and browser approval for your own agent token. Then you say where things stand. Then you ask three questions, or tune the answers already kept. Last, every time, you show them the jobs and set up the ones they want. Three more questions (how bold, what is off limits, letting go) are designed and not built.
+It has four parts. First you get ready: the kit, their graph, and browser approval for your own agent token. Then you say where things stand. Then you ask three questions, or tune the answers already kept. Last, every time, you show them the jobs, set up the ones they want, check the whole setup, and evaluate what else would help. Three more questions (how bold, what is off limits, letting go) are designed and not built.
 
 The last part matters most to how Streams feels. Saving links and reading their words is the start: summaries, topics, lists, primers and briefs are what make the saved items useful, and a person who is never shown them will not know to ask.
 
@@ -42,7 +42,7 @@ Read before you ask anything, and say it back in a few lines:
 - `npx -y @warmhub/streams-kit@^0.3.0 lists_left '{}'`: their open lists, with their charters and room, and what in their inbox is not yet placed.
 - `npx -y @warmhub/streams-kit@^0.3.0 work-check --kind <kind>` for each of `text`, `summary`, `topic-claim`, `placement` and `primer`: how much each job has waiting. It prints counts only and changes nothing; exit `10` means nothing is waiting, not a failure.
 
-For example: "You have 412 saved items. 37 are waiting for their words, 212 for a summary, and 180 have no topic yet. You have six topics adopted and two lists open." Say what is waiting in plain words, not the kinds' names. The graph does not say what runs on a schedule, so ask them.
+For example: "You have 412 saved items. 37 are waiting for their words, 212 for a summary, and 180 have no topic yet. You have six topics adopted and two lists open." Say what is waiting in plain words, not the kinds' names. Check existing local schedules on this host (`launchd`, cron or systemd, Claude routines, Orca bots, or the agent product's own scheduler such as Codex's scheduler) and ask the person what runs on a schedule so already-loaded runs are visible up front.
 
 Then, for each of the three questions: if no answer is kept, ask it. If one is, read it back and ask whether it still holds; tune it only if they want to. Skipping all three is fine. Going on to [the jobs](#the-jobs) is not optional: always do it.
 
@@ -92,7 +92,7 @@ npx -y @warmhub/streams-kit@^0.3.0 instruction_set '{"personSaid":"<their words 
 Each answer can become a list they keep. For each one, propose a list whose charter is that answer, by naming the instruction you just kept. You never write a charter; the tool copies their words:
 
 ```
-npx -y @warmhub/streams-kit@^0.3.0 list_propose '{"job":"onboarding","skillVersion":"0.7.0","model":"<the model you are>","label":"<two or three words>","instruction":"instruction/working-on-<the same words>","bound":7}'
+npx -y @warmhub/streams-kit@^0.3.0 list_propose '{"job":"onboarding","skillVersion":"0.8.0","model":"<the model you are>","label":"<two or three words>","instruction":"instruction/working-on-<the same words>","bound":7}'
 ```
 
 A proposed list holds nothing. Show them each one, its label, its charter and its bound, and ask which to open and how many items each should hold at most. A list is a selection, so the bound is small; seven is a starting point, not a rule. Carry what they say, one call each:
@@ -117,7 +117,7 @@ A list they did not speak about stays proposed. Do not open it for them.
 3. Propose a **short** vocabulary: five to twelve topics for a few hundred saved items, fewer for fewer. Each needs a label of two or three words and a boundary sentence saying what is in and what is out. Prefer subjects that hold several saved items of more than one kind (a paper, a talk about it, a repository) over one-off labels. Use their answer and what they are working on before your own reading. Propose each one:
 
    ```
-   npx -y @warmhub/streams-kit@^0.3.0 topic_propose '{"job":"onboarding","skillVersion":"0.7.0","model":"<the model you are>","label":"…","boundary":"…"}'
+   npx -y @warmhub/streams-kit@^0.3.0 topic_propose '{"job":"onboarding","skillVersion":"0.8.0","model":"<the model you are>","label":"…","boundary":"…"}'
    ```
 
    Each answer gives the topic's slug in `topic`. Use that slug from here on; do not work one out from the label.
@@ -163,16 +163,23 @@ Show them what was written, in the words they will see it in, and ask whether it
 
 ### 3. Which jobs, how often
 
-For each job they want kept up, ask how often and how much at most, and suggest a start: the scheduled run hourly; summaries, topics and lists once a day; primers once a week. Then:
+For each job they want kept up, ask how often, how much at most, and when they want its output ready (using `your-time` if already kept). Suggest a start that finishes ahead of their reading time instead of defaulting to a daytime hour such as 9:00 a.m. (for example: hourly for the scheduled run; overnight or early morning once a day for summaries, topics, and lists; once a week for primers). Then:
 
 1. **Their words first.** For any job but the scheduled run, keep what they said, the cap included, as a standing instruction: `instruction_set` with `appliesTo` set to that job, `slug` `schedule-<job>`. No words kept, no schedule. The scheduled run takes no model, so it needs only their yes.
-2. **Their host's recipe.** Ask where it should run: this Mac (`launchd`), Linux or another machine with cron or systemd, an Orca bot, or a Claude routine. Read that recipe's README in `github.com/warmhub-labs/streams-skills` (`recipes/`) and follow it. Every model-driven wake runs `work-check` first and stops when nothing is waiting, so a quiet day costs nothing. The job command names the installed skill; never copy a `SKILL.md` beside the schedule.
-3. **Try it once by hand** with the schedule's own command and configuration, and watch it finish.
-4. **Load it** only with their yes, since it changes their machine or account. Tell them where it is, how to stop it, and that each run's writes record the skill version it followed.
+2. **Their host's recipe.** Ask where it should run: this Mac (`launchd`), Linux or another machine with cron or systemd, an Orca bot, a Claude routine, or the agent product's own native scheduler (such as Codex's scheduler). Check existing schedules on this host for the same job and graph first so you do not create a duplicate. Read the matching recipe in `github.com/warmhub-labs/streams-skills` (`recipes/`) and follow it. Every model-driven wake runs `work-check` first and stops when nothing is waiting, so a quiet day costs nothing. The job command names the installed skill; never copy a `SKILL.md` beside the schedule.
+3. **Try it once by hand** with the schedule's own command and configuration, and watch it finish. Note that a manual `work-check` and hand run verify configuration and the work gate only; the first unattended run is verified only after its scheduled wake completes (never count an interactive trial as an unattended run).
+4. **Load it** only with their yes, since it changes their machine or account. Tell them where it is, how to stop it, what counts (`written`, `unchanged`, `failed`) it will report, and that each run's writes record the skill version it followed.
 
-### 4. Further
+### 4. Check the whole setup, and what else would help
 
-Tell them that their agent can do more than these jobs: any job a person can describe can be a skill of its own, writing through the same kit and held by the same rules. Worked examples and trials, with how each was measured, are in `github.com/warmhub-labs/streams-examples`.
+After setting up a job (and on any tune-up run), do a read-only check of the whole setup instead of stopping right after one schedule:
+
+- **Schedules and order.** Check what runs on this host for duplicates, verify the scheduled run (`enrich_resources`, `acquire_text`, `fill_titles`) runs ahead of model-driven jobs, and verify daily jobs are scheduled ahead of when the person reads.
+- **Upstream coverage and bottlenecks.** From `health` and `work-check`, flag concrete gaps: large counts of saved items stuck unavailable or not asked because Cloudflare conversion or X credentials are missing, adopted topics with large unclaimed backlogs, adopted topics with primers waiting, or zero open lists while inbox saves accumulate.
+- **Verification state.** Distinguish clearly between what is **configured**, what passed a **manual `work-check` or trial**, and what has completed an **observed unattended run**.
+- **Standing instructions.** Confirm `instructions_list` still reflects what the person wants each job to do.
+
+Then evaluate what else would make Streams more useful for them right now. Based on what they actually save and what is waiting, suggest the one or two highest-value next additions — another built-in job whose inputs are ready (topics, primers on adopted topics, an attention list for current work, or on-request briefs), missing text providers (Cloudflare conversion or X credentials), or a custom skill of their own (worked examples and trials are in `github.com/warmhub-labs/streams-examples`). Ask before turning anything else on.
 
 ## Carrying standing instructions
 

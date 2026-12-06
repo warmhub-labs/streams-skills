@@ -33,7 +33,7 @@ Fill `<job-command>` (`__JOB_COMMAND__` in the `launchd` template) with the agen
 codex exec --skip-git-repo-check -s workspace-write \
   -c sandbox_workspace_write.network_access=true \
   --add-dir "$HOME/.cache/streams-kit" \
-  "Follow the streams-summarizer skill in scheduled mode against the graph in STREAMS_KIT_CONFIG. Stop when the cap in the person's standing instructions is reached. Report counts only."
+  "Follow the streams-summarizer skill in scheduled mode against the graph in STREAMS_KIT_CONFIG. Stop when the cap in the person's standing instructions is reached. Report counts only: written, unchanged, and failed separately."
 ```
 
 Codex's sandbox needs network access for `npx` and the graph, and write access to the kit's text cache (`~/.cache/streams-kit/` by default, or the `cacheDir` in `kit.json`).
@@ -41,7 +41,7 @@ Codex's sandbox needs network access for `npx` and the graph, and write access t
 **Claude Code** (`claude -p`):
 
 ```bash
-claude -p "Follow the streams-summarizer skill in scheduled mode against the graph in STREAMS_KIT_CONFIG. Stop when the cap in the person's standing instructions is reached. Report counts only." \
+claude -p "Follow the streams-summarizer skill in scheduled mode against the graph in STREAMS_KIT_CONFIG. Stop when the cap in the person's standing instructions is reached. Report counts only: written, unchanged, and failed separately." \
   --allowedTools "Bash(npx -y @warmhub/streams-kit@^0.3.0 *)" "Read" \
   --add-dir "$HOME/.cache/streams-kit"
 ```
@@ -56,7 +56,9 @@ Change the skill name for the other jobs (`streams-topic-keeper`, `streams-list-
 - **Kit files where they last.** `kit.json` and the token file stay in `~/.config/streams-kit/` (where `login` or `agent-token token` writes them), owner-only. Never in `/tmp`, a project folder or the scheduler's own file.
 - **A `PATH` that holds still.** Name the directories holding `node` (22 or later), `npx` and the agent's command. Not a version manager's per-shell path, which changes under the schedule.
 - **No logic in the scheduler file.** The scheduler runs `work-check`, then the agent's command. Anything more belongs in the skill, where the person can read it.
+- **Check for existing schedules first.** Inspect what is already loaded on this host (or in the agent product's own scheduler) before adding a schedule, so you do not create a duplicate for the same job and graph.
 - **Try it once by hand.** Run the job command in a terminal with the same `STREAMS_KIT_CONFIG` and watch it finish one item before loading the schedule.
+- **Separate manual verification from unattended verification.** A manual trial and `work-check` confirm configuration and the work gate; an unattended schedule is verified only after its first scheduled wake completes and reports `written`, `unchanged`, and `failed` counts separately (never titles, record names, or standing instructions).
 
 ## Standing rules for scheduled runs
 
