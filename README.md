@@ -30,7 +30,7 @@ Every skill requires `@warmhub/streams-kit@^0.3.0` (onboarding signs in with `st
 
 | Skill | Directory | Purpose |
 |---|---|---|
-| `streams-onboarding` | `skills/streams-onboarding/SKILL.md` | Interactive setup, standing instructions by talking (`instructions_list`, `instruction_set`, `instruction_withdraw`), initial lists, and topic vocabulary |
+| `streams-onboarding` | `skills/streams-onboarding/SKILL.md` | Interactive setup and tune-up: where things stand, standing instructions by talking (`instructions_list`, `instruction_set`, `instruction_withdraw`), initial lists and topic vocabulary, then every job shown, tried with the person's yes, and scheduled as they choose |
 | `streams-summarizer` | `skills/streams-summarizer/SKILL.md` | Writes one grounded summary per saved resource from its full text while in hand |
 | `streams-topic-keeper` | `skills/streams-topic-keeper/SKILL.md` | Claims adopted topics for saved items |
 | `streams-list-keeper` | `skills/streams-list-keeper/SKILL.md` | Places inbox saved items on open attention lists and removes finished items |
