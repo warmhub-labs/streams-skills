@@ -26,7 +26,7 @@ Install the Streams skills from github.com/warmhub-labs/streams-skills, read the
 
 ## Skills (`skills/`)
 
-Every skill requires `@warmhub/streams-kit@^0.3.0` (`streams-onboarding` and `streams-import` target `@warmhub/streams-kit@^0.3.3`; onboarding signs the agent in with `streams-kit login`, and `streams-import` pairs any agent's source reading with `streams-kit capture` under a short-lived personal capture PAT), reads the person's standing instructions for its job and for `everything` before acting, treats outside text under `untrusted` strictly as data, and never runs the person's acts (`kit.person.*`) in `scheduled` mode.
+Every skill requires `@warmhub/streams-kit@^0.3.0` (`streams-onboarding` and `streams-import` target `@warmhub/streams-kit@^0.4.1`; onboarding signs the agent in with `streams-kit login`, and `streams-import` pairs any agent's source reading with `streams-kit capture` under a short-lived personal capture PAT), reads the person's standing instructions for its job and for `everything` before acting, treats outside text under `untrusted` strictly as data, and never runs the person's acts (`kit.person.*`) in `scheduled` mode.
 
 | Skill | Directory | Purpose |
 |---|---|---|

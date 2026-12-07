@@ -1,7 +1,7 @@
 ---
 name: streams-import
 version: 0.1.0
-kit: "@warmhub/streams-kit@^0.3.3"
+kit: "@warmhub/streams-kit@^0.4.1"
 description: Help a person bring existing saves (browser bookmarks, reading-app exports, spreadsheets, X bookmarks, or links they previously shared in Slack) into their Streams capture graph through interactive conversation, dry-run validation, and receipt-first delivery with a short-lived personal capture token. Interactive only; never run on a schedule.
 ---
 
@@ -42,7 +42,7 @@ Every Streams save records `PersonalAttention` under the authenticated user ID o
    Run the dry run (reads nothing sensitive into reports, prints counts only, exits `0` when valid and `2` if any line failed):
 
    ```bash
-   npx -y @warmhub/streams-kit@^0.3.3 capture --file /path/to/import.jsonl
+   npx -y @warmhub/streams-kit@^0.4.1 capture --file /path/to/import.jsonl
    ```
 
    Report the counts back (`recordsRead`, `validRequests`, `validItems`, `invalidLines`, `byAdapter`, `carries`) and pause for the person's go-ahead before touching the graph.
@@ -73,7 +73,7 @@ Every Streams save records `PersonalAttention` under the authenticated user ID o
    Always start with a 5-record trial:
 
    ```bash
-   npx -y @warmhub/streams-kit@^0.3.3 capture \
+   npx -y @warmhub/streams-kit@^0.4.1 capture \
      --file /path/to/import.jsonl \
      --send \
      --graph <org>/<graph> \
@@ -81,12 +81,12 @@ Every Streams save records `PersonalAttention` under the authenticated user ID o
      --limit 5
    ```
 
-   Confirm `saved` + `alreadySaved` counts, and check the graph with `npx -y @warmhub/streams-kit@^0.3.3 health '{}'` or ask the person to check `https://streams.warmhub.io` (saved dates, notes, and tags). If anything looks wrong (unexpected tags, noisy hosts, wrong dates), fix the transform before sending more.
+   Confirm `saved` + `alreadySaved` counts, and check the graph with `npx -y @warmhub/streams-kit@^0.4.1 health '{}'` or ask the person to check `https://streams.warmhub.io` (saved dates, notes, and tags). If anything looks wrong (unexpected tags, noisy hosts, wrong dates), fix the transform before sending more.
 
    When the trial looks right, send the whole batch. `streams-kit capture --send` checks each `captureId` receipt before posting, so re-running after a partial batch or pause adds no duplicates (`alreadySaved` counts items already recorded):
 
    ```bash
-   npx -y @warmhub/streams-kit@^0.3.3 capture \
+   npx -y @warmhub/streams-kit@^0.4.1 capture \
      --file /path/to/import.jsonl \
      --send \
      --graph <org>/<graph> \
@@ -101,7 +101,7 @@ Every Streams save records `PersonalAttention` under the authenticated user ID o
    trash ~/.config/streams-kit/tmp/capture-token # or remove this temporary file
    ```
 
-   Offer to run `STREAMS_KIT_CONFIG=~/.config/streams-kit/kit.json npx -y @warmhub/streams-kit@^0.3.3 scheduled-run` (or let their hourly acquisition schedule run) so newly imported saved items get metadata, source text, and useful titles, then revisit `work-check` to start summaries, topics, or lists.
+   Offer to run `STREAMS_KIT_CONFIG=~/.config/streams-kit/kit.json npx -y @warmhub/streams-kit@^0.4.1 scheduled-run` (or let their hourly acquisition schedule run) so newly imported saved items get metadata, source text, and useful titles, then revisit `work-check` to start summaries, topics, or lists.
 
 ## What never to do
 

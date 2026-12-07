@@ -1,7 +1,7 @@
 ---
 name: streams-onboarding
 version: 0.10.0
-kit: "@warmhub/streams-kit@^0.3.3"
+kit: "@warmhub/streams-kit@^0.4.1"
 description: Set up Streams for a person, with them, in conversation, and carry their standing instructions for any job. Use when a person asks you to set up or tune their Streams, or to keep, show, change or withdraw a standing instruction for a job. Inspects the local setup read-only first, gets @warmhub/streams-kit ready, signs the agent in via browser approval (no wh CLI or visible token), says where their Streams stands, offers interactive history import (`streams-import`) when seeding from bookmarks or Slack links helps, asks the first three questions (your time, what you are working on, your subjects) in their own words with a list for each thing they are working on and a short topic vocabulary to edit, walks them through every job their agent can do, tries the ones they want on a few saved items, sets up the schedules they choose, checks the whole setup, guides optional acquisition credentials such as an X bearer token, and evaluates what else would help. The person must be in the conversation; never run on a schedule.
 ---
 
