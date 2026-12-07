@@ -1,6 +1,6 @@
 ---
 name: streams-onboarding
-version: 0.10.0
+version: 0.10.1
 kit: "@warmhub/streams-kit@^0.4.1"
 description: Set up Streams for a person, with them, in conversation, and carry their standing instructions for any job. Use when a person asks you to set up or tune their Streams, or to keep, show, change or withdraw a standing instruction for a job. Inspects the local setup read-only first, gets @warmhub/streams-kit ready, signs the agent in via browser approval (no wh CLI or visible token), says where their Streams stands, offers interactive history import (`streams-import`) when seeding from bookmarks or Slack links helps, asks the first three questions (your time, what you are working on, your subjects) in their own words with a list for each thing they are working on and a short topic vocabulary to edit, walks them through every job their agent can do, tries the ones they want on a few saved items, sets up the schedules they choose, checks the whole setup, guides optional acquisition credentials such as an X bearer token, and evaluates what else would help. The person must be in the conversation; never run on a schedule.
 ---
@@ -101,7 +101,7 @@ npx -y @warmhub/streams-kit@^0.3.0 instruction_set '{"personSaid":"<their words 
 Each answer can become a list they keep. For each one, propose a list whose charter is that answer, by naming the instruction you just kept. You never write a charter; the tool copies their words:
 
 ```
-npx -y @warmhub/streams-kit@^0.3.0 list_propose '{"job":"onboarding","skillVersion":"0.9.0","model":"<the model you are>","label":"<two or three words>","instruction":"instruction/working-on-<the same words>","bound":7}'
+npx -y @warmhub/streams-kit@^0.3.0 list_propose '{"job":"onboarding","skillVersion":"0.10.1","model":"<the model you are>","label":"<two or three words>","instruction":"instruction/working-on-<the same words>","bound":7}'
 ```
 
 A proposed list holds nothing. Show them each one, its label, its charter and its bound, and ask which to open and how many items each should hold at most. A list is a selection, so the bound is small; seven is a starting point, not a rule. Carry what they say, one call each:
@@ -126,7 +126,7 @@ A list they did not speak about stays proposed. Do not open it for them.
 3. Propose a **short** vocabulary: five to twelve topics for a few hundred saved items, fewer for fewer. Each needs a label of two or three words and a boundary sentence saying what is in and what is out. Prefer subjects that hold several saved items of more than one kind (a paper, a talk about it, a repository) over one-off labels. Use their answer and what they are working on before your own reading. Propose each one:
 
    ```
-   npx -y @warmhub/streams-kit@^0.3.0 topic_propose '{"job":"onboarding","skillVersion":"0.9.0","model":"<the model you are>","label":"…","boundary":"…"}'
+   npx -y @warmhub/streams-kit@^0.3.0 topic_propose '{"job":"onboarding","skillVersion":"0.10.1","model":"<the model you are>","label":"…","boundary":"…"}'
    ```
 
    Each answer gives the topic's slug in `topic`. Use that slug from here on; do not work one out from the label.
@@ -159,10 +159,11 @@ Go through them in this order, a few sentences each: what it does for them, wher
 | Lists (`streams-list-keeper`) | Places what is in the inbox on the lists they opened, within each list's bound, and takes off what they finished | Not yet on a page of the web app; you can read any list back to them (`lists_left`) | Model tokens; open lists |
 | Primers (`streams-primer-keeper`) | One short, maintained explanation per topic, researched from the web's leading sources and their own saved items, for any agent starting work on it | On the topic's page | Model tokens and your own web research. Adopted topics |
 | Briefs (`streams-composite-summarizer`) | One grounded write-up drawn from several saved items: a topic, a list or a reading cluster | On the topic's page | Model tokens. Runs when asked; it has no `work-check` count, so no recipe wakes it |
+| Passages (`streams-passages`) | Keeps a saved video's whole transcript, and cuts the exact words worth citing from talks, papers, articles and READMEs, so claims and relations between saved items rest on them | Not yet on a page of the web app; you can read them back (`passages_list`) | Kit `^0.4.2`. A route they allow for getting a video's captions (a caption file, a local transcription, their browser or a pasted transcript). Runs when asked, never on a schedule |
 
 ### 2. Try one now
 
-For each job they want to see, ask before you start, since it writes to their graph and spends tokens. Then follow that job's skill, in interactive mode, on a small piece they can check: three saved items for summaries, topics and lists; one topic for a primer; one topic or list for a brief. They may name another number or a selection (a topic, a list, a tag). For the scheduled run, run it once by hand:
+For each job they want to see, ask before you start, since it writes to their graph and spends tokens. Then follow that job's skill, in interactive mode, on a small piece they can check: three saved items for summaries, topics and lists; one topic for a primer; one topic or list for a brief; one saved video or text for passages. They may name another number or a selection (a topic, a list, a tag). For the scheduled run, run it once by hand:
 
 ```
 STREAMS_KIT_CONFIG=~/.config/streams-kit/kit.json npx -y @warmhub/streams-kit@^0.3.0 scheduled-run
