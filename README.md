@@ -30,7 +30,7 @@ Every skill requires `@warmhub/streams-kit@^0.3.0` (onboarding signs in with `st
 
 | Skill | Directory | Purpose |
 |---|---|---|
-| `streams-onboarding` | `skills/streams-onboarding/SKILL.md` | Interactive setup and tune-up: where things stand, standing instructions by talking (`instructions_list`, `instruction_set`, `instruction_withdraw`), initial lists and topic vocabulary, then every job shown, tried with the person's yes, scheduled as they choose, followed by a check of the whole setup and recommendations for what else would help |
+| `streams-onboarding` | `skills/streams-onboarding/SKILL.md` | Interactive setup and tune-up: read-only local preflight, where things stand, standing instructions by talking (`instructions_list`, `instruction_set`, `instruction_withdraw`), initial lists and topic vocabulary, then every job shown (with static web pages converting locally out of the box), tried with the person's yes, scheduled as they choose, followed by a check of the whole setup, optional acquisition credentials (`xApiFile`, optional external converters), and recommendations for what else would help |
 | `streams-summarizer` | `skills/streams-summarizer/SKILL.md` | Writes one grounded summary per saved resource from its full text while in hand |
 | `streams-topic-keeper` | `skills/streams-topic-keeper/SKILL.md` | Claims adopted topics for saved items |
 | `streams-list-keeper` | `skills/streams-list-keeper/SKILL.md` | Places inbox saved items on open attention lists and removes finished items |
@@ -46,6 +46,7 @@ See [`recipes/README.md`](recipes/README.md) for:
 - [`recipes/cron-systemd/`](recipes/cron-systemd/README.md) — Linux/macOS `cron` and `systemd` timer/service templates
 - [`recipes/orca-bot/`](recipes/orca-bot/README.md) — Orca bot proposal recipe (`orca bot create --offer`)
 - [`recipes/claude-routine/`](recipes/claude-routine/README.md) — Claude routine prompt recipe
+- [`recipes/codex-automation/`](recipes/codex-automation/README.md) — Isolated/dedicated-chat Codex automation recipe gated by `work-check`
 
 ## License
 

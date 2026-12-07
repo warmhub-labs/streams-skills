@@ -74,6 +74,7 @@ Change the skill name for the other jobs (`streams-topic-keeper`, `streams-list-
 | Linux / Unix `cron` & `systemd` | [cron-systemd/](cron-systemd/README.md) | Crontab line and user `systemd` service + timer gated by `work-check` |
 | Orca | [orca-bot/](orca-bot/README.md) | Proposes a scheduled Orca bot with `orca bot create --offer` (never edits `~/.orca/bots/<name>/`) |
 | Claude routines | [claude-routine/](claude-routine/README.md) | Routine prompt that runs `work-check` first and reads standing instructions before acting |
+| Codex automations | [codex-automation/](codex-automation/README.md) | Isolated/dedicated-chat Codex automation prompt gated by `work-check` with three-stage verification |
 
 ## `warmhub-labs/streams-skills` layout
 
@@ -103,7 +104,10 @@ warmhub-labs/streams-skills/
     ├── orca-bot/
     │   ├── README.md
     │   └── propose-bot.sh.template
-    └── claude-routine/
+    ├── claude-routine/
+    │   ├── README.md
+    │   └── routine-prompt.md
+    └── codex-automation/
         ├── README.md
-        └── routine-prompt.md
+        └── automation-prompt.md
 ```
