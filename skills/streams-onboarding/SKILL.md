@@ -1,8 +1,8 @@
 ---
 name: streams-onboarding
-version: 0.10.1
+version: 0.10.2
 kit: "@warmhub/streams-kit@^0.4.1"
-description: Set up Streams for a person, with them, in conversation, and carry their standing instructions for any job. Use when a person asks you to set up or tune their Streams, or to keep, show, change or withdraw a standing instruction for a job. Inspects the local setup read-only first, gets @warmhub/streams-kit ready, signs the agent in via browser approval (no wh CLI or visible token), says where their Streams stands, offers interactive history import (`streams-import`) when seeding from bookmarks or Slack links helps, asks the first three questions (your time, what you are working on, your subjects) in their own words with a list for each thing they are working on and a short topic vocabulary to edit, walks them through every job their agent can do, tries the ones they want on a few saved items, sets up the schedules they choose, checks the whole setup, guides optional acquisition credentials such as an X bearer token, and evaluates what else would help. The person must be in the conversation; never run on a schedule.
+description: Set up Streams for a person, with them, in conversation, and carry their standing instructions for any job. Use when a person asks you to set up or tune their Streams, or to keep, show, change or withdraw a standing instruction for a job. Inspects the local setup read-only first (including installed skills and Mac app presence), gets @warmhub/streams-kit ready, signs the agent in via browser approval (no wh CLI or visible token), says where their Streams stands, introduces the Streams apps (Mac, iPhone/iPad via TestFlight, and optional browser extension at https://streams.warmhub.io/start) and asks which apps they want to install, offers interactive history import (`streams-import`) when seeding from bookmarks or Slack links helps, asks the first three questions (your time, what you are working on, your subjects) in their own words with a list for each thing they are working on and a short topic vocabulary to edit, walks them through every job their agent can do, tries the ones they want on a few saved items, sets up the schedules they choose, checks the whole setup, guides optional acquisition credentials such as an X bearer token, and evaluates what else would help. The person must be in the conversation; never run on a schedule.
 ---
 
 # Setting up Streams with a person
@@ -21,6 +21,7 @@ Skip any step that is already done; a second run of this skill usually starts at
    - Installed Streams skill versions across the paths your agent product actually loads (for example `~/.agents/skills/` and `~/.codex/skills/` for Codex, `~/.claude/skills/` for Claude Code, or project skill directories).
    - Whether `~/.config/streams-kit/kit.json` (under `XDG_CONFIG_HOME` when set) already names their target graph and `npx -y @warmhub/streams-kit@^0.3.0 health '{}'` already succeeds (never read or print the token file).
    - What schedules already run on this host (`launchd`, cron or systemd, Orca bots, Claude routines, or Codex automations).
+   - On macOS, whether `/Applications/Streams.app` is already installed (read-only check only).
 
    Use this preflight to reuse a working sign-in and configuration, avoid duplicate schedules, and spot stale copies in paths an installer does not touch.
 
@@ -50,6 +51,14 @@ Read before you ask anything, and say it back in a few lines:
 - `npx -y @warmhub/streams-kit@^0.3.0 work-check --kind <kind>` for each of `text`, `summary`, `topic-claim`, `placement` and `primer`: how much each job has waiting. It prints counts only and changes nothing; exit `10` means nothing is waiting, not a failure.
 
 For example: "You have 412 saved items. 37 are waiting for their words, 212 for a summary, and 180 have no topic yet. You have six topics adopted and two lists open." Say what is waiting in plain words, not the kinds' names. Check existing local schedules on this host (`launchd`, cron or systemd, Claude routines, Orca bots, or the agent product's own scheduler such as Codex's scheduler) and ask the person what runs on a schedule so already-loaded runs are visible up front.
+
+**Ways to save (Streams apps):** Before diving into the questions, briefly introduce the apps the person can use to save links and read Streams, leading with Apple apps as the easiest starting point:
+
+- **Mac app** (signed & notarized, macOS 14+): reads Today, saved items, and lists, and saves from Safari, Firefox, or any app through the Share menu, Services, or menu bar — download at `https://streams.warmhub.io/start`.
+- **iPhone & iPad app** (TestFlight): reads Today and saved items on mobile and adds Streams to the iOS share sheet — ask Jeff with the Apple Account email on the device for an invitation (steps at `https://streams.warmhub.io/start`).
+- **Chrome extension** (optional, for Chrome, Dia, Arc, Brave, or Edge): adds a toolbar save button; currently loads unpacked in Developer mode until it is in the Chrome Web Store (steps at `https://streams.warmhub.io/start`).
+
+Ask the person which apps they already use (mentioning if `/Applications/Streams.app` showed up in the preflight) and whether they would like to install the Mac app, request an iPhone/iPad TestFlight invitation, or add the browser extension from `https://streams.warmhub.io/start`. Note that they can also read anytime on the web at `https://streams.warmhub.io` and do not need to finish installing an app before continuing setup.
 
 If the graph has `0` or very few saved items (or they mention wanting to pull in an existing backlog), mention the companion `streams-import` skill before diving into jobs: you can help them export browser bookmarks, read exported reading lists, or survey links they shared in Slack and bring them in via `streams-kit capture` with a short-lived personal capture token so summaries, topics, and Morning Read have real saves to work on right away. Keep importing optional and follow `streams-import` only if they say yes.
 
@@ -101,7 +110,7 @@ npx -y @warmhub/streams-kit@^0.3.0 instruction_set '{"personSaid":"<their words 
 Each answer can become a list they keep. For each one, propose a list whose charter is that answer, by naming the instruction you just kept. You never write a charter; the tool copies their words:
 
 ```
-npx -y @warmhub/streams-kit@^0.3.0 list_propose '{"job":"onboarding","skillVersion":"0.10.1","model":"<the model you are>","label":"<two or three words>","instruction":"instruction/working-on-<the same words>","bound":7}'
+npx -y @warmhub/streams-kit@^0.3.0 list_propose '{"job":"onboarding","skillVersion":"0.10.2","model":"<the model you are>","label":"<two or three words>","instruction":"instruction/working-on-<the same words>","bound":7}'
 ```
 
 A proposed list holds nothing. Show them each one, its label, its charter and its bound, and ask which to open and how many items each should hold at most. A list is a selection, so the bound is small; seven is a starting point, not a rule. Carry what they say, one call each:
@@ -126,7 +135,7 @@ A list they did not speak about stays proposed. Do not open it for them.
 3. Propose a **short** vocabulary: five to twelve topics for a few hundred saved items, fewer for fewer. Each needs a label of two or three words and a boundary sentence saying what is in and what is out. Prefer subjects that hold several saved items of more than one kind (a paper, a talk about it, a repository) over one-off labels. Use their answer and what they are working on before your own reading. Propose each one:
 
    ```
-   npx -y @warmhub/streams-kit@^0.3.0 topic_propose '{"job":"onboarding","skillVersion":"0.10.1","model":"<the model you are>","label":"…","boundary":"…"}'
+   npx -y @warmhub/streams-kit@^0.3.0 topic_propose '{"job":"onboarding","skillVersion":"0.10.2","model":"<the model you are>","label":"…","boundary":"…"}'
    ```
 
    Each answer gives the topic's slug in `topic`. Use that slug from here on; do not work one out from the label.
@@ -192,7 +201,7 @@ After setting up a job (and on any tune-up run), do a read-only check of the who
 - **Verification state.** Distinguish clearly between what is **configured**, what passed a **manual `work-check` or trial**, and what has completed an **observed unattended run**.
 - **Standing instructions.** Confirm `instructions_list` still reflects what the person wants each job to do.
 
-Then evaluate what else would make Streams more useful for them right now. Based on what they actually save and what is waiting, suggest the one or two highest-value next additions — seeding existing saves from browser bookmarks, reading-app exports, or historical Slack links via `streams-import` if their graph is sparse or missing a backlog they rely on, another built-in job whose inputs are ready (topics, primers on adopted topics, an attention list for current work, or on-request briefs), optional acquisition credentials (such as an X API bearer token or an external page converter if they hit thin JS-heavy sites), or a custom skill of their own (worked examples and trials are in `github.com/warmhub-labs/streams-examples`). Ask before turning anything else on.
+Then evaluate what else would make Streams more useful for them right now. Based on what they actually save and what is waiting, suggest the one or two highest-value next additions — installing the Mac or iPhone/iPad capture app via `https://streams.warmhub.io/start` if they do not have a desktop or mobile way to save yet, seeding existing saves from browser bookmarks, reading-app exports, or historical Slack links via `streams-import` if their graph is sparse or missing a backlog they rely on, another built-in job whose inputs are ready (topics, primers on adopted topics, an attention list for current work, or on-request briefs), optional acquisition credentials (such as an X API bearer token or an external page converter if they hit thin JS-heavy sites), or a custom skill of their own (worked examples and trials are in `github.com/warmhub-labs/streams-examples`). Ask before turning anything else on.
 
 ## Optional credentials for acquisition
 
