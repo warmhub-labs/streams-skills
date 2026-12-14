@@ -1,11 +1,13 @@
 ---
 name: streams-import
-version: 0.1.0
-kit: "@warmhub/streams-kit@^0.4.1"
+version: 0.1.3
+kit: ">=0.7.5"
 description: Help a person bring existing saves (browser bookmarks, reading-app exports, spreadsheets, X bookmarks, or links they previously shared in Slack) into their Streams capture graph through interactive conversation, dry-run validation, and receipt-first delivery with a short-lived personal capture token. Interactive only; never run on a schedule.
 ---
 
 # Importing existing saves into Streams
+
+For interactive use, resolve `@warmhub/streams-kit@latest` and check the minimum version above before writing. For unattended work, use the validated local `streams-kit` executable for all commands, including examples below. Stop if it is unavailable or incompatible.
 
 This is an interactive conversation with the person, never a background job. You help them choose what history to bring in, write whatever small throwaway script fits their source format to emit `streams-kit capture` JSONL, check counts before touching the graph, and send idempotently using a short-lived **personal** capture token.
 
@@ -25,14 +27,19 @@ Every Streams save records `PersonalAttention` under the authenticated user ID o
 2. **Adjudicate filtering and tags with the person before preparing records.**
    - **Leave-out list:** summarize domains or paths that look internal, personal, or noisy (work wikis, dashboards, meeting links, Slack permalinks) and agree on an outside-repo leave-out filter before emitting JSONL.
    - **Folders as tags:** off by default (`no tags`), because old folders (`Bookmarks Bar`, `Misc`, `2021`) clutter Streams tags. Show top folder names by count if the export has folders and ask whether to map selected folders or omit tags.
-   - **Original dates and notes:** keep each source's original RFC-3339 save timestamp (`savedAt`, with timezone offset — never `now()`), put only the person's own words in `note`, put the originating post/message permalink in `discoveredVia`, and pick the matching adapter: `"slack-import"` for Slack messages, `"x-bookmarks-import"` for X bookmarks, `"reminders-import"` for Reminders, or `"cli"` for browser bookmarks, CSV/JSON exports, and other sources.
+   - **Original dates and notes:** keep each source's original RFC-3339 save timestamp (`savedAt`, with timezone offset — never `now()`), put only the person's own words in `note`, put the originating post/message permalink in `discoveredVia`, and pick the matching adapter: `"slack-import"` for Slack messages, `"x-bookmarks-import"` for X bookmarks, `"reminders-import"` for Reminders, `"browser-bookmarks-import"` for a browser's own bookmarks, or `"cli"` for reading-app exports, CSV/JSON files, and other sources.
+   - **One route for browser bookmarks:** before preparing records, ask whether these bookmarks were already imported, either by the Streams repository's own importer (`pnpm history:import --source bookmarks`) or by this skill before version `0.1.3`, which sent them as `"cli"`. Either way they have different capture ids, so sending them again gives every bookmark a second capture. Leave out what was already imported. For the rest, omit `externalRecordId` and `revision` so the kit derives both from the URL and `savedAt`; never try to reproduce the importer's ids.
 
 3. **Write a throwaway transform in `/tmp` or an outside-repo scratch folder and validate with `--dry-run`.**
-   Emit JSONL (one JSON object per line, or a JSON array) in either form:
+   Emit JSONL (one JSON object per line, or a JSON array) in one of these forms:
 
    - Single save:
      ```json
      {"url":"https://example.org/post","savedAt":"2025-11-04T15:20:00Z","title":"Optional title","note":"Optional reason saved","tags":["optional"],"discoveredVia":"https://example.org/thread","adapter":"cli"}
+     ```
+   - One browser bookmark (`savedAt` is the export's `ADD_DATE`, whole seconds since 1970, written as RFC 3339):
+     ```json
+     {"url":"https://example.org/guide","savedAt":"2023-11-14T22:15:00Z","title":"Optional title","adapter":"browser-bookmarks-import"}
      ```
    - Grouped record (up to `20` items under one source record, sharing `externalRecordId` and `savedAt`, e.g. one Slack message with multiple links):
      ```json
@@ -42,10 +49,10 @@ Every Streams save records `PersonalAttention` under the authenticated user ID o
    Run the dry run (reads nothing sensitive into reports, prints counts only, exits `0` when valid and `2` if any line failed):
 
    ```bash
-   npx -y @warmhub/streams-kit@^0.4.1 capture --file /path/to/import.jsonl
+   npx -y @warmhub/streams-kit@latest capture --file /path/to/import.jsonl
    ```
 
-   Report the counts back (`recordsRead`, `validRequests`, `validItems`, `invalidLines`, `byAdapter`, `carries`) and pause for the person's go-ahead before touching the graph.
+   Report the counts back (`recordsRead`, `validRequests`, `validItems`, `invalidLines`, `byAdapter`, `carries`) and pause for the person's go-ahead before touching the graph. If `invalidReasons` counts `invalid-adapter` for browser bookmarks, the kit is older than `0.7.5`: stop and update it, and never send them as `"cli"` instead.
 
 4. **Confirm target graph and mint a temporary personal capture token (`0600`).**
    Verify the person's target `<org>/<graph>` from their setup (`~/.config/streams-kit/kit.json` or explicit confirmation). Never ask the person to paste a token into chat, and never print or read the token file back.
@@ -73,7 +80,7 @@ Every Streams save records `PersonalAttention` under the authenticated user ID o
    Always start with a 5-record trial:
 
    ```bash
-   npx -y @warmhub/streams-kit@^0.4.1 capture \
+   npx -y @warmhub/streams-kit@latest capture \
      --file /path/to/import.jsonl \
      --send \
      --graph <org>/<graph> \
@@ -81,12 +88,12 @@ Every Streams save records `PersonalAttention` under the authenticated user ID o
      --limit 5
    ```
 
-   Confirm `saved` + `alreadySaved` counts, and check the graph with `npx -y @warmhub/streams-kit@^0.4.1 health '{}'` or ask the person to check `https://streams.warmhub.io` (saved dates, notes, and tags). If anything looks wrong (unexpected tags, noisy hosts, wrong dates), fix the transform before sending more.
+   Confirm `saved` + `alreadySaved` counts, and check the graph with `npx -y @warmhub/streams-kit@latest health '{}'` or ask the person to check `https://streams.warmhub.io` (saved dates, notes, and tags). If anything looks wrong (unexpected tags, noisy hosts, wrong dates), fix the transform before sending more.
 
    When the trial looks right, send the whole batch. `streams-kit capture --send` checks each `captureId` receipt before posting, so re-running after a partial batch or pause adds no duplicates (`alreadySaved` counts items already recorded):
 
    ```bash
-   npx -y @warmhub/streams-kit@^0.4.1 capture \
+   npx -y @warmhub/streams-kit@latest capture \
      --file /path/to/import.jsonl \
      --send \
      --graph <org>/<graph> \
@@ -101,7 +108,7 @@ Every Streams save records `PersonalAttention` under the authenticated user ID o
    trash ~/.config/streams-kit/tmp/capture-token # or remove this temporary file
    ```
 
-   Offer to run `STREAMS_KIT_CONFIG=~/.config/streams-kit/kit.json npx -y @warmhub/streams-kit@^0.4.1 scheduled-run` (or let their hourly acquisition schedule run) so newly imported saved items get metadata, source text, and useful titles, then revisit `work-check` to start summaries, topics, or lists.
+   Offer to run `STREAMS_KIT_CONFIG=~/.config/streams-kit/kit.json npx -y @warmhub/streams-kit@latest scheduled-run` (or let their hourly acquisition schedule run) so newly imported saved items get metadata, source text, and useful titles, then revisit `work-check` to start summaries, topics, or lists.
 
 ## What never to do
 

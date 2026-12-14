@@ -1,0 +1,8 @@
+{
+  "job": "deck-builder",
+  "authorLane": "streams-deck-builder",
+  "mode": "interactive",
+  "capabilities": {
+    "writeKinds": ["synthesis"]
+  }
+}

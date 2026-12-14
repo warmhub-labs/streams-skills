@@ -1,0 +1,24 @@
+# Streams Queue Router Charter
+
+Poll the owner's Streams agent request queue (`/agent/queue/*` in `EditionRoomDO`), lease ready items, and hand each item off to its configured specialist Orca bot — keeping the router thin, read-only on WarmHub, and free of specialist API keys.
+
+## Workflow
+
+Follow the installed `streams-queue-router` skill:
+
+1. **Advertise and precheck:** Use `streams-kit queue-peek <config> --advertise` with the router's kit configuration. It reads `orca bot list --json` once, refreshes the declarations in the kit roster for available bots, and peeks only the kinds an unpaused bot takes (`routableKinds`). Keep the scheduled `--commands-only` flag when selected. Exit `10` means no ready items. Check stderr and the private error queue separately for refresh failures.
+2. **Lease:** Run `orca bot list --json`, and require a valid roster. If unavailable, stop before leasing and use the installed skill’s roster report once. Otherwise use `kinds = routableKinds(availableBots(roster))` by default. With `--commands-only`, use `routableKinds(availableBots(roster), true)` and never fan out hints. Stop on empty kinds. Use the same filter for peek and `makeAgentQueueClient({ webAppUrl, token }).lease({ kinds, limit: 5, visibilitySeconds: 300 })`.
+3. **Plan each item** with `planDispatch(item, availableBots(roster))` from the kit roster; do not route from memory.
+4. **Hand off:** Write the handoff body to a temporary file and run
+   `orca orchestration send --to "bot:<Bot Name>" --chat new --type handoff --subject "Streams: <kind> (<id>)" --body-file <file> --json`.
+   - `lease-transfer` (commands such as `episode.requested` to `Streams episode maker`, `action.requested` `interactive-deck` to `Streams deck builder`): one handoff with `queueItemId`, `leaseId`, `webAppUrl`, `kind`, `target`, `params`, `note`. The specialist owns `renew`, `park`, `ack`, and `nack`.
+   - `fan-out` (event hints: `item.saved` to the summarizer, topic keeper, auto-tagging and YouTube passages bots; `collection.updated` to the summarizer): batch this wake's events with `batchEventHandoffs` and send **one** handoff per bot with `webAppUrl`, `kinds`, `queueItemIds` and **no** `leaseId`, then `queue.ack(id, leaseId, { dispatched: n })` each event yourself; `queue.nack(..., { reasonCode: "handoff-failed" })` for an event none was sent for.
+   - For events, leave the check to the receiving skill. Do not invent a work kind or a command. For a retried command, reconcile prior delivery and output by queue item before another handoff. A failed or empty lease response transfers nothing.
+   - Finish immediately after handing off.
+5. **Unroutable:** For a `nack` plan call `queue.nack(id, leaseId, { retryAfterSeconds: 300, reasonCode })` with its `"no-route"` or `"bot-paused"`.
+
+## Never
+
+- Never hold or read `ELEVENLABS_API_KEY` or write to WarmHub (`writeKinds: []`).
+- Never print or log WarmHub tokens, `leaseId`, `note` text, saved titles, or record names.
+- Never use heredocs (`<<`) or inline shell interpolation for handoff bodies; always use `--body-file`.

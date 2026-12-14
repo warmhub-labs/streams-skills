@@ -1,10 +1,10 @@
 # `cron` and `systemd` Scheduler Recipe
 
-Minimal triggers for Linux or Unix hosts using `@warmhub/streams-kit@^0.3.0`. Every model-driven job runs `work-check` first (exit `0` = work left, exit `10` = none) so no model tokens are spent when nothing is left to do.
+Minimal triggers for Linux or Unix hosts using `streams-kit`. Every model-driven job runs `work-check` first (exit `0` = work left, exit `10` = none) so no model tokens are spent when nothing is left to do.
 
 ## `cron`
 
-See [`streams-job.cron`](streams-job.cron). Replace the placeholder paths, `--kind` (`summary`, `topic-claim`, `placement`, or `primer`), and `<job-command>`, then install with `crontab -e`.
+See [`streams-job.cron`](streams-job.cron). Replace the placeholder paths, `--kind` (`summary`, `collection` with `--collection-kind topic|list`, `synthesis` with `--synthesis-kind primer|brief|all`, or `text`), and `<job-command>`, then install with `crontab -e`.
 
 ## `systemd` user timer
 

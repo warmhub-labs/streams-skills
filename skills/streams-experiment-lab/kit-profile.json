@@ -1,0 +1,14 @@
+{
+  "job": "experiment-lab",
+  "authorLane": "experiment-lab",
+  "mode": "interactive",
+  "capabilities": {
+    "acquire": true,
+    "exportCorpus": true,
+    "writeKinds": [
+      "synthesis",
+      "commentary",
+      "relation"
+    ]
+  }
+}

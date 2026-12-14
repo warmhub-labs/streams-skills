@@ -8,9 +8,7 @@
     <key>ProgramArguments</key>
     <array>
       <string>/usr/bin/env</string>
-      <string>npx</string>
-      <string>-y</string>
-      <string>@warmhub/streams-kit@^0.3.0</string>
+      <string>streams-kit</string>
       <string>scheduled-run</string>
     </array>
 

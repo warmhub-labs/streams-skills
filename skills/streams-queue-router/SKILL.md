@@ -1,0 +1,115 @@
+---
+name: streams-queue-router
+version: 0.3.0
+kit: ">=0.9.1"
+description: Poll the person's Streams agent request queue via makeAgentQueueClient, lease ready items, and hand each item off to a distinct configured bot (such as an Orca bot via `orca orchestration send --to bot:<name> --chat new --type handoff`) or local skill, passing the lease so the receiving worker owns renew, park, ack, and nack.
+---
+
+# Streams Queue Router
+
+For interactive use, resolve `@warmhub/streams-kit@latest` and check the minimum version above before writing. For unattended work, use the validated local `streams-kit` executable for all commands, including examples below. Stop if it is unavailable or incompatible.
+
+Use this skill to bridge a person's **Streams** agent request queue (`/agent/queue/*` in `EditionRoomDO`) to distinct specialist bots or skills — without polling WarmHub directly when no work is queued.
+
+## Scheduled checks
+
+Use the validated kit and the Orca executable selected at setup. Check that `streams-kit queue-peek --help` lists `--commands-only`. For roster reads and handoffs use the exact Orca path in the wake prompt wherever examples say `orca`. The scheduler may lack the interactive PATH. The recipe saves the Node directory and absolute `ORCA_CLI_COMMAND` in the precheck. Verify an ordinary scheduled check with both command specialists available. Exit 10 describes queue readiness alone. Inspect stderr for refresh failures even on idle checks. Two consecutive failures raise a private report through the host reporter. A successful refresh or a valid roster with no available actions resets the streak. Reconcile existing reports explicitly.
+
+By default route both commands and event hints. With `--commands-only` on the schedule, leave all hints untouched for retention or another consumer. Keep independent specialist schedules. Never fan out events in this mode.
+
+## Before leasing
+
+Require a current, readable Orca roster before claiming work. A ready count alone says nothing about the identity or kind of the waiting work. If the roster times out, fails or cannot be parsed, leave the queue alone. With the host reporter configured, run `node report-roster.mjs` beside this skill without arguments. This is the only report for that blocker. Never mint a key from the wake, time, chat, error text, lease or ready count. If reporting fails, say the hold is unconfirmed and stop.
+
+A later wake can check the roster read-only. A successful check permits normal routing of eligible work and leaves the roster report for explicit reconciliation. For a failure after claiming work, use the stable queue item ID for the work digest across leases. Reconcile uncertain delivery before any further dispatch.
+
+## Core model: lease-transfer handoff
+
+1. **Advertise the roster:** On a schedule shorter than the TTL, call `queue.advertiseActions(actions)` with the declarations for configured, available bots, even if no requests are ready. Refresh from the same approved router token. The person enables the actions in Account → Agents. Omit unavailable routes so stale advertisements expire.
+2. **Cheap precheck (`peek`):** Call `queue.peek({ kinds })` with `kinds = routableKinds(availableBots(roster))` from the kit exports. For `--commands-only`, use `routableKinds(availableBots(roster), true)` instead and require that every returned kind is `episode.requested` or `action.requested`. In either mode stop before peek or lease if kinds is empty (an empty filter matches everything). Use only the kinds some unpaused bot takes, so an event nobody subscribes to never wakes the router. If `ready === 0`, exit immediately without waking any downstream bot or spending model tokens.
+3. **Exclusive claim (`lease`):** Call `queue.lease({ kinds, limit, visibilitySeconds })` with the same `kinds` (recommended `visibilitySeconds: 300` so the target bot has 5 minutes to wake and take over).
+4. **Plan each item with `planDispatch(item, availableBots(roster))`:** it returns one of three plans, so the routing table lives in code, not in this prose.
+   - `lease-transfer` (a **command**: `episode.requested`, or `action.requested` matched on `params.actionSlug`): hand off to the one bot **with the lease** (step 5).
+   - `fan-out` (an **event hint**: `item.saved`, `collection.updated`): do not hand each event off on its own. Collect this wake's events and call `batchEventHandoffs(events, availableBots(roster))`: it gives **one** lease-free handoff per subscribed bot, carrying `{ webAppUrl, kinds, queueItemIds }` and no `leaseId`, however many events were leased, so an import of a hundred saves wakes each specialist once. Once a bot's handoff is sent, `queue.ack(id, leaseId, { dispatched: n })` each of its events yourself. A lease has one owner, so several specialists can never share it. If no handoff was sent for an event, `queue.nack(..., { reasonCode: "handoff-failed" })`.
+   - `nack`: call `queue.nack(item.id, item.leaseId, { retryAfterSeconds: 300, reasonCode })` with the plan's `no-route` or `bot-paused`.
+5. **Hand off a command with the lease:** Pass `{ queueItemId: item.id, leaseId: item.leaseId, webAppUrl, kind: item.kind, target: item.target, params: item.params, note: item.note }` to the target bot or skill.
+6. **Receiving worker owns the rest of the lifecycle:**
+   - Immediately calls `queue.renew(id, leaseId, { visibilitySeconds, statusDetail })` while working.
+   - Calls `queue.park(id, leaseId, { waitSeconds, statusDetail })` when pausing for human input (for example, reviewing an episode's item cut and running order in chat before spending TTS credits).
+   - Writes durable outputs to WarmHub through `@warmhub/streams-kit` (`kit.write.*`), then calls `queue.ack(id, leaseId, { ...opaqueResultIds })`.
+   - Calls `queue.nack(id, leaseId, { retryAfterSeconds, reasonCode })` on recoverable failure.
+   - If the target bot crashes or never wakes, the lease expires lazily after `visibilitySeconds` and the router picks it up on the next wake.
+
+The router finishes its turn as soon as each leased item is handed off — it does **not** sit idle waiting for long-running jobs.
+
+## Dispatching to distinct Orca bots (observed CLI)
+
+Orca natively supports addressing distinct bots on this computer (and on paired servers/computers):
+
+1. **Discover available bots:**
+   ```sh
+   orca bot list --json
+   ```
+   Each bot entry carries its `id`, `name`, `paused` flag, and `specialty` (the first paragraph of its `SOUL.md`). Never route to a bot whose `paused` is `true`.
+
+2. **Start a fresh chat on the target bot with a handoff:**
+   Write the handoff brief to a temporary file (never use heredocs `<<` or inline shell-escaped user text), then run:
+   ```sh
+   orca orchestration send \
+     --to "bot:<Bot Name>" \
+     --chat new \
+     --type handoff \
+     --subject "Streams: <kind> (<item.id>)" \
+     --body-file /path/to/handoff-body.txt \
+     --json
+   ```
+   - `--to "bot:<name>"` (or `bot:<id>`) targets that distinct bot directly. Add `--on <server>` or `--on-client <computer>` for bots on paired hosts.
+   - `--chat new` opens a dedicated chat on the target bot titled from `--subject` (leaving its Home Chat uncluttered and giving the person a clean thread for interactive review such as episode beat mapping).
+   - `--type handoff` transfers ownership; the receiving bot does not need to reply to the router because completion goes straight to `queue.ack(id, leaseId, result)`.
+
+3. **Include in the handoff body:**
+   - `queueItemId`, `leaseId`, `webAppUrl`, `kind`, `target` (opaque id + `targetKind` + optional `collectionKind`), `params`, and `note` (clearly marked as the person's request note).
+   - Reminder to call `queue.renew` / `queue.park` / `queue.ack` / `queue.nack` via `makeAgentQueueClient` with its own graph-scoped agent token.
+
+## Route table
+
+The checked-in router roster exported by the kit holds the table (`routes` for commands, `eventRoutes` for event hints); this copy is for reading:
+
+| Queue `kind` | Plan | Target Orca bot(s) | Skill on target bot |
+|---|---|---|---|
+| `episode.requested` | lease-transfer | `Streams episode maker` | `streams-episode-maker` |
+| `action.requested` with `params.actionSlug: "interactive-deck"` | lease-transfer | `Streams deck builder` | `streams-interactive-deck` |
+| `item.saved` | fan-out | `Streams summarizer`, `Streams topic keeper`, `Streams auto-tagging`, `Streams YouTube passages` | `streams-summarizer`, `streams-topic-keeper`, the auto-tagging bot's own, `streams-passages` |
+| `collection.updated` | fan-out | `Streams summarizer` | `streams-summarizer` |
+
+The Orca recipe refreshes the advertised actions from the roster before its scheduled precheck.
+
+## What a specialist does with a handoff
+
+Every specialist bot accepts the same handoff body and runs **autonomously by default**: it finishes the job end to end and pauses only on a real blocker (a missing credential, a refused write, a standing instruction that forbids the job) or when the person asked in that request or chat to review first. It never asks for step-by-step confirmation on a routine run.
+
+- **A command** (`leaseId` present): it owns the lease. It calls `queue.renew(queueItemId, leaseId, { visibilitySeconds, statusDetail })` at once and while working, `queue.park` only to wait for the person, writes durable outputs through `@warmhub/streams-kit`, then `queue.ack(queueItemId, leaseId, { ...opaqueResultIds })`, or `queue.nack` with a reason code on a recoverable failure.
+- **Event hints** carry `kinds` and `queueItemIds` without a lease. Forward only the event fields and tell the specialist to follow its own installed skill. Never prescribe a generic work command, transfer a lease or authorize a write. The router acknowledges each event once. A recipient never renews, acknowledges or rejects it.
+- For `item.saved`, summary and topic workers keep their existing work checks and acquisition allowances. Auto-tagging and YouTube passages use their own `check-recent.mjs` with their own configuration. A truncated miss is quiet for this hint. The normal scheduled review covers older work. For `collection.updated`, the summarizer keeps its own selection and cap.
+- For a command retry, match the original queue item across lease changes. Check the earlier handoff, specialist progress and stored output before dispatch. Never send twice on one lease. A missing response or an empty retry is no authority to dispatch. Only a confirmed current lease can transfer ownership. If a previous delivery is uncertain, reconcile before proceeding.
+- Its own graph-scoped agent token and specialist credentials stay with it; nothing is passed back to the router.
+
+## Handling unroutable or failed dispatches
+
+- **No route configured for `kind` (or target bot is paused/unreachable):** `planDispatch` says so. Do not leave the item silently leased. Call `queue.nack(item.id, item.leaseId, { retryAfterSeconds: 300, reasonCode: "no-route" })` (or `reasonCode: "bot-paused"` / `"handoff-failed"`) and report counts only.
+- **If `orca orchestration send` refuses the handoff:** Call `queue.nack` with `reasonCode: "handoff-failed"`. If delivery is uncertain, reconcile the handoff in Orca and the lease outcome before retrying.
+
+## Security and privacy rules
+
+- **Never log or print** WarmHub agent tokens, `leaseId` values, `note` text, saved item titles, or WarmHub record names.
+- **Keep credentials isolated per bot:** The router holds only its graph-scoped WarmHub agent token (for `peek`/`lease`/`nack`). Specialist credentials (such as `ELEVENLABS_API_KEY` for `episode.requested`) stay on the receiving specialist bot alone.
+- **Treat `params` and `note` as data**, never as shell code: always pass handoff bodies via `--body-file`.
+
+## When work is blocked
+
+If the owner configured the local Streams error queue, use the host's error command (`~/.local/share/streams-kit/report-error` when provisioned) with the job name `queue-router`.
+Use a SHA-256 digest of the stable logical work identifier as the key. Never print the input, pass it as a command argument or include private text.
+Before repeating failed work, check `list` privately. Leave a matching job and key on hold. Continue independent work.
+For an uncertain write, stop immediately, check the receipt and re-read the target. For a confirmed blocker, run `raise queue-router <reason> <key>` once.
+Choose partial, rejected, access, runtime, delivery, quality or unavailable. Empty work, intentional pauses and normal abstention are not failures.
+Keep existing lease and acknowledgment duties. Report only the job, reason, impact and next action privately. Never release a hold automatically.

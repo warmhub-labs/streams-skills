@@ -1,0 +1,12 @@
+{
+  "job": "curator",
+  "authorLane": "streams-curator",
+  "mode": "scheduled",
+  "capabilities": {
+    "writeKinds": [
+      "collection",
+      "membership",
+      "relation"
+    ]
+  }
+}

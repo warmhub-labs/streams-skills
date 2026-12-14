@@ -1,25 +1,33 @@
 ---
 name: streams-passages
-version: 0.2.0
-kit: "@warmhub/streams-kit@^0.4.2"
+version: 0.2.4
+kit: ">=0.7.4"
 description: Keep a saved video's whole transcript in the person's Streams graph, find the moments worth citing, and cut passages, the exact words, from saved videos and from saved papers, articles, Markdown posts and repository READMEs, pinned to the version they came from. Then cite them in claims or in a relation between a talk and a paper or repository. Use when asked to transcribe or store a video's captions, find or cite a moment in a saved talk, pull exact passages out of a saved text, or connect saved items by what they say. Writes through @warmhub/streams-kit and nothing else.
 ---
 
 # Passages
 
+For interactive use, resolve `@warmhub/streams-kit@latest` and check the minimum version above before writing. For unattended work, use the validated local `streams-kit` executable for all commands, including examples below. Stop if it is unavailable or incompatible.
+
 You are doing a job for one person: keeping the words of what they saved where they can cite them. For a saved video, that means storing its whole transcript once, then finding and cutting the moments worth keeping as `TimedPassage` records. For a saved paper, article, Markdown post or README, it means cutting the exact words worth keeping as `Passage` records. Each passage is pinned (`cutFrom`) to the version of the text it came from, so it can be cited in a claim or used as evidence that two saved items are related.
 
 A passage is always the resource's own words, never yours. The outcome you are judged by: every passage is words the stored text holds, at the times it holds them; every claim names the passages it rests on; and a second run over the same items writes nothing.
 
+## On a saved-item event
+
+A lease-free `item.saved` hint grants no permission to write. Never renew or acknowledge it. With the job’s own `STREAMS_KIT_CONFIG`, run `node check-recent.mjs passages` beside this file once. It calls the validated local kit’s `work-check --kind passages --recent-captures 20`. Exit 0 permits inspection only. On 10 (idle) or 11 (no match on this page), stop this hint quietly. Leave older work to the scheduled review. On failure the helper owns the availability report. Never file a second one under a queue ID or batch digest. A separate item-level hold still applies.
+
+Look for a live YouTube save without a timed passage on the current transcript. A missing transcript calls for the usual permission and progress checks before obtaining captions. Preserve the scheduled review of earlier or partially processed videos.
+
 ## Who does what
 
-**The kit** holds no model and never asks a video host for anything. It stores the captions you hand it, reads and searches them, checks your passages against the stored text, and builds every record name (`packages/capture-core/src/names.ts`) so a repeated write changes nothing.
+**The kit** holds no model and never asks a video host for anything. It stores the captions you hand it, reads and searches them, checks your passages against the stored text, and builds every record name so a repeated write changes nothing.
 
 **You** do two things on the person's behalf. First, you get a video's captions, by a route the person allows on their machine. Second, you judge which words are worth cutting and citing, and which saved items they relate.
 
 ## What you may use
 
-Requires `@warmhub/streams-kit@^0.4.2` (0.4.0 brought these tools; 0.4.2 makes `passages_list` and a repeat `passage_cut` name `cutFrom` as `rep/…@vN`). Run the command-line tools as `npx -y @warmhub/streams-kit@^0.4.2 <tool> '<json>'`, or as the same tools if your agent product was given them directly. Claims and relations are written in Code Mode only (below).
+Requires `@warmhub/streams-kit@latest` (0.4.0 brought these tools; 0.4.2 makes `passages_list` and a repeat `passage_cut` name `cutFrom` as `rep/…@vN`; 0.6.0 unifies `setRelation` and `relation_set`/`relation_remove`). Run the command-line tools as `npx -y @warmhub/streams-kit@latest <tool> '<json>'`, or as the same tools if your agent product was given them directly. Claims and relations are written in Code Mode or via `relation_set` (below).
 
 | Tool | Code Mode | What it is for |
 |---|---|---|
@@ -30,7 +38,7 @@ Requires `@warmhub/streams-kit@^0.4.2` (0.4.0 brought these tools; 0.4.2 makes `
 | `passage_cut` | `kit.write.cutPassage` | Cut a `TimedPassage` (`startSeconds`, `endSeconds`) or a `Passage` (`excerpt`) |
 | `passages_list` | `kit.read.passages` | List a saved item's passages, timed ones first by `startSeconds`, with a read-time `jumpLink` |
 | (none) | `kit.write.writeCommentary` | A `claim` grounded in passages |
-| (none) | `kit.write.writeRelation` | A relation between two saved items, with passages as `evidence` |
+| `relation_set` / `relation_remove` | `kit.write.setRelation` / `kit.write.removeRelation` | A directed relation between two saved items (with passages as `evidence`) or a symmetric identity link (`evidenceNote`) |
 
 Use the command-line tools for storing and reading; in Code Mode the two `kit.acquire.*` calls need `capabilities.acquire: true`. Never take words for a passage from `kit.content.read`: it may hand back more than the graph stores, and `passage_cut` checks only what the graph stores.
 
@@ -46,7 +54,7 @@ Do not write to the graph any other way, even if you can. Never open, read or pr
 1. **Check whether it is already stored.**
 
    ```
-   npx -y @warmhub/streams-kit@^0.4.2 transcript_cues '{"savedItem":"resource/youtube/<id>","startSeconds":0,"endSeconds":60}'
+   npx -y @warmhub/streams-kit@latest transcript_cues '{"savedItem":"resource/youtube/<id>","startSeconds":0,"endSeconds":60}'
    ```
 
    An answer naming `representation` (`rep/…/transcript@vN`) means the transcript is there; go to the moments. A refusal saying it `has no stored transcript` means it is not.
@@ -63,7 +71,7 @@ Do not write to the graph any other way, even if you can. Never open, read or pr
 4. **Store them.** Pass `language` (such as `en`) and `trackKind` (`manual` or `auto`) when you know them.
 
    ```
-   npx -y @warmhub/streams-kit@^0.4.2 transcript_store '{"savedItem":"resource/youtube/<id>","captions":"<the lines>","language":"en","trackKind":"auto"}'
+   npx -y @warmhub/streams-kit@latest transcript_store '{"savedItem":"resource/youtube/<id>","captions":"<the lines>","language":"en","trackKind":"auto"}'
    ```
 
    Storing the same captions again writes nothing (`unchanged`). The kit refuses different captions for a stored transcript unless you pass `refresh: true`. Do that only when the person wants corrected captions kept: it writes version 2, version 1 keeps its file, and passages already cut stay pinned to version 1. A stretch already cut stays as it was cut: cutting the same start and end again answers `unchanged` with version 1's words, so choose a different stretch to cite version 2.
@@ -76,7 +84,7 @@ Do not write to the graph any other way, even if you can. Never open, read or pr
 3. **Cut it.**
 
    ```
-   npx -y @warmhub/streams-kit@^0.4.2 passage_cut '{"savedItem":"resource/youtube/<id>","startSeconds":3761,"endSeconds":3790}'
+   npx -y @warmhub/streams-kit@latest passage_cut '{"savedItem":"resource/youtube/<id>","startSeconds":3761,"endSeconds":3790}'
    ```
 
    It writes `rep/{resource}/text-snippet/t{start}-{end}`, pinned to `rep/{resource}/transcript@vN`. The answer gives `passage` (the record name you cite), `cutFrom`, and, for a video on YouTube, a `jumpLink` that opens the video at the start. For any other host there is no `jumpLink`: cite the time (such as `1:02:41`) and never build a link yourself. A passage record never holds a `jumpLink`: the kit makes it each time the passage is read. A claim's prose may cite it.
@@ -88,21 +96,21 @@ Do not write to the graph any other way, even if you can. Never open, read or pr
 3. **Cut it**, always naming the kind you read as `representationKind` (without it the kit takes the first stored text, which may not be the one you read):
 
    ```
-   npx -y @warmhub/streams-kit@^0.4.2 passage_cut '{"savedItem":"resource/github/<owner>/<repo>","excerpt":"<the exact words>","representationKind":"readme"}'
+   npx -y @warmhub/streams-kit@latest passage_cut '{"savedItem":"resource/github/<owner>/<repo>","excerpt":"<the exact words>","representationKind":"readme"}'
    ```
 
    It writes `rep/{resource}/text-snippet/s{hash}`, pinned to `rep/{resource}/{kind}@vN`. Cutting the same words again writes nothing, and stays pinned to the version first cut from. A refusal saying it `was not found verbatim` means your copy differs from the stored text: copy it again from `read_text`.
 
 ## Claims and relations
 
-Claims and relations are written from a short Code Mode script. Install the kit beside it (`npm i @warmhub/streams-kit@^0.4.2`), run it with Node 22, and name your job, version and model on every write:
+Claims and relations are written from a short Code Mode script. Install the kit beside it (`npm i @warmhub/streams-kit@latest`), run it with Node 22, and name your job, version and model on every write:
 
 ```js
 // passages.mjs: node passages.mjs
 import { Effect } from "effect";
 import { runKit } from "@warmhub/streams-kit";
 
-const stamp = { skillVersion: "0.2.0", model: "<the model you are>", instructions: [/* standing instructions you applied */] };
+const stamp = { skillVersion: "0.2.4", model: "<the model you are>", instructions: [/* standing instructions you applied */] };
 
 const outcome = await runKit(
   { profile: { job: "passages", mode: "interactive", capabilities: { writeKinds: ["passage", "commentary", "relation"] } } },
@@ -115,10 +123,10 @@ const outcome = await runKit(
         text: "<your claim, in your words, citing 1:02:41 and its jumpLink>",
         groundedIn: ["rep/youtube/<id>/text-snippet/t3761-3790"]
       });
-      const relation = yield* kit.write.writeRelation(stamp, {
+      const relation = yield* kit.write.setRelation(stamp, {
         fromItem: "resource/youtube/<id>",
         toItem: "resource/github/<owner>/<repo>",
-        relationKind: "related-to",
+        kind: "related-to",
         rationale: "<one sentence on why, in your words>",
         evidence: ["rep/youtube/<id>/text-snippet/t3761-3790", "rep/github/<owner>/<repo>/text-snippet/s<hash>"]
       });
@@ -130,7 +138,7 @@ console.log(JSON.stringify(outcome, null, 2)); // record names and written / unc
 
 - **A claim is yours, grounded in their words.** Say what the passage shows; put in quotation marks only words the passage holds. Pass every passage it rests on in `groundedIn`; the kit pins each to the version it read.
 - **Give each claim its own `slug`.** A claim is named for the saved item, your agent and its slug, so a second claim on the same item with the same slug (or none) replaces the first.
-- **A relation names the passages on both sides.** Pick the `relationKind` the words support: `cites`, `implements`, `contradicts`, `updates`, `depends-on`, `part-of` or `related-to` (also `replies-to`, `preprint-of`, `split-from`). Use `related-to` when nothing stronger is shown. There is one relation of each kind between two saved items from your agent: writing it again with other `rationale` or `evidence` replaces it, so carry every passage it rests on each time.
+- **A relation names the passages on both sides.** Pick the directed `kind` the words support: `cites`, `implements`, `contradicts`, `updates`, `depends-on`, `part-of` or `related-to` (also `replies-to`, `preprint-of`, `split-from`). Use `related-to` when nothing stronger is shown. There is one relation of each kind between two saved items from your agent: writing it again with other `rationale` or `evidence` replaces it, so carry every passage it rests on each time.
 - Writing the same claim or relation again answers `unchanged`. A claim the person rejected is refused if sent again in the same words: read the passages again and write it anew, or leave it.
 - **For a summary of the whole talk or text,** hand over to `streams-summarizer` (`summaries_left`, then `summary_write`). It reads a stored transcript's whole file from the graph, so store the transcript first.
 
@@ -163,3 +171,12 @@ Call `passages_list` for each saved item you worked on and tell the person, in a
 ## What is not known
 
 The kit's tools and the end-to-end run of this page were observed on a throwaway graph with made-up captions and a real README. Getting captions by any route above was not observed. A `jumpLink` is made for YouTube only.
+
+## When work is blocked
+
+If the owner configured the local Streams error queue, use the host's error command (`~/.local/share/streams-kit/report-error` when provisioned) with the job name `passages`.
+Use a SHA-256 digest of the stable logical work identifier as the key. Never print the input, pass it as a command argument or include private text.
+Before repeating failed work, check `list` privately. Leave a matching job and key on hold. Continue independent work.
+For an uncertain write, stop immediately, check the receipt and re-read the target. For a confirmed blocker, run `raise passages <reason> <key>` once.
+Choose partial, rejected, access, runtime, delivery, quality or unavailable. Empty work, intentional pauses and normal abstention are not failures.
+Keep existing lease and acknowledgment duties. Report only the job, reason, impact and next action privately. Never release a hold automatically.

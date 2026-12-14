@@ -1,18 +1,34 @@
 # Streams Scheduler Recipes
 
-Host-specific scheduler recipes that trigger Streams jobs against `@warmhub/streams-kit@^0.3.0`. The scheduler is only a trigger: judgment stays in each job's skill and the person's standing instructions in their graph.
+Host-specific scheduler recipes that trigger Streams jobs against `streams-kit`. The scheduler is only a trigger: judgment stays in each job's skill and the person's standing instructions in their graph.
 
-These recipes and the skills beside them are mirrored to `warmhub-labs/streams-skills` with each kit release; install the skills from there with `npx skills add warmhub-labs/streams-skills -g`.
+Install selected skills with `npx skills add warmhub-labs/streams-skills -g --skill streams-onboarding`.
 
-## How every recipe gates on `work-check`
+## Install a skill
+
+Use `npx skills add warmhub-labs/streams-skills -g --skill streams-onboarding --agent codex`. Substitute `claude-code`, `gemini-cli` or `antigravity` for other hosts. Check the loaded folder against the catalog hashes. Run `npx -y @warmhub/streams-kit@latest --version` and compare the result with `minimumKit` before starting browser approval. Install each additional skill selected by the person with the same command and its own name. A successful install only establishes file discovery. Verify one real invocation and an empty work check in the host.
+
+## Select a scheduled kit
+
+Keep the public distribution in a durable directory. From its root run the following under the job account with Node 22 or later. Set the config path to the approved job's own file.
+
+```sh
+export STREAMS_KIT_CONFIG="$HOME/.config/streams-kit/kit.json"
+node recipes/select-kit.mjs
+export PATH="$HOME/.local/share/streams-kit/current/node_modules/.bin:$PATH"
+```
+
+Use this PATH in the scheduler too. Use a separate `STREAMS_KIT_RUNTIME` directory per independent rollout and substitute it for `$HOME/.local/share/streams-kit` above. Run the selector from the host’s update job to check `@latest`. Keep the literal `current` path in prompts and prechecks so the next invocation follows the selection. Automatic selection preserves an equal or newer installed build. For an upgrade the selector installs an exact release, checks tools, health and a non-writing title preview, then switches the current symlink. Pass a previous compatible version to select it again. Keep the previous directory. For Code Mode run scripts under the selected directory so Node resolves the same package. Verify the chosen job before enabling it.
+
+## Gate model work
 
 Before starting a model-driven job, every scheduler recipe runs the side-effect-free precheck:
 
 ```bash
-STREAMS_KIT_CONFIG=<path/to/kit.json> npx -y @warmhub/streams-kit@^0.3.0 work-check --kind <kind>
+STREAMS_KIT_CONFIG=<path/to/kit.json> streams-kit work-check --kind <kind>
 ```
 
-Valid `--kind` values are `summary`, `topic-claim`, `placement`, `primer`, and `text`. `work-check` prints counts only (never a saved item's name, title, or locator) and exits with:
+Valid `--kind` values are `summary`, `collection` (narrowed with `--collection-kind topic` or `--collection-kind list`), `synthesis` (narrowed with `--synthesis-kind primer`, `--synthesis-kind brief`, or `all`), and `text`. `work-check` prints counts only (never a saved item's name, title, or locator) and exits with:
 
 | Exit status | Meaning | What the scheduler recipe does |
 |---|---|---|
@@ -36,25 +52,25 @@ codex exec --skip-git-repo-check -s workspace-write \
   "Follow the streams-summarizer skill in scheduled mode against the graph in STREAMS_KIT_CONFIG. Stop when the cap in the person's standing instructions is reached. Report counts only: written, unchanged, and failed separately."
 ```
 
-Codex's sandbox needs network access for `npx` and the graph, and write access to the kit's text cache (`~/.cache/streams-kit/` by default, or the `cacheDir` in `kit.json`).
+Codex's sandbox needs network access for the graph, and write access to the kit's text cache (`~/.cache/streams-kit/` by default, or the `cacheDir` in `kit.json`).
 
 **Claude Code** (`claude -p`):
 
 ```bash
 claude -p "Follow the streams-summarizer skill in scheduled mode against the graph in STREAMS_KIT_CONFIG. Stop when the cap in the person's standing instructions is reached. Report counts only: written, unchanged, and failed separately." \
-  --allowedTools "Bash(npx -y @warmhub/streams-kit@^0.3.0 *)" "Read" \
+  --allowedTools "Bash(streams-kit *)" "Read" \
   --add-dir "$HOME/.cache/streams-kit"
 ```
 
-Change the skill name for the other jobs (`streams-topic-keeper`, `streams-list-keeper`, `streams-primer-keeper`), and `--kind` to match (`topic-claim`, `placement`, `primer`). The skills must already be installed for that agent (`npx skills add warmhub-labs/streams-skills -g -y`).
+Change the skill name for the other jobs (`streams-topic-keeper`, `streams-list-keeper`, `streams-primer-keeper`), and `--kind` to match (`collection --collection-kind topic`, `collection --collection-kind list`, `synthesis --synthesis-kind primer`). The skills must already be installed for that agent (`npx skills add warmhub-labs/streams-skills -g --skill <selected-skill> -y`).
 
-**Name the installed skill; do not copy it.** The job command names the skill as the agent has it installed, so `npx skills add warmhub-labs/streams-skills -g -y` updates what every later run follows. Do not copy a `SKILL.md` next to the schedule and point the prompt at the copy: a copy never gets fixes, and the person cannot tell which version their schedule runs. The skill version each run followed is in its writes (`skillVersion`).
+**Name the installed skill; do not copy it.** The job command names the skill as the agent has it installed, so `npx skills add warmhub-labs/streams-skills -g --skill <selected-skill> -y` updates what every later run follows. Do not copy a `SKILL.md` next to the schedule and point the prompt at the copy: a copy never gets fixes, and the person cannot tell which version their schedule runs. The skill version each run followed is in its writes (`skillVersion`).
 
 ## Setting up a schedule
 
 - **The person's word first.** Record it as a standing instruction (`instruction_set`, `appliesTo` set to the job) before loading any model-driven schedule, with the cap they gave.
 - **Kit files where they last.** `kit.json` and the token file stay in `~/.config/streams-kit/` (where `login` or `agent-token token` writes them), owner-only. Never in `/tmp`, a project folder or the scheduler's own file.
-- **A `PATH` that holds still.** Name the directories holding `node` (22 or later), `npx` and the agent's command. Not a version manager's per-shell path, which changes under the schedule.
+- **A `PATH` that holds still.** Name the directories holding `node` (22 or later), the validated `streams-kit` and the agent's command. Not a version manager's per-shell path, which changes under the schedule.
 - **No logic in the scheduler file.** The scheduler runs `work-check`, then the agent's command. Anything more belongs in the skill, where the person can read it.
 - **Check for existing schedules first.** Inspect what is already loaded on this host (or in the agent product's own scheduler) before adding a schedule, so you do not create a duplicate for the same job and graph.
 - **Try it once by hand.** Run the job command in a terminal with the same `STREAMS_KIT_CONFIG` and watch it finish one item before loading the schedule.
@@ -62,7 +78,7 @@ Change the skill name for the other jobs (`streams-topic-keeper`, `streams-list-
 
 ## Standing rules for scheduled runs
 
-- **No person acts on a schedule.** A scheduled run never carries the person's acts (`kit.person.*` is refused in `scheduled` mode; `vocabulary_set`, `instruction_set`, `list_set`, `claim_reject`, `primer_set` require the person in conversation).
+- **No person acts on a schedule.** A scheduled run never carries the person's acts (`kit.person.*` is refused in `scheduled` mode; `collection_set` with `personSaid`, `instruction_set`, `instruction_withdraw`, `verdict_set` require the person in conversation).
 - **Non-model scheduled run vs. model-driven jobs.** Only the three non-model enrichment passes (`enrich_resources`, `acquire_text`, `fill_titles`, invoked via `scheduled-run`) run on a clock without the person's word. Scheduling any model-driven job (`summarizer`, `topic-keeper`, `list-keeper`, `primer-keeper`, `composite-summarizer`) requires the person's explicit word recorded as a standing instruction in their graph.
 - **No secrets or standing instructions in logs.** Never print tokens, `STREAMS_KIT_CONFIG` contents, verbatim standing instructions, saved item titles, or record names in scheduler logs.
 
@@ -75,39 +91,3 @@ Change the skill name for the other jobs (`streams-topic-keeper`, `streams-list-
 | Orca | [orca-bot/](orca-bot/README.md) | Proposes a scheduled Orca bot with `orca bot create --offer` (never edits `~/.orca/bots/<name>/`) |
 | Claude routines | [claude-routine/](claude-routine/README.md) | Routine prompt that runs `work-check` first and reads standing instructions before acting |
 | Codex automations | [codex-automation/](codex-automation/README.md) | Isolated/dedicated-chat Codex automation prompt gated by `work-check` with three-stage verification |
-
-## `warmhub-labs/streams-skills` layout
-
-The mirror lays these out as:
-
-```text
-warmhub-labs/streams-skills/
-├── README.md
-├── skills/
-│   ├── streams-onboarding/SKILL.md
-│   ├── streams-summarizer/SKILL.md
-│   ├── streams-topic-keeper/SKILL.md
-│   ├── streams-list-keeper/SKILL.md
-│   ├── streams-primer-keeper/SKILL.md
-│   └── streams-composite-summarizer/SKILL.md
-└── recipes/
-    ├── README.md
-    ├── launchd/
-    │   ├── README.md
-    │   ├── com.warmhub.streams-acquisition.plist.template
-    │   └── com.warmhub.streams-job.plist.template
-    ├── cron-systemd/
-    │   ├── README.md
-    │   ├── streams-job.cron
-    │   ├── streams-job.service
-    │   └── streams-job.timer
-    ├── orca-bot/
-    │   ├── README.md
-    │   └── propose-bot.sh.template
-    ├── claude-routine/
-    │   ├── README.md
-    │   └── routine-prompt.md
-    └── codex-automation/
-        ├── README.md
-        └── automation-prompt.md
-```

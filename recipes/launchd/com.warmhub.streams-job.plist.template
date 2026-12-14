@@ -3,13 +3,13 @@
 <plist version="1.0">
   <dict>
     <key>Label</key>
-    <string>com.warmhub.streams-job.__WORK_KIND__</string>
+    <string>com.warmhub.streams-job.__JOB_SLUG__</string>
 
     <key>ProgramArguments</key>
     <array>
       <string>/bin/sh</string>
       <string>-c</string>
-      <string>npx -y @warmhub/streams-kit@^0.3.0 work-check --kind "__WORK_KIND__" >/dev/null; status=$?; if [ "$status" -eq 0 ]; then exec __JOB_COMMAND__; elif [ "$status" -eq 10 ]; then exit 0; else exit "$status"; fi</string>
+      <string>streams-kit work-check --kind __WORK_KIND__ >/dev/null; status=$?; if [ "$status" -eq 0 ]; then exec __JOB_COMMAND__; elif [ "$status" -eq 10 ]; then exit 0; else exit "$status"; fi</string>
     </array>
 
     <key>StartInterval</key>

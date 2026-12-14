@@ -1,0 +1,12 @@
+{
+  "job": "steward",
+  "authorLane": "streams-steward",
+  "mode": "interactive",
+  "capabilities": {
+    "personActs": true,
+    "writeKinds": [
+      "commentary",
+      "collection"
+    ]
+  }
+}

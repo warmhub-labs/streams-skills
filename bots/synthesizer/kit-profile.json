@@ -1,0 +1,12 @@
+{
+  "job": "synthesizer",
+  "authorLane": "streams-synthesizer",
+  "mode": "scheduled",
+  "capabilities": {
+    "writeKinds": [
+      "synthesis",
+      "commentary",
+      "relation"
+    ]
+  }
+}

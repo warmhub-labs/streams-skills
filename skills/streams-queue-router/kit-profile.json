@@ -1,0 +1,8 @@
+{
+  "job": "queue-router",
+  "authorLane": "streams-queue-router",
+  "mode": "scheduled",
+  "capabilities": {
+    "writeKinds": []
+  }
+}

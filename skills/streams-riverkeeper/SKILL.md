@@ -1,0 +1,25 @@
+---
+name: streams-riverkeeper
+version: 0.2.0
+kit: ">=0.7.4"
+description: Inspect Streams acquisition receipts, installed skills and local Orca schedules for drift and operational failures.
+---
+
+# RiverKeeper
+
+Read the pending counts grouped by job and reason. A new held item changes the signature even when its category was already active. Report the affected job, count, what is still working, and the smallest owner action. Exit 10 from a work check means no work. A held item stays open even after a clean run. Never release it or resubmit work. Require receipt and target read-back for ambiguous writes. Report when the queue clears. A successful check is distinct from successful delivery of the alert.
+
+Use the check.mjs beside this file. Run `node check.mjs <runs.jsonl> <public distribution directory> <installed skills directory>` under the local owner. Set STREAMS_KIT_RUNTIME to the scheduled kit's directory to check its selected version. Pass the last reported signature as an optional fourth argument to suppress unchanged categories and detect recovery. The host retains only that signature after notifying the owner. Exit 0 means a finding or recovery, 10 means quiet, 2 means the diagnostic itself failed. Use an approved precheck before a scheduled wake. Only send the person changed findings or a recovery. Inspect counts and fixed reason codes only. Never copy prompts, output snapshots, tokens, record names, titles or standing instructions into reports.
+
+Check whether a paused job is intentional before recommending changes. Compare the actual executable in the scheduler PATH with the catalog and check the schedule's time zone, budget and last successful run. For an authorized agent, use its validated kit health check and queue peek to distinguish access failure from a growing backlog. Investigate a stuck lease only after its visibility period. Check per-operation outcomes before recommending any retry.
+
+Propose one bounded repair at a time and how to verify it. Leave schedules, grants, credentials, installed skills, caches and graphs untouched. Ask the owner to reauthorize an expired agent through browser approval. Do not read private graph content to diagnose the host.
+
+## When work is blocked
+
+If the owner configured the local Streams error queue, use the host's error command (`~/.local/share/streams-kit/report-error` when provisioned) with the job name `riverkeeper`.
+Use a SHA-256 digest of the stable logical work identifier as the key. Never print the input, pass it as a command argument or include private text.
+Before repeating failed work, check `list` privately. Leave a matching job and key on hold. Continue independent work.
+For an uncertain write, stop immediately, check the receipt and re-read the target. For a confirmed blocker, run `raise riverkeeper <reason> <key>` once.
+Choose partial, rejected, access, runtime, delivery, quality or unavailable. Empty work, intentional pauses and normal abstention are not failures.
+Keep existing lease and acknowledgment duties. Report only the job, reason, impact and next action privately. Never release a hold automatically.

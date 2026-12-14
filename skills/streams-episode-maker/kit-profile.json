@@ -1,0 +1,10 @@
+{
+  "job": "episode-maker",
+  "authorLane": "streams-episode-maker",
+  "mode": "interactive",
+  "capabilities": {
+    "writeKinds": [
+      "synthesis"
+    ]
+  }
+}

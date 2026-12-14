@@ -1,0 +1,11 @@
+{
+  "job": "experiment-suggestion",
+  "authorLane": "experiment-suggestion",
+  "mode": "scheduled",
+  "capabilities": {
+    "acquire": false,
+    "exportCorpus": false,
+    "personActs": false,
+    "writeKinds": []
+  }
+}
