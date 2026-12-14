@@ -88,7 +88,7 @@ Change the skill name for the other jobs (`streams-topic-keeper`, `streams-list-
 |---|---|---|
 | macOS `launchd` | [launchd/](launchd/README.md) | Non-model hourly `scheduled-run` and `work-check`-gated job templates |
 | Linux / Unix `cron` & `systemd` | [cron-systemd/](cron-systemd/README.md) | Crontab line and user `systemd` service + timer gated by `work-check` |
-| Orca | [orca-bot/](orca-bot/README.md) | Proposes a scheduled Orca bot with `orca bot create --offer` (never edits `~/.orca/bots/<name>/`) |
+| Orca | [Fresh installation](orca-bot/README.md#fresh-installation) or [existing installation](orca-bot/README.md#existing-installation) | Offer new bots for acceptance or review existing skills and schedules without changing them |
 | Claude Desktop local tasks | [claude-desktop/](claude-desktop/README.md) | Project skills, Manual only, Run now and an unattended summary check |
 | Claude routines | [claude-routine/](claude-routine/README.md) | Routine prompt that runs `work-check` first and reads standing instructions before acting |
 | Codex automations | [codex-automation/](codex-automation/README.md) | Dedicated chat, permission profile, paused heartbeat and scheduled verification |

@@ -1,22 +1,47 @@
-# Orca Bot Scheduler Recipe
+# Set up or review Streams in Orca
 
-Proposes a scheduled Orca bot that gates every wake on `streams-kit work-check` (exit `0` = work left, exit `10` = none) and then runs the matching Streams job skill.
+Start in a bot chat with the person present. Before installing, signing in or checking a graph, inspect the local bot roster, skill folders and automations, including paused ones. Check for a router, existing kit configuration and jobs on other schedulers that cover the same work. Keep raw settings and run history private.
 
-## Ownership boundary
+- **Existing installation** or anything uncertain, including a partial setup or a renamed bot — [review first](#existing-installation). Stop at a proposal.
+- **Fresh installation** with no existing Streams setup for this owner and job — [start small](#fresh-installation). A new chat alone does not establish a fresh installation.
 
-Orca owns `~/.orca/bots/<name>/` (`bot.json`, `AGENTS.md`, `CLAUDE.md`). **Never hand-author or edit files inside `~/.orca/bots/<name>/`.** This recipe only proposes an Orca bot with `orca bot create --offer` so the person approves and creates it inside Orca.
+Orca owns `~/.orca/bots/<name>/`, including its identity, instructions and memory. Never edit those files by hand. Use Orca's controls for changes. Keep a separate checkout of the [public distribution](https://github.com/warmhub-labs/streams-skills) for the release under review. Run the examples from its root.
 
-## Usage
+## Existing installation
+
+1. **Map the work.** For each role, identify the actual skill folder, agent, graph target, trigger, time zone, precheck, conversation mode, prompt, cap and last verified result. Inspect metadata locally without opening a token. Include background acquisition, independent schedules, request handoffs, backlog checks and monitoring. Distinguish an intentional pause from missing work. Check both the router's precheck and its lease filter before proposing another trigger.
+2. **Compare the copies the bots load.** Use the [read-only comparison](compare.mjs) once per installed skill folder, including the helpers. Pass the retained distribution from the last accepted setup as the optional second argument. It contains its own `catalog.json` and `skills/`. Omit it when the previous release is unknown.
+
+   ```sh
+   node recipes/orca-bot/compare.mjs '<installed-skills>/streams-summarizer' '<previous-distribution>'
+   ```
+
+   Exit 0 means the installed files match the candidate. Exit 1 flags a difference. Exit 2 means the comparison is incomplete. Check the roster separately for missing roles. Compare the actual Node and kit paths used by the scheduler and hash the selected kit's `dist/bin.js` and `dist/index.js` against a separately unpacked candidate. Equal versions can have different builds. Do not run the selector on a live runtime during review.
+
+3. **Return a proposal and stop.** Keep matches untouched. Offer upstream-only changes for review. Preserve local changes, extra files, private builds and anything of unknown origin. When both sides changed, reconcile on a copy and show the owner the behavioral differences privately. A local baseline may itself include customizations. Check its rollout notes against the original release before proposing replacement. Keep personal prompts, listener preferences, vocabulary, grants, credentials, budgets, routing, progress, holds and receipts out of the public distribution.
+
+Only after the owner approves specific changes, test them on a separate copy with made-up data. Verify a private rollback copy of affected files, precheck, prompt and runtime target. Wait for active work to settle. Change only the approved parts of the existing job between wakes. Keep the prompt and precheck in agreement. Verify a real scheduled result before accepting a new baseline. On failure, pause only the affected job, reconcile any uncertain write and restore the previous working setup without resetting progress or replaying claims.
+
+## Fresh installation
+
+Start with one job the person wants. For a scheduled summary, one specialist is enough. For requests from Streams or event-driven work, use the [router and specialists](#router-and-specialists). Give each bot its own approved graph-scoped account and private configuration. Follow `skills/streams-onboarding/SKILL.md` from the public checkout with separate login `--config` and `--token-file` paths. Confirm the target before health checks. Never borrow another bot's credentials.
+
+Keep the selected skill folder from `skills/` intact, including any helpers. Point the bot at that verified copy, check the path it actually loads against the catalog and [select a validated kit](../README.md#select-a-scheduled-kit) in its own runtime. Resolve Node, Orca and the kit to absolute paths for the scheduled environment. Keep the kit's `current` link in the path. Verify access to the appropriate text cache. Do not assume the scheduler inherits the chat's PATH.
+
+### One scheduled specialist
 
 1. Record the person's explicit schedule request as a standing instruction in their graph first (model-driven jobs never run on a clock without the person's word).
 2. Review [`propose-bot.sh.template`](propose-bot.sh.template), substitute `__BOT_NAME__`, `__WORK_KIND__` (`summary`, `collection`, `synthesis`, or `text`), `__SKILL_NAME__` (`streams-summarizer`, `streams-topic-keeper`, `streams-list-keeper`, or `streams-primer-keeper`), `__SCHEDULE__`, and `__STREAMS_KIT_CONFIG__`.
-3. Run the template with Bash and the argument `offer` in an Orca chat. After acceptance, inspect `orca automations trigger-options --bot "<name>"` and check for existing schedules. Run the template with `schedule` to create a disabled automation. Verify the scheduled PATH and precheck before enabling it.
+3. Run the template with Bash and the argument `offer` in a bot chat. The person accepts the offer in Orca. In the new bot's Home Chat, inspect `orca automations trigger-options --bot "<name>"` and check again for duplicates. Run the template with `schedule` to create a disabled automation. Verify the saved paths, skill, graph, permissions, precheck and cap.
+4. Try one approved example manually. **Run now** bypasses the scheduled precheck. Enable only the agreed schedule. Verify a real scheduled write, including attribution, then an empty scheduled check that skips the bot. A completed chat alone cannot establish a write. Stop and reconcile an uncertain result before retrying.
+
+### Router and specialists
 
 For the router, run `bash recipes/orca-bot/queue-router.sh offer <config>` and then `schedule` with the same config after approval. Offer the episode and deck specialists with `episode-maker.sh <config>` and `deck-builder.sh <config>` respectively. Install their matching skills, use a separate account for each specialist, and keep speech credentials off the router. Check that the router advertises only available actions and test a real handoff before reducing backlog schedules.
 
 Run setup with the validated kit, Node and Orca on PATH (or set `ORCA_CLI_COMMAND` to the absolute Orca executable). The disabled schedule retains these paths. Check that `streams-kit queue-peek --help` offers `--commands-only` and configure the private host reporter before enabling. Verify the first scheduled refresh, including stderr. For an existing installation compare the saved precheck and prompt and update both together between wakes. Avoid a second automation.
 
-Use `bash recipes/orca-bot/queue-router.sh schedule <config> --commands-only` when independent schedules cover the specialists. Omit the flag to include event hints. Check retained hints before restoring event handoffs.
+Use `bash recipes/orca-bot/queue-router.sh schedule <config> --commands-only` when independent schedules cover background work. This routes explicit requests to on-demand specialists without consuming event hints. Omit the flag for the default event handoffs with a low-frequency backlog check. Check retained hints before restoring event handoffs. Verify one real handoff and confirm each job has a single primary trigger.
 
 ## What the proposed Orca bot does on each wake
 
