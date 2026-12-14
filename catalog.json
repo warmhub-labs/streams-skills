@@ -2,13 +2,13 @@
   "skills": [
     {
       "name": "streams-onboarding",
-      "version": "0.13.5",
+      "version": "0.13.6",
       "minimumKit": "0.7.4",
       "scope": "repo:read,repo:write",
       "group": "core",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-onboarding",
       "files": {
-        "SKILL.md": "dba9850cf9e3ba2dc3c98528f0d3e8be0ddbc6f4ce06854c392496f25bc8d188"
+        "SKILL.md": "cf10506b356596e788d548d0b765f85597898810104432524e6e65c849a2c95d"
       }
     },
     {
@@ -241,7 +241,7 @@
     "bots/queue-router/kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504",
     "bots/deck-builder/SOUL.md": "05e7b8a9a2458ad3742ff6e6a6f708d33f0ce8abfd15a8f3cfa867970785b76d",
     "bots/deck-builder/kit-profile.json": "30b8aec798534496fbe4a8d5544603c28d3ac50ea64639d8718455b2ad4b79e0",
-    "skills/streams-onboarding/SKILL.md": "dba9850cf9e3ba2dc3c98528f0d3e8be0ddbc6f4ce06854c392496f25bc8d188",
+    "skills/streams-onboarding/SKILL.md": "cf10506b356596e788d548d0b765f85597898810104432524e6e65c849a2c95d",
     "skills/streams-import/SKILL.md": "16b85aed7bd43bf633eb46544588df0452c1161995c9afe8f1e30f17d4a6e937",
     "skills/streams-summarizer/SKILL.md": "0b796d0afd98ffdcd2f6c19f9d45f30a706471096339e129f92b4660e8a083d3",
     "skills/streams-summarizer/batch.mjs": "d2bc4481670f070b618ab3a67e0a6e7263ca71e0d930b0b969c30f63ac96d6e6",
@@ -274,7 +274,7 @@
     "skills/streams-steward/SKILL.md": "820122727f93c16ad872a27fea4c2a32273d51e3358c6a34b9fb0e94c0aac95c",
     "skills/streams-steward/kit-profile.json": "b2d304397508d06f4e67110bb9fac60898ac45eafbb6a1f06d539bc586a24637",
     "LICENSE": "09209b50220e9a0d5b664998bedf80f4c344e98dd2c6e7481c7733ac3a275a97",
-    "recipes/README.md": "1d8e6a10faa84fada5895c5beca1be938af15b1ba029ee8e7a53bd922698cbf9",
+    "recipes/README.md": "0b61aa870cb0d7127d1399c7ccf2c3a139f31bf7463c21f3cd1cad464f00b3c1",
     "recipes/select-kit.mjs": "ebf2ccd49685015823c70878f657d3231fb0de454a4f5247f5eacd779b3b217f",
     "recipes/launchd/README.md": "0aaead754351afc2489eced6eda97334cbd3247db8edbe63dfb85ff09df6fc21",
     "recipes/launchd/com.warmhub.streams-acquisition.plist.template": "08ff46ced899d754f446ddca3dc09eeb9ca20350ba4f89760262b3fe4b94d9d0",
@@ -292,6 +292,8 @@
     "recipes/orca-bot/queue-router.sh": "0f00c7b18cd6a62eebfa66f8fa482ae678794b396c51cad4a9874e6b6c56a827",
     "recipes/claude-routine/README.md": "948858ff9b5e43fe081f500fffd6e096bc264084d933bbf93174b8e65ac8629d",
     "recipes/claude-routine/routine-prompt.md": "0a225773ff7ebc0d39a5f218fc2beb6b65031e76c3d4e3eae7f06920daefb6e9",
+    "recipes/claude-desktop/README.md": "af2f202fc46e0f23009276f89b891ae4bacaf113bde628b257b1eebec7656b8a",
+    "recipes/claude-desktop/task-prompt.md": "de4e824cdb73b5abbc6f6d499145456b934fd6c1f7302070d762ad2325c4c018",
     "recipes/codex-automation/README.md": "9b9bb4040862451f1ebb601dc776c382ca689e68c17b6396ca3d58fbdfccca7c",
     "recipes/codex-automation/automation-prompt.md": "e9e239dd0779e8aeb34fb39b25254273f047b64cf0b6841bbcb083fd5600cf6f",
     "README.md": "96e499c3a1b781544a136ee4d4dd7f1b63fb11b35b7ccf50dd5678d34bdac5fc"

@@ -54,7 +54,7 @@ codex exec --skip-git-repo-check -s workspace-write \
 
 Codex's sandbox needs network access for the graph, and write access to the kit's text cache (`~/.cache/streams-kit/` by default, or the `cacheDir` in `kit.json`).
 
-**Claude Code** (`claude -p`):
+**Claude Code** (`claude -p`). For local scheduling from the Code tab use the [Claude Desktop recipe](claude-desktop/README.md).
 
 ```bash
 claude -p "Follow the streams-summarizer skill in scheduled mode against the graph in STREAMS_KIT_CONFIG. Stop when the cap in the person's standing instructions is reached. Report counts only: written, unchanged, and failed separately." \
@@ -89,5 +89,6 @@ Change the skill name for the other jobs (`streams-topic-keeper`, `streams-list-
 | macOS `launchd` | [launchd/](launchd/README.md) | Non-model hourly `scheduled-run` and `work-check`-gated job templates |
 | Linux / Unix `cron` & `systemd` | [cron-systemd/](cron-systemd/README.md) | Crontab line and user `systemd` service + timer gated by `work-check` |
 | Orca | [orca-bot/](orca-bot/README.md) | Proposes a scheduled Orca bot with `orca bot create --offer` (never edits `~/.orca/bots/<name>/`) |
+| Claude Desktop local tasks | [claude-desktop/](claude-desktop/README.md) | Project skills, Manual only, Run now and an unattended summary check |
 | Claude routines | [claude-routine/](claude-routine/README.md) | Routine prompt that runs `work-check` first and reads standing instructions before acting |
 | Codex automations | [codex-automation/](codex-automation/README.md) | Dedicated chat, permission profile, paused heartbeat and scheduled verification |
