@@ -15,7 +15,7 @@ function manifest(root, name) {
   const files = catalog.skills.find(skill => skill.name === name)?.files;
   if (!files?.["SKILL.md"]) throw Error();
   for (const [file, hash] of Object.entries(files)) {
-    if (!/^[\w-]+\.(md|mjs|json)$/.test(file) || digest(join(root, "skills", name, file)) !== hash) throw Error();
+    if (!/^[\w-]+\.(md|mjs|json|py)$/.test(file) || digest(join(root, "skills", name, file)) !== hash) throw Error();
   }
   return files;
 }
