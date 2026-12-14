@@ -1,6 +1,6 @@
 ---
 name: streams-onboarding
-version: 0.13.7
+version: 0.13.8
 kit: ">=0.7.4"
 description: Set up Streams for a person, with them, in conversation, and carry their standing instructions for any job. Use when a person asks you to set up or tune their Streams, or to keep, show, change or withdraw a standing instruction for a job. Inspects the local setup read-only first (including installed skills and Mac app presence), gets @warmhub/streams-kit ready, signs the agent in via browser approval (no wh CLI or visible token), says where their Streams stands, introduces the Streams apps (Mac, iPhone/iPad via TestFlight, and optional browser extension at https://streams.warmhub.io/start) and asks which apps they want to install, offers interactive history import (`streams-import`) when seeding from bookmarks or Slack links helps, asks the first three questions (your time, what you are working on, your subjects) in their own words with a list for each thing they are working on and a short topic vocabulary to edit, walks them through every job their agent can do, tries the ones they want on a few saved items, sets up the schedules they choose, checks the whole setup, guides optional acquisition credentials such as an X bearer token, offers a standing prompt for their agent host so it reaches for ephemeral draft collections, and evaluates what else would help. The person must be in the conversation; never run on a schedule.
 ---
@@ -47,6 +47,14 @@ Skip any step that is already done; a second run of this skill usually starts at
 5. **Check.** `npx -y @warmhub/streams-kit@latest health '{}'` reads the graph with your token and changes nothing. Counts of zero are right for a new graph. A refusal means the token or the graph is wrong: stop and tell them what it said.
 
 6. **The other skills and scheduler recipes.** On setup and tune-up, compare the latest public `catalog.json` and matching recipe with the files the host loads. Offer only compatible jobs. Preserve local edits, prompts, limits and schedules. Compare a changed file with its original release. If edited or of uncertain origin, show the difference privately and ask before replacing it. Select individual skills with `--skill streams-<name>`. Use separate `--config` and `--token-file` paths per bot. For readers request `--scopes repo:read` and confirm the scope in the browser. For schedules follow `recipes/select-kit.mjs` in the public distribution and use its validated executable on PATH. The Streams skills and the scheduler recipes (for `launchd`, cron or systemd, Orca bots, Claude Desktop local tasks, Claude routines, and Codex automations) are in `github.com/warmhub-labs/streams-skills`. For Orca use the dedicated installation path above. For other hosts, if a selected Streams skill is missing or is an unmodified older release, run `npx skills add warmhub-labs/streams-skills -g --skill <selected-skill> -y` (add `--agent <name>` for one agent product) to install or refresh them. Then re-check the catalog hashes and `version:` of each selected Streams skill your agent product actually loads against the repository. A copy it loads from somewhere that command did not write (for Codex, `~/.codex/skills/`, beside `~/.agents/skills/`) stays old: tell the person where it is and that it is older, and ask before replacing it. Tell the person the skills are there, then move on.
+
+### Upgrading an existing graph
+
+Keep a local-only review local. Once the person has authorized graph access and you have checked the destination, look for `graph plan` in the candidate kit's help. If available, run `graph check` and `graph plan` with that config. Both read metadata only. If unavailable, report that compatibility is unverified. A passing health check alone cannot establish it.
+
+For each affected bot or job, check its actual kit, skills and local changes. Decide with the person which writers need updating, in what order, and how to verify them. Preserve their prompts, schedules and graph extensions. A kit pinned to 0.9.1 can stop writing after the MCP adapter is added.
+
+With permission, use `graph upgrade --graph <org/graph>` for automatic changes. Only add `--reviewed <shape>` for a specific change in the plan's review list after coordinating its writers and obtaining approval. Never schedule this. Recheck after interruption or while indexes build. Leave blocked changes alone. Verify each affected writer with a read-only preview before resuming it.
 
 ## Where things stand
 
@@ -115,7 +123,7 @@ npx -y @warmhub/streams-kit@latest instruction_set '{"personSaid":"<their words 
 Each answer can become a list they keep. For each one, propose a list whose charter is that answer, by naming the instruction you just kept. You never write a charter; the tool copies their words:
 
 ```
-npx -y @warmhub/streams-kit@latest collection_set '{"job":"onboarding","skillVersion":"0.13.7","model":"<the model you are>","kind":"list","label":"<two or three words>","instruction":"instruction/working-on-<the same words>","bound":7,"state":"proposed"}'
+npx -y @warmhub/streams-kit@latest collection_set '{"job":"onboarding","skillVersion":"0.13.8","model":"<the model you are>","kind":"list","label":"<two or three words>","instruction":"instruction/working-on-<the same words>","bound":7,"state":"proposed"}'
 ```
 
 A proposed list holds nothing. Show them each one, its label, its charter and its bound, and ask which to open and how many items each should hold at most. A list is a selection, so the bound is small; seven is a starting point, not a rule. Carry what they say, one call each:
@@ -140,7 +148,7 @@ A list they did not speak about stays proposed. Do not open it for them.
 3. Propose a **short** vocabulary: five to twelve topics for a few hundred saved items, fewer for fewer. Each needs a label of two or three words and a boundary description saying what is in and what is out. Prefer subjects that hold several saved items of more than one kind (a paper, a talk about it, a repository) over one-off labels. Use their answer and what they are working on before your own reading. Propose each one:
 
    ```
-   npx -y @warmhub/streams-kit@latest collection_set '{"job":"onboarding","skillVersion":"0.13.7","model":"<the model you are>","kind":"topic","label":"…","description":"…","state":"proposed"}'
+   npx -y @warmhub/streams-kit@latest collection_set '{"job":"onboarding","skillVersion":"0.13.8","model":"<the model you are>","kind":"topic","label":"…","description":"…","state":"proposed"}'
    ```
 
    Each answer gives the topic's slug in `collection` and opaque `id`. Use that identifier from here on; do not work one out from the label.
