@@ -1,25 +1,42 @@
-# Codex Automation Scheduler Recipe
+# Schedule a Streams job in Codex
 
-Runs a Streams job on Codex's native scheduler, gating every wake on `streams-kit work-check` (exit `0` = work left, exit `10` = none) before reading standing instructions and doing the job.
+Use a dedicated chat for one job and graph. A [heartbeat](https://learn.chatgpt.com/docs/automations?surface=app) returns to that chat with its history. Keep onboarding and unrelated work in other chats. A standalone task starts fresh and may have different permissions.
 
-## Prerequisites
+## Check the existing setup with the person
 
-1. **The person's word first.** Record the person's explicit schedule request and per-run cap as a standing instruction in their graph first (`instruction_set`, `appliesTo` set to the job, `slug` `schedule-<job>`). Model-driven jobs never run on a clock without the person's word kept.
-2. **Browser-approved kit config.** `~/.config/streams-kit/kit.json` and the owner-only (`0600`) agent token file exist and pass `STREAMS_KIT_CONFIG=~/.config/streams-kit/kit.json streams-kit health '{}'`.
-3. **Installed skills.** `npx skills add warmhub-labs/streams-skills -g --skill <selected-skill> -y` has installed current skills where Codex loads them (`~/.agents/skills/`; warn and ask before touching any older copy in `~/.codex/skills/`).
-4. **Unattended permissions.** The Codex automation environment can reach npm / the WarmHub API (`network_access`) and write to `~/.cache/streams-kit` (or `cacheDir` in `kit.json`) without an interactive approval prompt.
+1. Compare the public catalog and this recipe with what the host loads. Check Codex and local schedulers for the same job and graph. Preserve working schedules, prompts, limits and local edits. Explain any differences before replacing a file or moving a job.
+2. Agree on a time ahead of the person's reading window and a per-run cap. Record their exact words with `instruction_set`, `appliesTo` set to the job and slug `schedule-<job>`. Never schedule a model-driven job without that instruction and their approval.
+3. [Install the selected skill and select the kit](../README.md) under the job account. Verify the loaded skill and helpers against the catalog. Use absolute paths to Node, the selected `streams-kit` entry point under `current`, and the browser-approved kit configuration. Keep the configuration and token owner-only outside the project. Verify the graph and scopes without opening the token. Install and update separately from scheduled wakes.
 
-## Thread isolation and schedule setup
+## Give the job the access it needs
 
-1. **Check for existing schedules first.** Inspect local schedules (`launchd`, cron/systemd, and existing Codex automations) so you do not create a duplicate for the same job and graph.
-2. **Use an isolated run or a dedicated chat.** Configure the automation to start an isolated run or target a chat dedicated solely to that Streams job. **Do not** attach a `heartbeat` automation to an interactive onboarding chat or a multi-topic thread: a heartbeat inherits that chat's prior context and can mix unrelated handoffs or edits alongside the Streams run report.
-3. **Pick run time from reading time.** Use the person's reading window (`your-time`) so daily jobs finish before they open Streams (for example, `FREQ=DAILY;BYHOUR=2;BYMINUTE=0;BYSECOND=0` overnight in local time) rather than defaulting to daytime hours.
-4. **Paste [`automation-prompt.md`](automation-prompt.md)** with `<org>/<graph>`, `<skill-name>`, `<work-kind>`, `<path/to/kit.json>`, `<cap>`, and `<schedule-slug>` filled in.
+Use an isolated local folder. Reuse a suitable Codex permission profile if one exists. Otherwise explain the access and offer to create a project-local `.codex/config.toml` in that folder. Preserve existing settings and global defaults. The owner may need to trust the folder and select the profile. Check for conflicting legacy sandbox settings before proceeding. See [configuration precedence](https://developers.openai.com/codex/config-basic/) and [permission profiles](https://learn.chatgpt.com/docs/permissions).
 
-## Three-stage verification
+This example lets a summarizer use locally cached text and the WarmHub API. It allows workspace and temporary writes. Set `cacheDir` in the job's kit configuration to a private directory in the workspace. When acquisition supplies the full text, make sure both jobs can use that same cache. Keep it out of version control.
 
-Do not count an interactive trial or manual check as proof that an unattended schedule works. Verify each stage separately:
+```toml
+default_permissions = "streams-scheduled"
 
-1. **Configuration verified:** `kit.json`, skill versions, standing instruction (`instruction/<schedule-slug>`), thread isolation, and schedule recurrence (`rrule`) are in place without duplicates.
-2. **Manual `work-check` and bounded trial passed:** Run `work-check --kind <work-kind>` and a small hand-approved interactive run in conversation to confirm receipts and output quality.
-3. **First unattended wake verified:** After the first scheduled run fires, confirm zero non-zero tool exits, zero re-approval prompts, confirmed write receipts matching the run report (`written`, `unchanged`, `failed` counts only), and an independent read-only `work-check --kind <work-kind>` showing the expected decrease in eligible items.
+[features]
+network_proxy = true
+
+[permissions.streams-scheduled]
+extends = ":workspace"
+
+[permissions.streams-scheduled.network]
+enabled = true
+
+[permissions.streams-scheduled.network.domains]
+"api.warmhub.ai" = "allow"
+```
+
+The proxy enforces the domain list. With a new profile, verify that an unauthenticated request to an unlisted public destination is blocked. Check the actual endpoints for this job with the owner. For example, reading WarmHub Files may also require `files.warmhubusercontent.com`. Never grant full access or disable approval controls.
+
+## Create the heartbeat in its own chat
+
+1. Open a fresh chat in the job folder. From **that chat**, test the [prompt's command](automation-prompt.md) with `health '{}'` in place of `work-check --kind <work-kind>`. Require a complete result. Under the same profile, create and remove a disposable file in the actual cache. If the sandbox launcher needs host approval, use the normal approval process for that exact command. Stop on denial.
+2. Run the work check and one approved manual example with the same configuration and cap. Verify the write independently. A successful manual check establishes only that the setup works in that turn.
+3. Have the dedicated chat create its own **paused heartbeat**. Fill in the prompt with the validated paths, profile, installed skill, graph, work kind, schedule slug and cap. Include any required work filters. Never include credentials or the instruction text. Verify the saved destination is this chat, then check the saved command, prompt, cadence and cap. If anything differs, leave it paused.
+4. Enable with the person's approval and show them how to pause it. Observe a real scheduled wake without manual intervention. Check the receipt against the graph and rerun the same work check independently. In a controlled trial capped at one attempt per wake, expect one fewer eligible item after a confirmed write. Verify a complete empty wake stops with exit 10 and no write. An empty wake alone cannot prove a working write. Pause on unexpected errors or approval prompts.
+
+For a bounded trial use only the approved throwaway graph and made-up saves. Count every scheduled start, including failures. At the limit pause any remaining schedule and verify there is no next run. Withdraw the trial instruction and retire temporary credentials as agreed with the owner.

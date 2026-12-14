@@ -33,7 +33,7 @@ Valid `--kind` values are `summary`, `collection` (narrowed with `--collection-k
 | Exit status | Meaning | What the scheduler recipe does |
 |---|---|---|
 | `0` | Work is left (`doable + stale > 0`) | Start the job |
-| `10` | No work is left | Stop cleanly; spend no model tokens |
+| `10` | No work is left | Stop on a complete empty result. A chat may already have used model tokens. |
 | `2` | Refused by a rule (bad input or config) | Stop and surface the refusal |
 | `1` | Unexpected error | Stop and surface the error |
 
@@ -43,7 +43,7 @@ The scheduler only wakes the person's own agent. The agent does the job, with th
 
 Fill `<job-command>` (`__JOB_COMMAND__` in the `launchd` template) with the agent product's own non-interactive command. Two that were run, with the published kit, on 3 December 2026:
 
-**Codex** (`codex exec`):
+**Codex CLI** (`codex exec` under an external scheduler). For Codex desktop use the [dedicated heartbeat recipe](codex-automation/README.md). The legacy CLI flags below override named permission profiles.
 
 ```bash
 codex exec --skip-git-repo-check -s workspace-write \
@@ -90,4 +90,4 @@ Change the skill name for the other jobs (`streams-topic-keeper`, `streams-list-
 | Linux / Unix `cron` & `systemd` | [cron-systemd/](cron-systemd/README.md) | Crontab line and user `systemd` service + timer gated by `work-check` |
 | Orca | [orca-bot/](orca-bot/README.md) | Proposes a scheduled Orca bot with `orca bot create --offer` (never edits `~/.orca/bots/<name>/`) |
 | Claude routines | [claude-routine/](claude-routine/README.md) | Routine prompt that runs `work-check` first and reads standing instructions before acting |
-| Codex automations | [codex-automation/](codex-automation/README.md) | Isolated/dedicated-chat Codex automation prompt gated by `work-check` with three-stage verification |
+| Codex automations | [codex-automation/](codex-automation/README.md) | Dedicated chat, permission profile, paused heartbeat and scheduled verification |
