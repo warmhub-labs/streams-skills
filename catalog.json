@@ -2,13 +2,13 @@
   "skills": [
     {
       "name": "streams-onboarding",
-      "version": "0.13.8",
+      "version": "0.13.9",
       "minimumKit": "0.7.4",
       "scope": "repo:read,repo:write",
       "group": "core",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-onboarding",
       "files": {
-        "SKILL.md": "de178a13d73a3383de846f4f0fac53f32d4942d7501f3ded393f9c255e8b13f3"
+        "SKILL.md": "129e2ff387c871e8702c01b0faeef9f1cbfa120662074efbd6dd2f2027fae0ad"
       }
     },
     {
@@ -256,7 +256,7 @@
     "bots/queue-router/kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504",
     "bots/deck-builder/SOUL.md": "05e7b8a9a2458ad3742ff6e6a6f708d33f0ce8abfd15a8f3cfa867970785b76d",
     "bots/deck-builder/kit-profile.json": "30b8aec798534496fbe4a8d5544603c28d3ac50ea64639d8718455b2ad4b79e0",
-    "skills/streams-onboarding/SKILL.md": "de178a13d73a3383de846f4f0fac53f32d4942d7501f3ded393f9c255e8b13f3",
+    "skills/streams-onboarding/SKILL.md": "129e2ff387c871e8702c01b0faeef9f1cbfa120662074efbd6dd2f2027fae0ad",
     "skills/streams-import/SKILL.md": "16b85aed7bd43bf633eb46544588df0452c1161995c9afe8f1e30f17d4a6e937",
     "skills/streams-summarizer/SKILL.md": "0b796d0afd98ffdcd2f6c19f9d45f30a706471096339e129f92b4660e8a083d3",
     "skills/streams-summarizer/batch.mjs": "d2bc4481670f070b618ab3a67e0a6e7263ca71e0d930b0b969c30f63ac96d6e6",
