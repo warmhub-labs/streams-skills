@@ -34,7 +34,7 @@ fi
 # The scheduler does not inherit the interactive shell's search path.
 printf -v precheck 'PATH=%q:"$PATH" ORCA_CLI_COMMAND=%q %q queue-peek %q --advertise' "$(dirname "$node")" "$orca" "$kit" "$config"
 printf -v selected '%q' "$orca"
-prompt="Use the validated kit at $kit. Use the selected Orca executable for every call, including $selected bot list --json before leasing. Read the charter at $pack/SOUL.md and the installed streams-queue-router skill. Use configPath $config and profilePath $pack/kit-profile.json to lease ready items from the Streams agent request queue and hand each off to its specialist bot via $selected orchestration send --to bot:<name> --chat new --type handoff --body-file <file>. Report counts only."
+prompt="Use the validated kit at $kit. Use the selected Orca executable for every call, including $selected bot list --json before leasing. Read the charter at $pack/SOUL.md and the installed streams-queue-router skill. Use configPath $config and profilePath $pack/kit-profile.json to lease ready items from the Streams agent request queue and hand each off to its specialist bot via $selected orchestration send --to bot:<name> --chat new --type handoff --body-file <file>. Follow the installed skill before leasing. Allow at most two attempts for the standalone roster read only. Never replay a lease, handoff, acknowledgment or write under this rule. Report counts only except for the roster failure category and hold confirmation."
 
 if [[ ${3:-} == --commands-only ]]; then
   precheck+=" --commands-only"

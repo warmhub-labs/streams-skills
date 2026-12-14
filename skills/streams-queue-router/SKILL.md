@@ -1,6 +1,6 @@
 ---
 name: streams-queue-router
-version: 0.3.0
+version: 0.3.1
 kit: ">=0.9.1"
 description: Poll the person's Streams agent request queue via makeAgentQueueClient, lease ready items, and hand each item off to a distinct configured bot (such as an Orca bot via `orca orchestration send --to bot:<name> --chat new --type handoff`) or local skill, passing the lease so the receiving worker owns renew, park, ack, and nack.
 ---
@@ -19,7 +19,17 @@ By default route both commands and event hints. With `--commands-only` on the sc
 
 ## Before leasing
 
-Require a current, readable Orca roster before claiming work. A ready count alone says nothing about the identity or kind of the waiting work. If the roster times out, fails or cannot be parsed, leave the queue alone. With the host reporter configured, run `node report-roster.mjs` beside this skill without arguments. This is the only report for that blocker. Never mint a key from the wake, time, chat, error text, lease or ready count. If reporting fails, say the hold is unconfirmed and stop.
+Require a current, readable Orca roster before claiming work. A ready count alone says nothing about the identity or kind of the waiting work. Run the selected `orca bot list --json` as a standalone read. Keep the output private. Validate it with `availableBots`. Never substitute a cached list or the precheck result.
+
+Allow at most two attempts total for this read before leasing.
+
+- On `runtime_timeout` or `runtime_unavailable`, wait three seconds and repeat the same read once.
+- On `runtime_access_denied`, follow the Orca CLI permission flow. Repeat the same read only with approved access and a remaining attempt. Never bypass a refusal.
+- Stop immediately on malformed output or any other failure. A valid roster with no eligible routes is idle. Never lease with an empty filter.
+
+This retry applies only to the roster read. Never replay a lease, handoff, acknowledgment or write under this rule.
+
+If the read remains blocked, leave the queue alone. Report only the category (timeout, unavailable, access denied, malformed roster or other), attempt count and whether the hold was confirmed. With the host reporter configured, run `node report-roster.mjs` beside this skill without arguments. This is the only report for that blocker. Never mint a key from the wake, time, chat, error text, lease or ready count. If reporting fails, say the hold is unconfirmed and stop.
 
 A later wake can check the roster read-only. A successful check permits normal routing of eligible work and leaves the roster report for explicit reconciliation. For a failure after claiming work, use the stable queue item ID for the work digest across leases. Reconcile uncertain delivery before any further dispatch.
 
