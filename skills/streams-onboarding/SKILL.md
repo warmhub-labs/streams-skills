@@ -1,6 +1,6 @@
 ---
 name: streams-onboarding
-version: 0.13.9
+version: 0.14.0
 kit: ">=0.7.4"
 description: Set up Streams for a person, with them, in conversation, and carry their standing instructions for any job. Use when a person asks you to set up or tune their Streams, or to keep, show, change or withdraw a standing instruction for a job. Inspects the local setup read-only first (including installed skills and Mac app presence), gets @warmhub/streams-kit ready, signs the agent in via browser approval (no wh CLI or visible token), says where their Streams stands, introduces the Streams apps (Mac, iPhone/iPad via TestFlight, and optional browser extension at https://streams.warmhub.io/start) and asks which apps they want to install, offers interactive history import (`streams-import`) when seeding from bookmarks or Slack links helps, asks the first three questions (your time, what you are working on, your subjects) in their own words with a list for each thing they are working on and a short topic vocabulary to edit, walks them through every job their agent can do, tries the ones they want on a few saved items, sets up the schedules they choose, checks the whole setup, guides optional acquisition credentials such as an X bearer token, offers a standing prompt for their agent host so it reaches for ephemeral draft collections, and evaluates what else would help. The person must be in the conversation; never run on a schedule.
 ---
@@ -55,6 +55,13 @@ Keep a local-only review local. Once the person has authorized graph access and 
 With kit 0.10.1 or later, read `scheduledRunCompatible` separately from the upgrade status. A blocked plan can still allow `scheduled-run` on known older shapes. If true, preview `fill_titles '{"dryRun":true,"limit":1}'` with the same kit and config before running the three acquisition steps with permission. Leave blocked shapes alone. This check does not clear other writers, including list creation. If false or absent, investigate before scheduling.
 
 For each affected bot or job, check its actual kit, skills and local changes. Decide with the person which writers need updating, in what order, and how to verify them. Preserve their prompts, schedules and graph extensions. A kit pinned to 0.9.1 can stop writing after the MCP adapter is added.
+
+If the plan says `next: graph plan --inspect-records` (kit 0.11.0 or later), a known upgrade is available. Use the same public kit and configuration throughout. No source checkout or maintainer credentials are needed.
+
+1. Confirm the exact graph and get permission to inspect affected records. Run `graph plan --inspect-records`. It reads affected attention records and counts lists as needed, reporting counts only. It changes nothing. If no `reviewId` is returned, follow the fresh plan. Stop on blocked changes, incomplete reads, inline tags or existing lists that require conversion. Never remove data or replace a personal definition to make a check pass.
+2. Show the person the graph, counts and **all** proposed changes, including automatic work. Explain which installed writers might stop working. Coordinate a quiet window for writes. Ask for approval of that plan unless already granted for exactly those changes.
+3. With approval, run `graph upgrade --graph <org/graph> --reviewed-plan <reviewId>`. Use the exact ID from the inspection. The kit rechecks the graph before changing definitions and indexes. It never rewrites saves, attention or lists. After interruption or a changed plan, inspect again and review any differences before proceeding.
+4. Run `graph check` until the indexes are ready and status is `current`. Exit 11 means more work or waiting. Stop and report failed indexes or unresolved changes. Confirm a repeat `graph plan` shows no work. Preview the affected writers with the person's own configuration. Never run this upgrade unattended.
 
 With permission, use `graph upgrade --graph <org/graph>` for automatic changes. Only add `--reviewed <shape>` for a specific change in the plan's review list after coordinating its writers and obtaining approval. Never schedule this. Recheck after interruption or while indexes build. Leave blocked changes alone. Verify each affected writer with a read-only preview before resuming it.
 
@@ -125,7 +132,7 @@ npx -y @warmhub/streams-kit@latest instruction_set '{"personSaid":"<their words 
 Each answer can become a list they keep. For each one, propose a list whose charter is that answer, by naming the instruction you just kept. You never write a charter; the tool copies their words:
 
 ```
-npx -y @warmhub/streams-kit@latest collection_set '{"job":"onboarding","skillVersion":"0.13.9","model":"<the model you are>","kind":"list","label":"<two or three words>","instruction":"instruction/working-on-<the same words>","bound":7,"state":"proposed"}'
+npx -y @warmhub/streams-kit@latest collection_set '{"job":"onboarding","skillVersion":"0.14.0","model":"<the model you are>","kind":"list","label":"<two or three words>","instruction":"instruction/working-on-<the same words>","bound":7,"state":"proposed"}'
 ```
 
 A proposed list holds nothing. Show them each one, its label, its charter and its bound, and ask which to open and how many items each should hold at most. A list is a selection, so the bound is small; seven is a starting point, not a rule. Carry what they say, one call each:
@@ -150,7 +157,7 @@ A list they did not speak about stays proposed. Do not open it for them.
 3. Propose a **short** vocabulary: five to twelve topics for a few hundred saved items, fewer for fewer. Each needs a label of two or three words and a boundary description saying what is in and what is out. Prefer subjects that hold several saved items of more than one kind (a paper, a talk about it, a repository) over one-off labels. Use their answer and what they are working on before your own reading. Propose each one:
 
    ```
-   npx -y @warmhub/streams-kit@latest collection_set '{"job":"onboarding","skillVersion":"0.13.9","model":"<the model you are>","kind":"topic","label":"…","description":"…","state":"proposed"}'
+   npx -y @warmhub/streams-kit@latest collection_set '{"job":"onboarding","skillVersion":"0.14.0","model":"<the model you are>","kind":"topic","label":"…","description":"…","state":"proposed"}'
    ```
 
    Each answer gives the topic's slug in `collection` and opaque `id`. Use that identifier from here on; do not work one out from the label.
