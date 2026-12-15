@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { installedSkillDrift } from "./skill-drift.mjs";
 
 const [receipts, distribution, installed, previous] = process.argv.slice(2);
 const read = path => readFileSync(path, "utf8");
@@ -35,14 +36,7 @@ try {
     findings.incompatibleKit = !/^\d+\.\d+\.\d+$/.test(version) ||
       catalog.skills.some(skill => version.localeCompare(skill.minimumKit, "en", { numeric: true }) < 0);
   }
-  for (const skill of catalog.skills) {
-    const dir = join(installed, skill.name);
-    if (!existsSync(dir)) continue;
-    if (Object.entries(skill.files).some(([file, hash]) => {
-      const path = join(dir, file);
-      return !existsSync(path) || createHash("sha256").update(readFileSync(path)).digest("hex") !== hash;
-    })) findings.skillDrift++;
-  }
+  findings.skillDrift = installedSkillDrift(catalog, installed).length;
   const bots = new Set(orca("bot", "list").bots.filter(bot => catalog.bots.includes(bot.name)).map(bot => bot.id));
   const seen = new Set();
   for (const job of orca("automations", "list").automations) {
