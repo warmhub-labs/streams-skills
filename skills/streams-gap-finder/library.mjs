@@ -39,6 +39,7 @@ const page = await runKit(
   (kit) => kit.read.allItems({}),
 );
 
+// `allItems` resolves each work's shown title (including supplied/post text for untitled posts).
 const slug = (t) => String(t?.slug ?? t?.recordName ?? t?.name ?? t).replace(/^topic\//, "").replace(/@v\d+$/, "");
 const works = page.items
   .filter((i) => i.kind === "resource")

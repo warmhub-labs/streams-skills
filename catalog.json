@@ -168,15 +168,15 @@
     },
     {
       "name": "streams-gap-finder",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "minimumKit": "0.9.1",
       "scope": "repo:read,repo:write",
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-gap-finder",
       "files": {
-        "SKILL.md": "5fed798dd1b2176b1876c15b8ac81d6268b20b5695d06c6e41750aad5a1ac501",
+        "SKILL.md": "13cf2bb70cea4a8a1024dd4371580f3c609131973665211db8f1d7e25a6fb047",
         "gap.py": "9f7a3a0a922c1ed08986d1774a9728a5bf7997045d1d25733aad9d9ba276d734",
-        "library.mjs": "a74e0d5de2b8dfce52ff64e600ce4e2d58f38f8b55442ce86f41e3990e30d1fa",
+        "library.mjs": "9fd74f79c9c26c397f50661d04b80d020b773a8777a57fc6bcb6ce0fdd6f673a",
         "second-look.md": "6909936451b65d0467a49e407e6e0b487bb52a4672e603726754a9900587aa94",
         "evidence.md": "92aba19594a12254d050a472bcf314c0a4924c17041486fd0a261a63399c543c"
       }
@@ -282,9 +282,9 @@
     "skills/streams-riverkeeper/check.mjs": "b0e17d579f9e0a77861ca882b95f2432c27d57ddfdb7373af1e1814d8e2a392d",
     "skills/streams-create-bot/SKILL.md": "82c640c02d655f8351e2c5bf70986eb19fa66ddd876f0466d48eab2389fea68d",
     "skills/streams-create-bot/judge.mjs": "15cc1a29a8020ab4b5ec8d98d3dada21b7442e95826964e71a8077b5c195c992",
-    "skills/streams-gap-finder/SKILL.md": "5fed798dd1b2176b1876c15b8ac81d6268b20b5695d06c6e41750aad5a1ac501",
+    "skills/streams-gap-finder/SKILL.md": "13cf2bb70cea4a8a1024dd4371580f3c609131973665211db8f1d7e25a6fb047",
     "skills/streams-gap-finder/gap.py": "9f7a3a0a922c1ed08986d1774a9728a5bf7997045d1d25733aad9d9ba276d734",
-    "skills/streams-gap-finder/library.mjs": "a74e0d5de2b8dfce52ff64e600ce4e2d58f38f8b55442ce86f41e3990e30d1fa",
+    "skills/streams-gap-finder/library.mjs": "9fd74f79c9c26c397f50661d04b80d020b773a8777a57fc6bcb6ce0fdd6f673a",
     "skills/streams-gap-finder/second-look.md": "6909936451b65d0467a49e407e6e0b487bb52a4672e603726754a9900587aa94",
     "skills/streams-gap-finder/evidence.md": "92aba19594a12254d050a472bcf314c0a4924c17041486fd0a261a63399c543c",
     "skills/streams-experiment-suggestion/SKILL.md": "3dcc46d8777cde4df02b89d096a53fc972a775a9776728490ca356f92efb2c0b",

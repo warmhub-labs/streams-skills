@@ -1,6 +1,6 @@
 ---
 name: streams-gap-finder
-version: 0.5.1
+version: 0.5.2
 kit: ">=0.9.1"
 description: Find works a person's saved topic in Streams is missing. Searches for papers, repositories, articles and posts, leaves out everything they already saved, takes a second look at what the search returned but passed over, and gives them lists to choose from. Use when someone asks what they're missing on a topic, what else exists besides what they saved, to fill gaps in a collection or reading list, to find newer work on a topic, or to find work that disagrees with what they have. The person must be in the conversation. Reads the graph and writes local files; changes nothing in Streams without a yes to that exact change. Not for writing a primer or brief, or for answering one question from the web.
 ---
