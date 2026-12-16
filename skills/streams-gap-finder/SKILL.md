@@ -1,7 +1,7 @@
 ---
 name: streams-gap-finder
-version: 0.5.3
-kit: ">=0.9.1"
+version: 0.5.4
+kit: ">=0.10.0"
 description: Find works a person's saved topic in Streams is missing. Searches for papers, repositories, articles and posts, leaves out everything they already saved, takes a second look at what the search returned but passed over, and gives them lists to choose from. Use when someone asks what they're missing on a topic, what else exists besides what they saved, to fill gaps in a collection or reading list, to find newer work on a topic, or to find work that disagrees with what they have. The person must be in the conversation. Reads the graph and writes local files; changes nothing in Streams without a yes to that exact change. Not for writing a primer or brief, or for answering one question from the web.
 ---
 
@@ -112,13 +112,18 @@ Point to `lists.md` for everything else judged yes or unsure. Say how long those
 
 Never write "nobody has done this". Write "I searched these places on this date and found nothing closer than this".
 
+Always close the report with one ready-to-import offer batch listing each recommended work's link, title, topic, and tags chosen from the person's existing tag vocabulary (`collections_list` with `kind: "tag"` — never coin new tags here). Run `check_locators` first so the offer batch holds only works not already saved (anything already saved belongs in item 2 above, not in the offer batch). Save only after an explicit yes that names the works.
+
 ### 7. Act on what they choose
 
 Ask which ones they want, then do exactly that and nothing more.
 
-- **Saving a new work is theirs to do**, in the Streams app or browser extension. If they ask you to do it, use `streams-kit capture` with a short-lived capture token they create for it, as its help describes. Never save with your standing token, and never print a token.
-- **Adding a saved work to the topic** needs a yes that names the works. Read the work's topics first. A work can have three. `membership_set` only adds, so name just the new topic. If the work already has three, ask which to drop, and take that one off with `membership_remove`, which needs its own yes.
-- **Remember what they turned down**, with the reason if they gave one. Don't offer it again unless something changed, and then say what.
+- **Canonicalize and check URLs before any save (both save paths).** Before saving, fetch each approved candidate URL, follow redirects to its final canonical URL, and check its HTTP status code. `python3 SKILL/gap.py RUN check-urls` does this for `title | https://address` (or bare URL) lines on stdin, strips URL secrets, and appends each work's HTTP status code and final canonical URL to `$XDG_DATA_HOME/streams-gap-finder/saves.jsonl` (`~/.local/share/streams-gap-finder/saves.jsonl` when `XDG_DATA_HOME` is unset). Save the final canonical URL only for works that return HTTP `200`, deduplicated by canonical URL; if a redirect changed a URL, run `check_locators` again on the final canonical URL so already-saved destinations are skipped. Hold back any work whose URL does not return HTTP `200` — do not save it, and report it as held back with its status code.
+- **Saving approved works (only after an explicit yes that names the works)** uses one of two paths:
+  - **Primary (where the graph supports it):** Streams MCP `save_locators` (up to 20 per call, on the person's explicit direction). Put only the person's own words in `userNote`, never agent rationale. `save_locators` does **not** carry tags, so apply the agreed existing tags in a separate step afterwards (for example via Streams MCP acts, or ask the person to apply them).
+  - **Fallback (when `save_locators` is unavailable, when a per-work `error` confirms an un-upgraded `CaptureOccurrence` schema, or for more than 20 works or unattended saves):** `streams-kit capture` JSONL, where each line has `url` (the final canonical URL) and ISO `savedAt`, with `title` and `tags` (an array of existing tag labels) carried at capture. Reconcile per-work results first so only confirmed unsaved works go through the fallback (never retry a policy `refused` response or resend works with unknown outcomes). Run `--dry-run` first to verify counts, then `--send` with a short-lived personal capture token scoped to the graph. Never save with your standing agent token, never print a token, and revoke and discard the temporary token file afterwards.
+- **Adding a saved work to the topic** needs a yes that names the works. For each newly saved or already-saved work, read the work's topics first. A work can have three. `membership_set` only adds, so name just the new topic. If the work already has three, ask which to drop, and take that one off with `membership_remove`, which needs its own yes. Afterwards, confirm that the tags and topic took.
+- **Record the answers in the finds log.** Record what was saved and what was turned down (with the reason if they gave one) in `$XDG_DATA_HOME/streams-gap-finder/finds.jsonl` (`~/.local/share/streams-gap-finder/finds.jsonl` when `XDG_DATA_HOME` is unset). Don't offer a declined work again unless something changed, and then say what.
 
 ## Remembering between runs
 
@@ -129,7 +134,7 @@ It's working if a different agent, months later, can tell:
 - what was already found for this topic, and why it looked worth keeping
 - what the person was offered, what they turned down, and why
 
-One way that should serve: a single file in the person's data folder, `$XDG_DATA_HOME/streams-gap-finder/finds.jsonl`, or `~/.local/share/streams-gap-finder/finds.jsonl` when that variable isn't set, with one work to a line. A fixed place outside the working folder means every agent finds the same file whatever folder it runs in, and it stays out of any repository.
+One way that should serve: a single file in the person's data folder, `$XDG_DATA_HOME/streams-gap-finder/finds.jsonl`, or `~/.local/share/streams-gap-finder/finds.jsonl` when that variable isn't set, with one work to a line. Pre-save URL checks log to `saves.jsonl` in the same data folder (`$XDG_DATA_HOME/streams-gap-finder/saves.jsonl`, or `~/.local/share/streams-gap-finder/saves.jsonl` when unset). A fixed place outside the working folder means every agent finds the same file whatever folder it runs in, and it stays out of any repository.
 
 ```json
 {"link": "https://papers.example/2402.00002", "title": "Tide tables revisited", "topics": ["Tide tables"], "found": "2026-12-14", "by": "gap finder, run tide-tables-2026-12-14", "why": "reports larger errors than the saved paper", "answer": "declined", "reason": "one harbor only"}

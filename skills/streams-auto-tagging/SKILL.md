@@ -1,6 +1,6 @@
 ---
 name: streams-auto-tagging
-version: 0.3.1
+version: 0.3.2
 kit: ">=0.7.4"
 description: Suggest existing tags privately or, with explicit scoped delegation, automatically assign qualifying tags to new saved items.
 ---
@@ -17,7 +17,7 @@ Use @warmhub/streams-kit@latest interactively and a validated local kit for sche
 
 ## On a saved-item event
 
-A lease-free `item.saved` hint grants no permission to write. Never renew or acknowledge it. With the job’s own `STREAMS_KIT_CONFIG`, run `node check-recent.mjs auto-tagging` beside this file once. It calls the validated local kit’s `work-check --kind auto-tagging --recent-captures 20`. Exit 0 permits inspection only. On 10 (idle) or 11 (no match on this page), stop this hint quietly. Leave older work to the scheduled review. On failure the helper owns the availability report. Never file a second one under a queue ID or batch digest. A separate item-level hold still applies.
+A lease-free `item.saved` hint grants no permission to write. Never renew or acknowledge it; the Streams queue router owns all queue acknowledgment and retry operations. When a router-started handoff supplies `readOnlyKitConfigPath`, use that approved read-only config path as `STREAMS_KIT_CONFIG` for `node check-recent.mjs auto-tagging` and read-only inspection (`kit.read`) without reading Orca automation metadata. `readOnlyKitConfigPath` grants no write authorization; write credentials and standing delegation checks remain separate. With `STREAMS_KIT_CONFIG` set (from `readOnlyKitConfigPath` on router handoffs or the job’s own scheduled environment), run `node check-recent.mjs auto-tagging` beside this file once. It calls the validated local kit’s `work-check --kind auto-tagging --recent-captures 20`. Exit 0 permits inspection only. On 10 (idle) or 11 (no match on this page), stop this hint quietly. Leave older work to the scheduled review. On failure the helper owns the availability report. Never file a second one under a queue ID or batch digest. A separate item-level hold still applies.
 
 A live, non-dismissed save can warrant review even when already tagged. Check the authorized cutoff, progress and pending evidence before scoring. Preserve the separate daily discovery pass and its full pagination. Never infer permission, scorer success or either independent check from a positive result.
 

@@ -17,6 +17,7 @@ Then:
   retry                    run only the searches that failed and haven't worked since, unless the service doesn't know the paper
   pool [--terms a,b]       fold duplicates, drop held works, write numbered batches to judge
   list                     check that every candidate was judged, and write the lists, with the judge's picks.json first
+  check-urls               fetch candidate URLs on stdin (url or title | url), follow redirects, log to saves.jsonl, and hold back non-200s
 
 ID is an arXiv number (2404.07439) or DOI:10.x/y. No keys or personal details are sent. --show N prints more than 25.
 """
@@ -437,6 +438,101 @@ def make_list():
 
 
 INDEXES = {"semantic scholar": s2_search, "openalex": openalex, "arxiv": arxiv}
+SECRET_PARAM_RE = re.compile(
+    r"^(token|access_token|refresh_token|id_token|api_key|apikey|key|secret|password|passwd|auth|authorization|"
+    r"code|session|session_id|jwt|bearer|sig|signature|x-amz-signature|x-amz-security-token|x-api-key|client_secret)$",
+    re.I,
+)
+SECRET_FRAGMENT_RE = re.compile(
+    r"(token|access_token|secret|auth|code)=|\b(Bearer\s+[A-Za-z0-9._\-+/=]{8,}|"
+    + "|".join(p + r"[A-Za-z0-9\-_]{12,}" for p in ("gh" + "p_", "github" + "_pat_", "sk-", "wh_"))
+    + r")\b",
+    re.I,
+)
+
+
+def data_dir():
+    base = os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share")
+    return os.path.join(base, "streams-gap-finder")
+
+
+def sanitize_url(raw_url):
+    """Strip userinfo, secret query parameters, and secret fragments before logging or returning a URL."""
+    s = (raw_url or "").strip()
+    try:
+        u = urllib.parse.urlsplit(s)
+    except ValueError:
+        return ""
+    if u.scheme.lower() not in ("http", "https") or not u.hostname:
+        return ""
+    host = f"[{u.hostname}]" if ":" in u.hostname else u.hostname
+    netloc = f"{host}:{u.port}" if u.port is not None else host
+    params = [(k, v) for k, v in urllib.parse.parse_qsl(u.query, keep_blank_values=True) if not SECRET_PARAM_RE.match(k)]
+    query = urllib.parse.urlencode(params)
+    fragment = "" if (u.fragment and SECRET_FRAGMENT_RE.search(u.fragment)) else u.fragment
+    return urllib.parse.urlunsplit((u.scheme, netloc, u.path, query, fragment))
+
+
+def check_url(url, timeout=30):
+    """Fetch a candidate URL, follow redirects, and return (status_code_or_none, sanitized_canonical_url, reason_or_none)."""
+    safe_in = sanitize_url(url)
+    if not safe_in:
+        return None, "", "invalid-url"
+    req = urllib.request.Request(url, headers={"User-Agent": "literature-research-script/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            status = getattr(resp, "status", None)
+            if status is None:
+                status = resp.getcode()
+            final_url = sanitize_url(resp.geturl() or url) or safe_in
+            return status, final_url, None if status == 200 else f"http-{status}"
+    except urllib.error.HTTPError as e:
+        raw_final = getattr(e, "url", None) or url
+        final_url = sanitize_url(raw_final) or safe_in
+        return e.code, final_url, f"http-{e.code}"
+    except TimeoutError:
+        return None, safe_in, "timeout"
+    except (OSError, http.client.HTTPException, ValueError):
+        return None, safe_in, "network-error"
+
+
+def check_urls(lines):
+    """Resolve candidate URLs before saving, append sanitized status records to saves.jsonl in the data folder, and separate ready vs held-back works."""
+    candidates = []
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            continue
+        if " | " in line:
+            _, url = (p.strip() for p in line.rsplit(" | ", 1))
+        else:
+            url = line
+        candidates.append(url)
+    if not candidates:
+        sys.exit("no URLs given on stdin; pass one URL or `title | https://address` per line")
+    folder = data_dir()
+    os.makedirs(folder, exist_ok=True)
+    log_path = os.path.join(folder, "saves.jsonl")
+    run_name = os.path.basename(os.path.normpath(RUN))
+    ready, held_back = [], []
+    with open(log_path, "a", encoding="utf-8") as f:
+        for url in candidates:
+            safe_url = sanitize_url(url)
+            status, canonical_url, reason = check_url(url)
+            outcome = "ready" if status == 200 else "held-back"
+            entry = {
+                "at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+                "run": run_name,
+                "url": safe_url,
+                "canonicalUrl": canonical_url,
+                "status": status,
+                "outcome": outcome,
+            }
+            if reason:
+                entry["reason"] = reason
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            (ready if outcome == "ready" else held_back).append(entry)
+    print(json.dumps({"savesLog": log_path, "ready": ready, "heldBack": held_back}, indent=1, ensure_ascii=False))
 
 
 def main():
@@ -519,6 +615,8 @@ def main():
         make_pool([t.strip().lower() for t in o.terms.split(",") if t.strip()], o.cap)
     elif c == "list":
         make_list()
+    elif c == "check-urls":
+        check_urls(sys.stdin)
     else:
         sys.exit(__doc__)
 

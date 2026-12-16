@@ -22,8 +22,9 @@ kit=$(command -v streams-kit)
 [[ "$kit" = /* ]] || { echo "Select a validated Streams kit first." >&2; exit 2; }
 printf -v precheck '%q experiment-check precheck %q' "$kit" "$config"
 printf -v candidates '%q experiment-check candidates %q' "$kit" "$config"
+printf -v record '%q experiment-check record %q' "$kit" "$config"
 prompt="Use the validated kit at $kit. Read the charter at $pack/SOUL.md. Run this private candidate gate first: $candidates
-Stop on a nonzero exit. For all reads use configPath $config and profilePath $pack/kit-profile.json with runKit. Consult the applicable standing instructions, then follow the charter and report only in this private Home Chat."
+Stop on a nonzero exit. For all reads use configPath $config and profilePath $pack/kit-profile.json with runKit. Consult the applicable standing instructions, then follow the charter and report only in this private Home Chat. After reporting, record the reported candidate resource references with: $record <resource...>"
 
 exec orca automations create --bot "$name" --name 'Daily Streams experiment proposals' \
   --trigger daily --time 14:00 --timezone Etc/UTC --runs-in chat --results-to chat \
