@@ -9,7 +9,7 @@
       "group": "core",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-onboarding",
       "files": {
-        "SKILL.md": "9860b609e1c6627144327ad9518c89ed399770e08e1e5f4291bd587679b30edd",
+        "SKILL.md": "3e2c2e9ffa3fb13d011b041a6e10e6abdfc0064578a397bfd745c28cab090813",
         "skill-drift.mjs": "f5af22a6bc0b65d3f611ef6433db599520aa5ab649d8a3ee8755e139772cc696"
       }
     },
@@ -137,7 +137,7 @@
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-queue-router",
       "files": {
-        "SKILL.md": "19f1282027e2d6c2c0225c00e0626c3c8efc032d4c39d962bda4fe21ca0c3c4d",
+        "SKILL.md": "964e858b57518b2774685561cdc30c2ef8a9e38dd363d67cc7017c833280985b",
         "report-roster.mjs": "fec4172097203bcf9ebde222a51affc8d9653346c7d4aa5ba122c0ccb05f54d3",
         "kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504"
       }
@@ -278,7 +278,7 @@
     "bots/queue-router/kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504",
     "bots/deck-builder/SOUL.md": "90ba7cce7dd6bb7a9f75bc1e4bbc138291749e1bfd765d7562ab716945a374e1",
     "bots/deck-builder/kit-profile.json": "30b8aec798534496fbe4a8d5544603c28d3ac50ea64639d8718455b2ad4b79e0",
-    "skills/streams-onboarding/SKILL.md": "9860b609e1c6627144327ad9518c89ed399770e08e1e5f4291bd587679b30edd",
+    "skills/streams-onboarding/SKILL.md": "3e2c2e9ffa3fb13d011b041a6e10e6abdfc0064578a397bfd745c28cab090813",
     "skills/streams-onboarding/skill-drift.mjs": "f5af22a6bc0b65d3f611ef6433db599520aa5ab649d8a3ee8755e139772cc696",
     "skills/streams-import/SKILL.md": "82be0cda74bb534d06cce4e6674d29dfdac940a64aabba941e4b7da737382fdd",
     "skills/streams-summarizer/SKILL.md": "27e580d2fd3629f20101ec14fa924639b6bf49642aea35cdc12746dded38db24",
@@ -296,7 +296,7 @@
     "skills/streams-interactive-deck/render.mjs": "a1fc437d41198abf648dc6fc52af4e8b535e32ae998d198d4867a13dd85a3962",
     "skills/streams-interactive-deck/survey.mjs": "494eff0b05d3caaf42cf85c12fa0bf925ecae1d7b9c2b71cb6af0304c25a98f3",
     "skills/streams-interactive-deck/kit-profile.json": "30b8aec798534496fbe4a8d5544603c28d3ac50ea64639d8718455b2ad4b79e0",
-    "skills/streams-queue-router/SKILL.md": "19f1282027e2d6c2c0225c00e0626c3c8efc032d4c39d962bda4fe21ca0c3c4d",
+    "skills/streams-queue-router/SKILL.md": "964e858b57518b2774685561cdc30c2ef8a9e38dd363d67cc7017c833280985b",
     "skills/streams-queue-router/report-roster.mjs": "fec4172097203bcf9ebde222a51affc8d9653346c7d4aa5ba122c0ccb05f54d3",
     "skills/streams-queue-router/kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504",
     "skills/streams-auto-tagging/SKILL.md": "bdb5c7808632c5566df19df72cb21eac24e190dee00b5770bfe0c966d2d9278f",
