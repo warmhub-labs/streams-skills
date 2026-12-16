@@ -1,6 +1,6 @@
 ---
 name: streams-gap-finder
-version: 0.5.2
+version: 0.5.3
 kit: ">=0.9.1"
 description: Find works a person's saved topic in Streams is missing. Searches for papers, repositories, articles and posts, leaves out everything they already saved, takes a second look at what the search returned but passed over, and gives them lists to choose from. Use when someone asks what they're missing on a topic, what else exists besides what they saved, to fill gaps in a collection or reading list, to find newer work on a topic, or to find work that disagrees with what they have. The person must be in the conversation. Reads the graph and writes local files; changes nothing in Streams without a yes to that exact change. Not for writing a primer or brief, or for answering one question from the web.
 ---
@@ -129,7 +129,7 @@ It's working if a different agent, months later, can tell:
 - what was already found for this topic, and why it looked worth keeping
 - what the person was offered, what they turned down, and why
 
-One way that should serve: a single file beside the run folders, such as `gap-runs/finds.jsonl`, with one work to a line.
+One way that should serve: a single file in the person's data folder, `$XDG_DATA_HOME/streams-gap-finder/finds.jsonl`, or `~/.local/share/streams-gap-finder/finds.jsonl` when that variable isn't set, with one work to a line. A fixed place outside the working folder means every agent finds the same file whatever folder it runs in, and it stays out of any repository.
 
 ```json
 {"link": "https://papers.example/2402.00002", "title": "Tide tables revisited", "topics": ["Tide tables"], "found": "2026-12-14", "by": "gap finder, run tide-tables-2026-12-14", "why": "reports larger errors than the saved paper", "answer": "declined", "reason": "one harbor only"}
