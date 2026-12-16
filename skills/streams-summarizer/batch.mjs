@@ -41,7 +41,23 @@ export function localSummaryBatch(bin, input) {
     const result = spawnSync(process.execPath, [bin, "summaries_left"], {
       input: JSON.stringify(page), encoding: "utf8", maxBuffer: 8 * 1024 * 1024,
     });
-    if (result.status !== 0) throw Error("Summary read failed");
-    return JSON.parse(result.stdout);
+    if (result.error) {
+      const code = typeof result.error.code === "string" && /^[A-Z0-9_]+$/.test(result.error.code)
+        ? result.error.code
+        : "spawn_error";
+      throw Object.assign(Error(`Summary read failed (${code})`), { stage: "selection", exitStatus: result.status, code });
+    }
+    if (result.status !== 0) {
+      const code = result.status === 2 ? "refused"
+        : result.status === 3 ? "graph_refused"
+        : result.signal ? "signal"
+        : "exit_nonzero";
+      throw Object.assign(Error(`Summary read failed (exit ${result.status ?? "null"}, ${code})`), { stage: "selection", exitStatus: result.status, code });
+    }
+    try {
+      return JSON.parse(result.stdout);
+    } catch {
+      throw Object.assign(Error("Summary read failed (exit 0, invalid_json)"), { stage: "selection", exitStatus: result.status, code: "invalid_json" });
+    }
   }, input);
 }

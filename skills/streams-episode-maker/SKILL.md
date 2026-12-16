@@ -56,13 +56,13 @@ There is no fixed item cap or hardcoded extraction pipeline. Use `KitClient`'s c
    - **Exact quotes only:** Anything in double quotation marks must appear verbatim in `sources` and be named in `turn.cites`; paraphrase everything else without quotation marks.
    - **Autonomous by default:** Run end to end (survey → select → script → verify → render → publish) without pausing for routine confirmation unless the person explicitly asked to review first, a standing instruction requires it, or a real blocker (missing target, schema mismatch, empty material) occurs.
 
-   **Check the script before spending credits.** Read the turns without chapter labels. Can the listener say why the question matters, follow each change of theme and hear what changed? Fix unsupported assumptions about the listener, missing definitions and claims that would change with a different date or denominator.
+   **Check the script before spending credits.** Read the turns without chapter labels. Can the listener say why the question matters, follow each change of theme and hear what changed? Fix unsupported assumptions about the listener, missing definitions and claims that would change with a different date or denominator. Run `kit.media.estimateDialogueDuration({ beats, wordsPerMinute? })` (default 150 WPM) to check `spokenWordCount`, `estimatedDurationMinutes`, and per-beat length against the target duration before calling ElevenLabs.
 
 5. **Render and stitch (`kit.media.renderDialogue`):**
    Call `kit.media.renderDialogue({ beats, sources, acknowledgedInstructions })`.
    - Enforces the standing-instruction gate before any saved text leaves the graph.
    - Verifies quotes and `cites` against `sources` before spending TTS credits.
-   - Renders through ElevenLabs Text-to-Dialogue (`eleven_v3`, `mp3_44100_128`) and stitches all chunks in pure TypeScript into one MP3 with cumulative `chapters` and `scriptJson` (per-turn and per-sentence timestamps for Talk-back cut-in resume).
+   - Renders through ElevenLabs Text-to-Dialogue (`eleven_v3`, `mp3_44100_128`) and stitches all chunks in pure TypeScript into one MP3 with `durationSeconds`, `spokenWordCount`, actual `wordsPerMinute`, cumulative `chapters`, and `scriptJson` (per-turn and per-sentence timestamps for Talk-back cut-in resume).
 
 6. **Publish to WarmHub (`kit.write.writeSynthesis`):**
    Call `kit.write.writeSynthesis(stamp, { kind: "episode", target, slug, title, brief, body, builtFrom, groundedIn, durationSeconds: audio.durationSeconds, chapters: audio.chapters, voiceModel: audio.voiceModel, voices: audio.voices, audio: audio.mp3, scriptJson: audio.scriptJson })`.

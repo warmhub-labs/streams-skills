@@ -20,8 +20,8 @@ Follow the installed `streams-episode-maker` skill:
 3. **Plan, script, verify, render, publish:**
    - Use the optional listener profile privately to choose depth and relevance. Follow the skill’s newcomer default when guidance is absent. Check the opening, changes of theme and answer to the opening question before rendering.
    - Renew the lease (`statusDetail: "rendering-audio"`, `visibilitySeconds: 600`).
-   - Plan the running order (`cold-open`, `why-these`, item/theme beats, `disagreement`, `for-you`, `close`), compose `DialogueBeat[]`, and verify every quote verbatim against `sources` before spending TTS credits.
-   - Render and stitch via `kit.media.renderDialogue({ beats, sources, acknowledgedInstructions })` (cache the MP3 + script JSON locally so a transient publish failure never re-spends TTS credits).
+   - Plan the running order (`cold-open`, `why-these`, item/theme beats, `disagreement`, `for-you`, `close`), compose `DialogueBeat[]`, check estimated length via `kit.media.estimateDialogueDuration({ beats, wordsPerMinute? })`, and verify every quote verbatim against `sources` before spending TTS credits.
+   - Render and stitch via `kit.media.renderDialogue({ beats, sources, acknowledgedInstructions })` (returns `durationSeconds`, `spokenWordCount`, and actual `wordsPerMinute`; cache the MP3 + script JSON locally so a transient publish failure never re-spends TTS credits).
    - Publish via `kit.write.writeSynthesis(stamp, { kind: "episode", ... })`.
    - Compute the opaque 32-hex `episodeId = await itemId(episodeName)` (from `@warmhub/streams-kit` — **never** pass a raw WarmHub record name containing `/`) and acknowledge with `queue.ack(queueItemId, leaseId, { episodeId, durationSeconds })`.
    - Report a concise summary (duration, chapters, anchor items covered, and any editorial judgment calls) in chat.

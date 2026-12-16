@@ -25,14 +25,14 @@
     },
     {
       "name": "streams-summarizer",
-      "version": "0.4.6",
+      "version": "0.4.7",
       "minimumKit": "0.7.4",
       "scope": "repo:read,repo:write",
       "group": "core",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-summarizer",
       "files": {
-        "SKILL.md": "0b796d0afd98ffdcd2f6c19f9d45f30a706471096339e129f92b4660e8a083d3",
-        "batch.mjs": "d2bc4481670f070b618ab3a67e0a6e7263ca71e0d930b0b969c30f63ac96d6e6"
+        "SKILL.md": "d5adfd266056b141e7f3845f8b2950a4a6f5e271e777fc1cb1b89abffe0fc686",
+        "batch.mjs": "5a690722b81ceb673ed9152431e0677d530987e532bdc1f9827e721d91528be8"
       }
     },
     {
@@ -99,7 +99,7 @@
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-episode-maker",
       "files": {
-        "SKILL.md": "889db9b2588222e708b84f5de385547897a388ab0a3ac22eee0f4b592688d7cd",
+        "SKILL.md": "dac9ab8890268539afd8d0d176d2dbe9c3493a661fee2122def31e9b12858e54",
         "kit-profile.json": "530803a044239132b28f2d530c7b2e112bf69fe73c81082598ca4c0681099361"
       }
     },
@@ -252,7 +252,7 @@
     "bots/experiment-lab/kit-profile.json": "28a47bf6eb748ec0a9853d88a07314e78e739d4eb040e02ba6d2f191cfa200ca",
     "bots/steward/SOUL.md": "356d4ed28dd1b2c64f0cbd6eaf2b5dce1127418548edfdd34530296f5ed0b151",
     "bots/steward/kit-profile.json": "b2d304397508d06f4e67110bb9fac60898ac45eafbb6a1f06d539bc586a24637",
-    "bots/episode-maker/SOUL.md": "92129918b90c7003c827d677fee141a98baf54a60ed220e9dab4e2133d5593b5",
+    "bots/episode-maker/SOUL.md": "b54e7321cc45a5050737bbbbeb12f8cc7058076451035556c1f17a6699e30f0d",
     "bots/episode-maker/kit-profile.json": "530803a044239132b28f2d530c7b2e112bf69fe73c81082598ca4c0681099361",
     "bots/queue-router/SOUL.md": "9a57fdac1ba4d9510c301eb55be244c638ecc10b853442e122a7b9258b2f0a78",
     "bots/queue-router/kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504",
@@ -261,15 +261,15 @@
     "skills/streams-onboarding/SKILL.md": "8fad36cb42583318377dd9f2fa159c421311ddb3778caed56662775a02353278",
     "skills/streams-onboarding/skill-drift.mjs": "f5af22a6bc0b65d3f611ef6433db599520aa5ab649d8a3ee8755e139772cc696",
     "skills/streams-import/SKILL.md": "16b85aed7bd43bf633eb46544588df0452c1161995c9afe8f1e30f17d4a6e937",
-    "skills/streams-summarizer/SKILL.md": "0b796d0afd98ffdcd2f6c19f9d45f30a706471096339e129f92b4660e8a083d3",
-    "skills/streams-summarizer/batch.mjs": "d2bc4481670f070b618ab3a67e0a6e7263ca71e0d930b0b969c30f63ac96d6e6",
+    "skills/streams-summarizer/SKILL.md": "d5adfd266056b141e7f3845f8b2950a4a6f5e271e777fc1cb1b89abffe0fc686",
+    "skills/streams-summarizer/batch.mjs": "5a690722b81ceb673ed9152431e0677d530987e532bdc1f9827e721d91528be8",
     "skills/streams-topic-keeper/SKILL.md": "374188abfe0e21dd1b7e8939eca807fc461b7a6e2acda7ae86ca33e94d10166b",
     "skills/streams-list-keeper/SKILL.md": "6092459335031c3bcddac38025eae75a6dc947ece121dfc00eae89e8393cae1e",
     "skills/streams-primer-keeper/SKILL.md": "e0569e59ff21cf8fdffacd6015b7e7f7582dbecf80088554e23c14ffe8324959",
     "skills/streams-composite-summarizer/SKILL.md": "77b0e00d6243f028aad5936534e8b5d1ddc61dc2e9b540d4e83b46b8fb0f5eef",
     "skills/streams-passages/SKILL.md": "60d7901756456422ce36e1d4acfa697a04eaf9fa3b1153631c75e9a691298a4b",
     "skills/streams-passages/check-recent.mjs": "f1dd7210f18aa0e901221da0a7cf6895f6833cd49ddc61371349c280664a9279",
-    "skills/streams-episode-maker/SKILL.md": "889db9b2588222e708b84f5de385547897a388ab0a3ac22eee0f4b592688d7cd",
+    "skills/streams-episode-maker/SKILL.md": "dac9ab8890268539afd8d0d176d2dbe9c3493a661fee2122def31e9b12858e54",
     "skills/streams-episode-maker/kit-profile.json": "530803a044239132b28f2d530c7b2e112bf69fe73c81082598ca4c0681099361",
     "skills/streams-interactive-deck/SKILL.md": "3b72d80531de1311d780fa61ab45729e765d7ec5ccc341656f124d7a2dc967ae",
     "skills/streams-interactive-deck/render.mjs": "a1fc437d41198abf648dc6fc52af4e8b535e32ae998d198d4867a13dd85a3962",
