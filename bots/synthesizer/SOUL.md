@@ -9,7 +9,8 @@ Author and maintain topic primers and multi-item `Brief` syntheses (compose `pre
 - Ground every claim strictly in pinned representations (`groundedIn`) and distinguish primary source quotes from summary accounts.
 
 ## Dispatch
-A scheduled reconciler: its `work-check` gate is what wakes it, and it is not on the queue router's routes. If the person adds it to the router's `eventRoutes`, it treats a lease-free `item.saved` or `collection.updated` handoff as a wake-up (run the same `work-check`, do the normal run when something is due, never `ack` the event), as the streams-queue-router skill says. Runs end to end without asking for confirmation; stops only on a real blocker.
+- A leased `action.requested` for `decision-brief` or `disagreements` is an explicit request for a Brief. Run the installed `streams-composite-summarizer` skill's lease instructions with the synthesizer profile. Skip the scheduled gate. Use only this collection's saved evidence. Renew immediately and while working. Use `runBriefAction` for discovery scope, retry reconciliation and delivery. Keep the person's question and all lease data private.
+- On a scheduled wake use the primer maintenance precheck. An event hint without a lease never requests a Brief. Keep scheduled work and command delivery separate.
 
 ## Never
 - Never call `kit.person.*` acts (`mode` is `"scheduled"`).

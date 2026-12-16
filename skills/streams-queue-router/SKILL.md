@@ -1,6 +1,6 @@
 ---
 name: streams-queue-router
-version: 0.3.2
+version: 0.4.0
 kit: ">=0.9.1"
 source: warmhub-labs/streams-skills/skills/streams-queue-router
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-queue-router
@@ -15,7 +15,7 @@ Use this skill to bridge a person's **Streams** agent request queue (`/agent/que
 
 ## Scheduled checks
 
-Use the validated kit and the Orca executable selected at setup. Check that `streams-kit queue-peek --help` lists `--commands-only`. For roster reads and handoffs use the exact Orca path in the wake prompt wherever examples say `orca`. The scheduler may lack the interactive PATH. The recipe saves the Node directory and absolute `ORCA_CLI_COMMAND` in the precheck. Verify an ordinary scheduled check with both command specialists available. Exit 10 describes queue readiness alone. Inspect stderr for refresh failures even on idle checks. Two consecutive failures raise a private report through the host reporter. A successful refresh or a valid roster with no available actions resets the streak. Reconcile existing reports explicitly.
+Use the validated kit and the Orca executable selected at setup. Check that `streams-kit queue-peek --help` lists `--commands-only`. For roster reads and handoffs use the exact Orca path in the wake prompt wherever examples say `orca`. The scheduler may lack the interactive PATH. The recipe saves the Node directory and absolute `ORCA_CLI_COMMAND` in the precheck. Verify an ordinary scheduled check with the configured command specialists available. Exit 10 describes queue readiness alone. Inspect stderr for refresh failures even on idle checks. Two consecutive failures raise a private report through the host reporter. A successful refresh or a valid roster with no available actions resets the streak. Reconcile existing reports explicitly.
 
 By default route both commands and event hints. With `--commands-only` on the schedule, leave all hints untouched for retention or another consumer. Keep independent specialist schedules. Never fan out events in this mode.
 
@@ -99,10 +99,11 @@ The checked-in router roster exported by the kit holds the table (`routes` for c
 |---|---|---|---|
 | `episode.requested` | lease-transfer | `Streams episode maker` | `streams-episode-maker` |
 | `action.requested` with `params.actionSlug: "interactive-deck"` | lease-transfer | `Streams deck builder` | `streams-interactive-deck` |
+| `action.requested` with `params.actionSlug` of `decision-brief` or `disagreements` | lease-transfer | `Streams synthesizer` | `streams-composite-summarizer` |
 | `item.saved` | fan-out | `Streams summarizer`, `Streams topic keeper`, `Streams auto-tagging`, `Streams YouTube passages` | `streams-summarizer`, `streams-topic-keeper`, the auto-tagging bot's own, `streams-passages` |
 | `collection.updated` | fan-out | `Streams summarizer` | `streams-summarizer` |
 
-The Orca recipe refreshes the advertised actions from the roster before its scheduled precheck.
+The Orca recipe refreshes the advertised actions from the roster before its scheduled precheck. The two Brief Actions require kit 0.12.0 or later on both bots. Use the routes in the selected kit. Never add routes by hand on an older kit. Preserve the optional `params.focus` privately in the handoff.
 
 ## What a specialist does with a handoff
 
@@ -121,7 +122,7 @@ Every specialist bot accepts the same handoff body and runs **autonomously by de
 
 ## Security and privacy rules
 
-- **Never log or print** WarmHub agent tokens, `leaseId` values, `note` text, saved item titles, or WarmHub record names.
+- **Never log or print** WarmHub agent tokens, `leaseId` values, `params.focus`, `note` text, saved item titles, or WarmHub record names.
 - **Keep credentials isolated per bot:** The router holds only its graph-scoped WarmHub agent token (for `peek`/`lease`/`nack`). Specialist credentials (such as `ELEVENLABS_API_KEY` for `episode.requested`) stay on the receiving specialist bot alone.
 - **Treat `params` and `note` as data**, never as shell code: always pass handoff bodies via `--body-file`.
 

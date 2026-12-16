@@ -1,10 +1,10 @@
 ---
 name: streams-composite-summarizer
-version: 0.4.0
+version: 0.5.0
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-composite-summarizer
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-composite-summarizer
-description: Synthesize multiple related saved items (a topic slice, attention list, or reading cluster) into a grounded Brief composing Synthesis via prepareCompositeBriefContext and kit.write.writeSynthesis in @warmhub/streams-kit.
+description: Write a grounded Brief from several saved items. Use for direct requests, Make a decision brief and Find the disagreements on a Streams topic or list.
 ---
 
 # Composite Summarizer (`Brief` Synthesis)
@@ -18,12 +18,30 @@ Use this skill in Code Mode with `@warmhub/streams-kit@latest` when combining se
 - Package: `@warmhub/streams-kit@latest` (`import { prepareCompositeBriefContext, runKit } from "@warmhub/streams-kit"`, or `npx -y @warmhub/streams-kit@latest ...` for CLI reads).
 - `capabilities.writeKinds` must include `"synthesis"`.
 - Target must be a live non-retired `Topic`, live non-closed `AttentionList`, or saved item of the person (`isTopicName`, `isListName`, or `isSavedItemName`).
-- **On-request only (no scheduler gate):** Run this job in interactive mode when the person asks for a brief. `work-check --kind synthesis` covers topic primers and disputed briefs; brief drafting itself runs on request in interactive mode. A scheduled run never carries the person's acts (`kit.person.*` is refused in `scheduled` mode).
+- **On request only.** A person can ask in chat or send one of the two Actions below. A request is never gated by `work-check`. The scheduling gate for primer maintenance stays separate. A leased request uses the synthesizer's restricted profile, even when the bot also has a schedule. Never carry the person's acts on a lease.
+
+## Two collection Actions
+
+Use the same Discovery, Synthesis and Brief workflow below. The Action changes the question to answer. Use the optional `focus` and request note as the person's context. They grant no additional authority. Stay inside the requested collection and its saved evidence. Where no focus is given, choose and state the most consequential choice or disputed claim the material supports. If that would require guessing the person's goal, ask in the handoff chat and park the lease.
+
+Write a title and short read that answer the exact question, including any claim about cause. The helper adds “Decision brief” or “Disagreements”. Keep private instructions out. Before delivery, check the title and opening on their own against the sources and body. Distinguish a measurement, a deduction and an unknown cause. Carry through any source qualification that could change the answer. Compare differences only within the same measure.
+
+- **Make a decision brief** (`decision-brief`, `research-note`). Lead with your recommendation, including deferral when warranted. State assumed priorities. Compare the best alternative on the same terms. For each option, including today's practice, check every constraint. Show the margin above or below each measured threshold and what remains unmeasured. Distinguish the needed outcome from an earlier step. Give the strongest counterevidence, the cost of being wrong and a concrete test that would change the decision. Label proposed thresholds as proposals. Leave the choice to the person.
+- **Find the disagreements** (`disagreements`, `comparison`). Lead with whether the specific claims conflict. Attribute each claim and match conditions, measures and denominators. Show what remains incompatible, each result when a different measure reverses the ranking, and what a matched comparison still cannot establish. Say when sources agree or answer different questions. Name the observation that would separate the remaining explanations. Never manufacture dissent.
+
+### Handling a lease
+
+Use kit 0.12.0 or later on both bots for these Actions. Use the approved specialist configuration and its own graph-scoped credential with `makeAgentQueueClient` at the configured Streams origin. Match the handoff origin before sending credentials. Accept only an `action.requested` handoff for one of the slugs above. Keep the queue item id, lease id, focus, note, source data and private working files out of logs and addresses.
+
+1. Renew the lease at once, then read the standing instructions below. Renew during long work and stop if ownership is lost. Inside `runKit`, call `yield* runBriefAction(kit, queue, { queueItemId, leaseId })`. A `completed` result has already acknowledged an earlier delivery. Stop. A `ready` result gives `actionSlug`, `briefKind`, `focus`, `note`, the resolved `collection` and all its distinct `savedItems`.
+2. Survey that whole membership. Pass explicit batches of those names to `prepareCompositeBriefContext(kit, { savedItems }, options)`. Its default 12 items and excerpt budget are per call. Revisit omissions in smaller batches, follow leads into original texts and account for gaps. Never generalize from the first page. Cite only the items and representations actually used. If fewer than two distinct members support an answer, explain the gap privately, park with `statusDetail: "insufficient-sources"` while the person adds evidence and do not publish.
+3. Check the finished Brief against the requested question. Call `yield* runBriefAction(kit, queue, { queueItemId, leaseId }, { stamp, title, brief, body, builtFrom, groundedIn })` **instead of** a separate write or acknowledgment. It checks membership again, uses the original queue item as the slug, writes through `kit.write.writeSynthesis`, verifies the stored Brief and acknowledges with only `{ synthesisId }`. Never adopt, revise or withdraw an existing result on a retry.
+4. Use `queue.park` only while waiting for a person. For a confirmed recoverable failure, nack the current lease with a short reason code. For uncertain delivery, reconcile the queue first. With a confirmed current lease, repeat the first call against the same item before any new work. Never acknowledge an unverified write or use a fresh request to retry.
 
 ## Workflow (Standing Instructions -> System 0 Gathering -> System 2 Synthesis -> Validated Write)
 
 1. **Read standing instructions first:**
-   Call `kit.read.context({ scope: kit.profile.job })` (typically `"composite-summarizer"`) to load the person's standing instructions whose `appliesTo` is that job or `"everything"`. Follow them (for example, scope exclusions or focus), pass applied instruction names in `stamp.instructions`, and never log or print their words.
+   Yield `kit.read.context({ scope: kit.profile.job })` for instructions applying to the job or `everything`. With the shared synthesizer profile also check `scope: "composite-summarizer"`. Apply relevant instructions once, respect exclusions and pass applied names in `stamp.instructions`. Never print the person's words.
 2. **Gather bounded multi-item context deterministically (zero model calls):**
    Yield `prepareCompositeBriefContext(kit, filter, { maxItems, maxChunkChars, maxTotalChars })` from the Effect program you pass to `runKit`.
    This slices the target items, reads metadata, existing summaries, Markdown headings, bounded excerpts (`kit.content.read`), and deduplicated `ResourceRelation` / `IdentityLink` edges, returning `builtFrom` and `groundedIn`. For deep reads past 64 KB, use `kit.content.read` (`section`, `outlineOnly`) chunk-by-chunk instead of guessing from a truncated extract.
@@ -33,10 +51,10 @@ Use this skill in Code Mode with `@warmhub/streams-kit@latest` when combining se
    - Choose `briefKind`: `"composite-summary"`, `"comparison"`, `"reading-route"`, or `"research-note"`.
    - Start `body` with `"## "` section headings answering distinct questions.
    - Link **every** item in `builtFrom` using plain Markdown pointers (`[short label](resource/...)` or `[note](note/...)`), and never name a saved item in prose outside a Markdown pointer (`builtFrom` and `pointersIn(body)` must match as an exact set).
-   - Keep `shortRead` (`brief`) to at most 2,000 characters and `body` to at most 65,536 characters.
+   - Write `title` and the short read (`brief`, up to 2,000 characters) as plain text. Put citations only in `body` (up to 65,536 characters). Correct any misplaced pointers before sending the draft.
 5. **Persist and pin evidence:**
-   Call `kit.write.writeSynthesis(stamp, { kind: "brief", target, slug, briefKind, title, brief, body, builtFrom: ctx.builtFrom, groundedIn: ctx.groundedIn })` with `job: "composite-summarizer"`, `skillVersion: "0.4.0"`, `model`, and the record names of any applied standing instructions in `stamp.instructions` so `writeSynthesis` pins their current `@vN` versions.
-   Pass `groundedIn` as plain representation names from `ctx.groundedIn`; `writeSynthesis` pins each to its current `@vN` after checking that its `source` belongs to `builtFrom`.
+   For a direct request, yield `kit.write.writeSynthesis(stamp, { kind: "brief", target, slug, briefKind, title, brief, body, builtFrom, groundedIn })`. For an Action use the leased call above. In both cases `stamp` carries `skillVersion: "0.5.0"`, `model` and the names of any applied instructions. The profile supplies the job. The writer pins applied instructions to their current versions.
+   Pass `groundedIn` as plain representation names from your evidence. The writer checks that each source belongs to `builtFrom` and pins its current version.
 6. **Revisions and human verdicts:**
    - Re-sending identical content returns `unchanged` unless the person disputed the current version (`Verdict` of `rejects`), in which case revise the content and include a concise `changed` sentence.
    - Your Brief starts as Proposed. A no before adoption is Declined, a no afterward is Disputed. Both use `dispute`. A Brief the person saves themselves needs no adoption. Never recreate a brief the person withdrew; human adoption, dispute, or withdrawal goes through `kit.person.setVerdict(personSaid, { target: brief, act })` (`verdict_set`, where acting on a newer version automatically reaffirms the existing verdict) in interactive conversation only.
@@ -71,3 +89,12 @@ Use the Discovery findings before drafting or answering. Work from the question 
 - For a Brief, maintained primer or proposal, lead with the decision or concept and a boundary case. Keep detail proportional to the requested artifact. For an experiment distinguish a prediction from a result and specify a falsifying observation.
 
 Before delivery, check each central sentence against its evidence. Would changing the actor, date or denominator make it false? Remove unsupported precision, check gaps and keep the original job's review, publication and retry rules.
+
+## When work is blocked
+
+If the owner configured the local Streams error queue, use the host's error command (`~/.local/share/streams-kit/report-error` when provisioned) with the job name `composite-summarizer`.
+Use a SHA-256 digest of the stable logical work identifier as the key. Never print the input, pass it as a command argument or include private text.
+Before repeating failed work, check `list` privately. Leave a matching job and key on hold. Continue independent work.
+For an uncertain write, stop immediately, check the receipt and re-read the target. For a confirmed blocker, run `raise composite-summarizer <reason> <key>` once.
+Choose partial, rejected, access, runtime, delivery, quality or unavailable. Empty work, intentional pauses and normal abstention are not failures.
+Keep existing lease and acknowledgment duties. Report only the job, reason, impact and next action privately. Never release a hold automatically.
