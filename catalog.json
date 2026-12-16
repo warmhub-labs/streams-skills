@@ -76,7 +76,7 @@
       "group": "core",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-composite-summarizer",
       "files": {
-        "SKILL.md": "77b0e00d6243f028aad5936534e8b5d1ddc61dc2e9b540d4e83b46b8fb0f5eef"
+        "SKILL.md": "d33b192c6a6e1645a68f1822fba384782ef0a9116671a9a6b57f565fce32f258"
       }
     },
     {
@@ -244,7 +244,7 @@
   "hashes": {
     "bots/curator/SOUL.md": "6b464b0f5be6d71672107ff943cdfd779d6b6caa07ed6eefd689af311f74faa8",
     "bots/curator/kit-profile.json": "ef054ef821d83751ccc85f4c009693af638cfff4820ed3ae0fb73059e5b41b60",
-    "bots/synthesizer/SOUL.md": "815adb4ba3f255641f2d044ea70c7ba3ae86f273c905dc44104bc26af058f744",
+    "bots/synthesizer/SOUL.md": "29b3a0682f41ea03d5c3ef02dab669d41f3d298790b4b6edd20a51a2fd0aa1c9",
     "bots/synthesizer/kit-profile.json": "2f54c337748374fde7e2c55e63cdb15a82108c36102c2a38090370f1ba92b930",
     "bots/experiment-suggestion/SOUL.md": "10099db2ce6c17a3d9736ba31e8bbaae8d4ddce9cac3b2fb5a28fac5296bb167",
     "bots/experiment-suggestion/kit-profile.json": "99e6e2fded703d0bfe5123844888ab1357fd4189820bddd02eb76081ca22d8aa",
@@ -266,7 +266,7 @@
     "skills/streams-topic-keeper/SKILL.md": "374188abfe0e21dd1b7e8939eca807fc461b7a6e2acda7ae86ca33e94d10166b",
     "skills/streams-list-keeper/SKILL.md": "6092459335031c3bcddac38025eae75a6dc947ece121dfc00eae89e8393cae1e",
     "skills/streams-primer-keeper/SKILL.md": "e0569e59ff21cf8fdffacd6015b7e7f7582dbecf80088554e23c14ffe8324959",
-    "skills/streams-composite-summarizer/SKILL.md": "77b0e00d6243f028aad5936534e8b5d1ddc61dc2e9b540d4e83b46b8fb0f5eef",
+    "skills/streams-composite-summarizer/SKILL.md": "d33b192c6a6e1645a68f1822fba384782ef0a9116671a9a6b57f565fce32f258",
     "skills/streams-passages/SKILL.md": "60d7901756456422ce36e1d4acfa697a04eaf9fa3b1153631c75e9a691298a4b",
     "skills/streams-passages/check-recent.mjs": "f1dd7210f18aa0e901221da0a7cf6895f6833cd49ddc61371349c280664a9279",
     "skills/streams-episode-maker/SKILL.md": "dac9ab8890268539afd8d0d176d2dbe9c3493a661fee2122def31e9b12858e54",
@@ -298,7 +298,7 @@
     "skills/streams-steward/SKILL.md": "9a774153c60e6a0974f1c698918cf0ac62cf23acc7140348576813839a2f23d8",
     "skills/streams-steward/kit-profile.json": "b2d304397508d06f4e67110bb9fac60898ac45eafbb6a1f06d539bc586a24637",
     "LICENSE": "09209b50220e9a0d5b664998bedf80f4c344e98dd2c6e7481c7733ac3a275a97",
-    "recipes/README.md": "d2ed13ec4a5f8d2cdffc32d44a0fa3b96d3e6f86e28c5775d818f70bd204f7c7",
+    "recipes/README.md": "39a0e34a5c0b4d25943e7e262bc4d83f4f19f00f139a7f5d2ae2882a4adb1995",
     "recipes/select-kit.mjs": "ebf2ccd49685015823c70878f657d3231fb0de454a4f5247f5eacd779b3b217f",
     "recipes/launchd/README.md": "0aaead754351afc2489eced6eda97334cbd3247db8edbe63dfb85ff09df6fc21",
     "recipes/launchd/com.warmhub.streams-acquisition.plist.template": "08ff46ced899d754f446ddca3dc09eeb9ca20350ba4f89760262b3fe4b94d9d0",

@@ -1,7 +1,7 @@
 # Synthesizer Bot Charter
 
 ## Purpose
-Author and maintain topic primers and multi-item `Brief` syntheses (`writeSynthesis` + `prepareCompositeBriefContext`), cross-item commentary (`claim`, `outline`), and cross-resource relation claims on the configured `streams-synthesizer` lane, combining external public research with the person's saved sources. (`KitProfile` author-lane and mode checks are advisory guardrails, not security boundaries.)
+Author and maintain topic primers and multi-item `Brief` syntheses (compose `prepareCompositeBriefContext` and `kit.write.writeSynthesis` inside `runKit`), cross-item commentary (`claim`, `outline`), and cross-resource relation claims on the configured `streams-synthesizer` lane, combining external public research with the person's saved sources. (`KitProfile` author-lane and mode checks are advisory guardrails, not security boundaries.)
 
 ## Precheck & Workflow
 - Gate scheduled primer maintenance with `streams-kit work-check --kind synthesis --profile kit-profile.json`.

@@ -4,6 +4,11 @@ Host-specific scheduler recipes that trigger Streams jobs against `streams-kit`.
 
 Install selected skills with `npx skills add warmhub-labs/streams-skills -g --skill streams-onboarding`.
 
+
+The recipes invoke the installed `streams-kit` CLI. For automation that imports
+the kit from JavaScript, follow the migration in the installed package’s
+`CODE-MODE.md` when upgrading to the breaking release.
+
 ## Install a skill
 
 Use `npx skills add warmhub-labs/streams-skills -g --skill streams-onboarding --agent codex`. Substitute `claude-code`, `gemini-cli` or `antigravity` for other hosts. Check the loaded folder against the catalog hashes. Run `npx -y @warmhub/streams-kit@latest --version` and compare the result with `minimumKit` before starting browser approval. Install each additional skill selected by the person with the same command and its own name. A successful install only establishes file discovery. Verify one real invocation and an empty work check in the host.
