@@ -2,6 +2,8 @@
 name: streams-passages
 version: 0.2.4
 kit: ">=0.7.4"
+source: warmhub-labs/streams-skills/skills/streams-passages
+update: npx skills add warmhub-labs/streams-skills -g --skill streams-passages
 description: Keep a saved video's whole transcript in the person's Streams graph, find the moments worth citing, and cut passages, the exact words, from saved videos and from saved papers, articles, Markdown posts and repository READMEs, pinned to the version they came from. Then cite them in claims or in a relation between a talk and a paper or repository. Use when asked to transcribe or store a video's captions, find or cite a moment in a saved talk, pull exact passages out of a saved text, or connect saved items by what they say. Writes through @warmhub/streams-kit and nothing else.
 ---
 

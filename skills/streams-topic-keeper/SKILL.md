@@ -2,6 +2,8 @@
 name: streams-topic-keeper
 version: 0.5.0
 kit: ">=0.7.4"
+source: warmhub-labs/streams-skills/skills/streams-topic-keeper
+update: npx skills add warmhub-labs/streams-skills -g --skill streams-topic-keeper
 description: Say what each of a person's saved items is mainly about, using the topic vocabulary that person has adopted. Use when asked to run the Streams topic job, on a schedule the person asked for, or after new saves. Writes topic memberships through @warmhub/streams-kit and nothing else.
 ---
 

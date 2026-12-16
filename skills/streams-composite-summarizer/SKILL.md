@@ -2,6 +2,8 @@
 name: streams-composite-summarizer
 version: 0.4.0
 kit: ">=0.7.4"
+source: warmhub-labs/streams-skills/skills/streams-composite-summarizer
+update: npx skills add warmhub-labs/streams-skills -g --skill streams-composite-summarizer
 description: Synthesize multiple related saved items (a topic slice, attention list, or reading cluster) into a grounded Brief composing Synthesis via prepareCompositeBriefContext and kit.write.writeSynthesis in @warmhub/streams-kit.
 ---
 

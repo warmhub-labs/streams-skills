@@ -2,6 +2,8 @@
 name: streams-steward
 version: 0.1.1
 kit: ">=0.7.4"
+source: warmhub-labs/streams-skills/skills/streams-steward
+update: npx skills add warmhub-labs/streams-skills -g --skill streams-steward
 description: Carry a person's explicit decisions in an interactive conversation.
 ---
 

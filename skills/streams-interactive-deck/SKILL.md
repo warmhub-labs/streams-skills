@@ -2,6 +2,8 @@
 name: streams-interactive-deck
 version: 0.4.0
 kit: ">=0.7.4"
+source: warmhub-labs/streams-skills/skills/streams-interactive-deck
+update: npx skills add warmhub-labs/streams-skills -g --skill streams-interactive-deck
 description: Research a Collection and publish a navigable field survey with cited prose, animated SVG explanations and a poster for the interactive-deck action.
 ---
 

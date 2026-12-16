@@ -2,6 +2,8 @@
 name: streams-import
 version: 0.1.3
 kit: ">=0.7.5"
+source: warmhub-labs/streams-skills/skills/streams-import
+update: npx skills add warmhub-labs/streams-skills -g --skill streams-import
 description: Help a person bring existing saves (browser bookmarks, reading-app exports, spreadsheets, X bookmarks, or links they previously shared in Slack) into their Streams capture graph through interactive conversation, dry-run validation, and receipt-first delivery with a short-lived personal capture token. Interactive only; never run on a schedule.
 ---
 

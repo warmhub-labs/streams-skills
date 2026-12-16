@@ -2,6 +2,8 @@
 name: streams-summarizer
 version: 0.4.7
 kit: ">=0.7.4"
+source: warmhub-labs/streams-skills/skills/streams-summarizer
+update: npx skills add warmhub-labs/streams-skills -g --skill streams-summarizer
 description: Write a short summary of what a person saved, from its whole text, while the text is in hand. Use when asked to run the Streams summarizing job, to summarize a saved item or the saved items under a tag, a list or a topic, or right after text was acquired. Writes summaries through @warmhub/streams-kit and nothing else.
 ---
 

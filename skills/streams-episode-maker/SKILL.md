@@ -2,6 +2,8 @@
 name: streams-episode-maker
 version: 0.3.0
 kit: ">=0.7.4"
+source: warmhub-labs/streams-skills/skills/streams-episode-maker
+update: npx skills add warmhub-labs/streams-skills -g --skill streams-episode-maker
 description: Explore any durable Streams Collection (AttentionList, Topic, or Tag) of any size in Code Mode, compose a grounded two-host audio script, render and stitch it into one MP3 via kit.media.renderDialogue, and publish it as an Episode composing Synthesis and File via kit.write.writeSynthesis.
 ---
 

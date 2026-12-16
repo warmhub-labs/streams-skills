@@ -2,6 +2,8 @@
 name: streams-experiment-lab
 version: 0.1.1
 kit: ">=0.7.4"
+source: warmhub-labs/streams-skills/skills/streams-experiment-lab
+update: npx skills add warmhub-labs/streams-skills -g --skill streams-experiment-lab
 description: Conduct interactive research experiments with explicit permission.
 ---
 

@@ -2,6 +2,8 @@
 name: streams-primer-keeper
 version: 0.11.0
 kit: ">=0.7.4"
+source: warmhub-labs/streams-skills/skills/streams-primer-keeper
+update: npx skills add warmhub-labs/streams-skills -g --skill streams-primer-keeper
 description: Keep a person's primers. For a topic in their vocabulary, researches the public web's leading sources and writes one short explanation an agent starting work can find and use, augmented by what they saved, and revises it when they dispute it or the topic outgrows it. Use when asked to run the Streams primer job, to write or revise a primer, or on a schedule the person asked for. Writes to the graph through @warmhub/streams-kit and nothing else.
 ---
 

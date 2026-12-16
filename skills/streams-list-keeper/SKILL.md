@@ -2,6 +2,8 @@
 name: streams-list-keeper
 version: 0.4.0
 kit: ">=0.7.4"
+source: warmhub-labs/streams-skills/skills/streams-list-keeper
+update: npx skills add warmhub-labs/streams-skills -g --skill streams-list-keeper
 description: Keep a person's attention lists. Places the saved items in their inbox on the lists they have opened, says so when no list fits, and takes off what they have finished. Use when asked to run the Streams list job, on a schedule the person asked for, or after new saves. Writes list memberships through @warmhub/streams-kit and nothing else.
 ---
 

@@ -2,6 +2,8 @@
 name: streams-experiment-suggestion
 version: 0.1.1
 kit: ">=0.7.4"
+source: warmhub-labs/streams-skills/skills/streams-experiment-suggestion
+update: npx skills add warmhub-labs/streams-skills -g --skill streams-experiment-suggestion
 description: Propose experiments privately from recent eligible saves.
 ---
 

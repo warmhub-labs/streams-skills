@@ -2,6 +2,8 @@
 name: streams-queue-router
 version: 0.3.2
 kit: ">=0.9.1"
+source: warmhub-labs/streams-skills/skills/streams-queue-router
+update: npx skills add warmhub-labs/streams-skills -g --skill streams-queue-router
 description: Poll the person's Streams agent request queue via makeAgentQueueClient, lease ready items, and hand each item off to a distinct configured bot (such as an Orca bot via `orca orchestration send --to bot:<name> --chat new --type handoff`) or local skill, passing the lease so the receiving worker owns renew, park, ack, and nack.
 ---
 

@@ -2,6 +2,8 @@
 name: streams-auto-tagging
 version: 0.3.2
 kit: ">=0.7.4"
+source: warmhub-labs/streams-skills/skills/streams-auto-tagging
+update: npx skills add warmhub-labs/streams-skills -g --skill streams-auto-tagging
 description: Suggest existing tags privately or, with explicit scoped delegation, automatically assign qualifying tags to new saved items.
 ---
 

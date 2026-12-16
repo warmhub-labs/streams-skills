@@ -2,6 +2,8 @@
 name: streams-riverkeeper
 version: 0.3.0
 kit: ">=0.7.4"
+source: warmhub-labs/streams-skills/skills/streams-riverkeeper
+update: npx skills add warmhub-labs/streams-skills -g --skill streams-riverkeeper
 description: Inspect Streams acquisition receipts, installed skills and local Orca schedules for drift and operational failures.
 ---
 
