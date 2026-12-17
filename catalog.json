@@ -47,7 +47,7 @@
       "group": "core",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-topic-keeper",
       "files": {
-        "SKILL.md": "db052745afa97b663a63f21293a7a907eef7007a1b79334edaac8786a333d953"
+        "SKILL.md": "79d95458ec495a52fb2293d175652af739e64aed3c9425e40f00d96080d1b792"
       }
     },
     {
@@ -192,7 +192,7 @@
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-gap-finder",
       "files": {
-        "SKILL.md": "11add70036c22b815ed0a90f83698528b939bc86d65a046c699c9158decab6fc",
+        "SKILL.md": "0fa76cd5148aae1197567e6cba1245958da9a923838eef9633469c5a8b736db3",
         "gap.py": "58508dee44686f44e18d501e26b6c056ecb1ea5eec239f2d383dfe53275e6ec6",
         "library.mjs": "9fd74f79c9c26c397f50661d04b80d020b773a8777a57fc6bcb6ce0fdd6f673a",
         "second-look.md": "6909936451b65d0467a49e407e6e0b487bb52a4672e603726754a9900587aa94",
@@ -283,7 +283,7 @@
     "skills/streams-import/SKILL.md": "82be0cda74bb534d06cce4e6674d29dfdac940a64aabba941e4b7da737382fdd",
     "skills/streams-summarizer/SKILL.md": "27e580d2fd3629f20101ec14fa924639b6bf49642aea35cdc12746dded38db24",
     "skills/streams-summarizer/batch.mjs": "5a690722b81ceb673ed9152431e0677d530987e532bdc1f9827e721d91528be8",
-    "skills/streams-topic-keeper/SKILL.md": "db052745afa97b663a63f21293a7a907eef7007a1b79334edaac8786a333d953",
+    "skills/streams-topic-keeper/SKILL.md": "79d95458ec495a52fb2293d175652af739e64aed3c9425e40f00d96080d1b792",
     "skills/streams-list-keeper/SKILL.md": "a09fed1ba4b003045d6a7dccb191bfdae5eeff0c861752f7568d976492a5429b",
     "skills/streams-primer-keeper/SKILL.md": "85625df483a68b92cdc28fc09e210386f752d2d14a7cc99757fb8fd3ef1a28af",
     "skills/streams-composite-summarizer/SKILL.md": "667e76d8226dbf013c6486869af17dd73552fae27c17252d59ef77de04c88fa3",
@@ -307,7 +307,7 @@
     "skills/streams-riverkeeper/skill-drift.mjs": "f5af22a6bc0b65d3f611ef6433db599520aa5ab649d8a3ee8755e139772cc696",
     "skills/streams-create-bot/SKILL.md": "90d4894b696ccb072469b45634fbc1235850edac2d059ed9b7ffe1b1b1123d98",
     "skills/streams-create-bot/judge.mjs": "15cc1a29a8020ab4b5ec8d98d3dada21b7442e95826964e71a8077b5c195c992",
-    "skills/streams-gap-finder/SKILL.md": "11add70036c22b815ed0a90f83698528b939bc86d65a046c699c9158decab6fc",
+    "skills/streams-gap-finder/SKILL.md": "0fa76cd5148aae1197567e6cba1245958da9a923838eef9633469c5a8b736db3",
     "skills/streams-gap-finder/gap.py": "58508dee44686f44e18d501e26b6c056ecb1ea5eec239f2d383dfe53275e6ec6",
     "skills/streams-gap-finder/library.mjs": "9fd74f79c9c26c397f50661d04b80d020b773a8777a57fc6bcb6ce0fdd6f673a",
     "skills/streams-gap-finder/second-look.md": "6909936451b65d0467a49e407e6e0b487bb52a4672e603726754a9900587aa94",
