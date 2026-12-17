@@ -71,7 +71,7 @@
       "group": "core",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-primer-keeper",
       "files": {
-        "SKILL.md": "65b2a5d2fc8162fcd1337213adcc121ade7598fc3209736830d8849290a065d9"
+        "SKILL.md": "85625df483a68b92cdc28fc09e210386f752d2d14a7cc99757fb8fd3ef1a28af"
       }
     },
     {
@@ -285,7 +285,7 @@
     "skills/streams-summarizer/batch.mjs": "5a690722b81ceb673ed9152431e0677d530987e532bdc1f9827e721d91528be8",
     "skills/streams-topic-keeper/SKILL.md": "db052745afa97b663a63f21293a7a907eef7007a1b79334edaac8786a333d953",
     "skills/streams-list-keeper/SKILL.md": "a09fed1ba4b003045d6a7dccb191bfdae5eeff0c861752f7568d976492a5429b",
-    "skills/streams-primer-keeper/SKILL.md": "65b2a5d2fc8162fcd1337213adcc121ade7598fc3209736830d8849290a065d9",
+    "skills/streams-primer-keeper/SKILL.md": "85625df483a68b92cdc28fc09e210386f752d2d14a7cc99757fb8fd3ef1a28af",
     "skills/streams-composite-summarizer/SKILL.md": "667e76d8226dbf013c6486869af17dd73552fae27c17252d59ef77de04c88fa3",
     "skills/streams-composite-summarizer/kit-profile.json": "2f54c337748374fde7e2c55e63cdb15a82108c36102c2a38090370f1ba92b930",
     "skills/streams-passages/SKILL.md": "3400bbd932de74712784594a1676b93aff0be199f100b547aa3b20c0199d5ff7",
