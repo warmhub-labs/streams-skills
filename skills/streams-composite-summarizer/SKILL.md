@@ -1,6 +1,6 @@
 ---
 name: streams-composite-summarizer
-version: 0.5.1
+version: 0.5.2
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-composite-summarizer
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-composite-summarizer
@@ -55,7 +55,7 @@ Use kit 0.12.0 or later on both bots for these Actions. Use the approved special
    - **Read each part on its own.** Hide the body. What would someone do from the title alone, then from the short read? Keep the recommendation and the condition for acting together. If a reader could act sooner, rank options differently or claim more certainty than the evidence allows, restore the missing condition or narrow the claim. Drop secondary detail first.
    - **Test wording meant for reuse.** Copy just the proposed line, slide or table into a blank page. Keep the essential qualification inside that copy, in a caption if needed. For a numerical comparison, include the matched setting and the result with units and direction. Say how reliable the difference is, including when variation or repeat counts are unreported. Name what the comparison leaves unmeasured and where it may not apply. Check even implied claims, such as which side finished first when only resource use was measured.
 5. **Persist and pin evidence:**
-   For a direct request, yield `kit.write.writeSynthesis(stamp, { kind: "brief", target, slug, briefKind, title, brief, body, builtFrom, groundedIn })`. For an Action use the leased call above. In both cases `stamp` carries `skillVersion: "0.5.1"`, `model` and the names of any applied instructions. The profile supplies the job. The writer pins applied instructions to their current versions.
+   For a direct request, yield `kit.write.writeSynthesis(stamp, { kind: "brief", target, slug, briefKind, title, brief, body, builtFrom, groundedIn })`. For an Action use the leased call above. In both cases `stamp` carries `skillVersion: "0.5.2"`, `model` and the names of any applied instructions. The profile supplies the job. The writer pins applied instructions to their current versions.
    Pass `groundedIn` as plain representation names from your evidence. The writer checks that each source belongs to `builtFrom` and pins its current version.
 6. **Revisions and human verdicts:**
    - Re-sending identical content returns `unchanged` unless the person disputed the current version (`Verdict` of `rejects`), in which case revise the content and include a concise `changed` sentence.
@@ -68,6 +68,7 @@ Use kit 0.12.0 or later on both bots for these Actions. Use the approved special
 - **Never overwrite another author lane's curation records** (summaries, topic claims, or placements).
 - **Never present ungrounded claims or web speculation as coming from saved sources.**
 - **Never print secrets, standing instructions, item titles, or record names in logs or addresses.**
+- **If any write returns `refused.rule === "ontology-mismatch"`, stop immediately** without retrying, downgrading, or bypassing `select-kit.mjs`; report the rule and installed kit version privately and defer to an owner-led sequenced upgrade (`streams-onboarding`).
 
 ## Discovery within the job
 

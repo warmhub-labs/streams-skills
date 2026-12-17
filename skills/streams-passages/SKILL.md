@@ -1,6 +1,6 @@
 ---
 name: streams-passages
-version: 0.2.4
+version: 0.2.5
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-passages
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-passages
@@ -112,7 +112,7 @@ Claims and relations are written from a short Code Mode script. Install the kit 
 import { Effect } from "effect";
 import { runKit } from "@warmhub/streams-kit";
 
-const stamp = { skillVersion: "0.2.4", model: "<the model you are>", instructions: [/* standing instructions you applied */] };
+const stamp = { skillVersion: "0.2.5", model: "<the model you are>", instructions: [/* standing instructions you applied */] };
 
 const outcome = await runKit(
   { profile: { job: "passages", mode: "interactive", capabilities: { writeKinds: ["passage", "commentary", "relation"] } } },
@@ -168,7 +168,7 @@ Call `passages_list` for each saved item you worked on and tell the person, in a
 | 3 | `graphRefused`: the graph did not take the write, or could not be reached | Run the same call again; it is safe to repeat. Twice failed: stop and report what it said |
 | 1, or anything else | An error, not an answer. A `transcript_store` the graph refused or could not reach ends here, not at 3 | Run it once more; it is safe to repeat. If it fails again, report what it printed, word for word |
 
-`ontology-mismatch` means the graph's shapes are older than this kit (`Passage` and `TimedPassage` arrived with 0.4.0). Tell the person; bringing a graph's shapes up to date is not this job.
+If any write returns `refused.rule === "ontology-mismatch"`, stop immediately without retrying, downgrading, or bypassing `select-kit.mjs`; report the rule and installed kit version privately and defer to an owner-led sequenced upgrade (`streams-onboarding`).
 
 ## What is not known
 

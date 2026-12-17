@@ -1,6 +1,6 @@
 ---
 name: streams-auto-tagging
-version: 0.3.3
+version: 0.3.4
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-auto-tagging
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-auto-tagging
@@ -46,6 +46,7 @@ Import [review.mjs](review.mjs) from this folder. Call `candidates(ranked)` in m
 - Group qualifying items by word. Call acts_prepare once per word and group of at most 2,000 items with act `tag`, the existing word in `tag`, opaque item ids in `selection.ids`, and accurate `job`, `model` and `skillVersion`. Verify the exact selection and count. Never apply a changed selection.
 - Before dispatch keep the prepared batch id and grant id in private progress storage with mode 0600. Call acts_apply with that `id` and `delegation`. Never supply approval words or assume an expired grant still holds.
 - On interruption, use acts_find with that id. Resume remaining work with the same batch and authority. Check each result against a fresh read. Leave refusals and changes alone. If the outcome is uncertain, keep it pending and report the blocker. Never prepare another batch to retry an uncertain write.
+- If any call returns `refused.rule === "ontology-mismatch"`, stop immediately without retrying, downgrading, or bypassing `select-kit.mjs`; report the rule and installed kit version privately and defer to an owner-led sequenced upgrade (`streams-onboarding`).
 
 Report only aggregate counts and sanitized blockers. Never log content, tag names, private instructions, credentials or identifiers.
 

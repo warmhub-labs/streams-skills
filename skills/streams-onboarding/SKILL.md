@@ -1,6 +1,6 @@
 ---
 name: streams-onboarding
-version: 0.15.0
+version: 0.15.1
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-onboarding
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-onboarding
@@ -58,16 +58,19 @@ Keep a local-only review local. Once the person has authorized graph access and 
 
 With kit 0.10.1 or later, read `scheduledRunCompatible` separately from the upgrade status. A blocked plan can still allow `scheduled-run` on known older shapes. If true, preview `fill_titles '{"dryRun":true,"limit":1}'` with the same kit and config before running the three acquisition steps with permission. Leave blocked shapes alone. This check does not clear other writers, including list creation. If false or absent, investigate before scheduling.
 
-For each affected bot or job, check its actual kit, skills and local changes. Decide with the person which writers need updating, in what order, and how to verify them. Preserve their prompts, schedules and graph extensions. A kit pinned to 0.9.1 can stop writing after the MCP adapter is added.
+For each affected bot or job, check its actual kit, skills and local changes, including every bot sharing a `runtime/current` symlink. Decide with the person which writers need updating, in what order, and how to verify them. Preserve their prompts, schedules and graph extensions:
+
+- **Bridgeable upgrades** (the candidate kit passes `fill_titles '{"dryRun":true,"limit":1}'` on the existing graph — for example, pre-MCP `CaptureOccurrence` on kit 0.10.0+ or pre-0.13.0 shapes on kit 0.13.1+): upgrade **all** installed writers, bot runtimes and scheduler jobs through `select-kit.mjs` **first**, verify each writer, and only then run `graph upgrade` so no older writer stops on revised shapes.
+- **Lockstep upgrades** (the candidate kit refuses the existing graph with `ontology-mismatch` **and** `graph plan` revises a shape that older installed kits write): never bypass `select-kit.mjs` by switching `current` on a shared runtime before the graph upgrades. Instead run a quiet-window sequence: (1) stage the candidate kit without switching `current`; (2) map every runtime directory, shared `current` symlink, bot and scheduler targeting the graph; (3) wait for active work to settle and pause scheduled writers; (4) with explicit approval, run `graph upgrade --graph <org/graph> --reviewed <shape>` once per approved shape in `review` until `graph check` exits `0` (`status: "current"`); (5) switch **every** runtime through `select-kit.mjs` (and any version-pinned scheduler) to the candidate kit and verify previews; (6) resume schedules.
 
 If the plan says `next: graph plan --inspect-records` (kit 0.11.0 or later), a known upgrade is available. Use the same public kit and configuration throughout. No source checkout or maintainer credentials are needed.
 
 1. Confirm the exact graph and get permission to inspect affected records. Run `graph plan --inspect-records`. It reads affected attention records and counts lists as needed, reporting counts only. It changes nothing. If no `reviewId` is returned, follow the fresh plan. Stop on blocked changes, incomplete reads, inline tags or existing lists that require conversion. Never remove data or replace a personal definition to make a check pass.
 2. Show the person the graph, counts and **all** proposed changes, including automatic work. Explain which installed writers might stop working. Coordinate a quiet window for writes. Ask for approval of that plan unless already granted for exactly those changes.
 3. With approval, run `graph upgrade --graph <org/graph> --reviewed-plan <reviewId>`. Use the exact ID from the inspection. The kit rechecks the graph before changing definitions and indexes. It never rewrites saves, attention or lists. After interruption or a changed plan, inspect again and review any differences before proceeding.
-4. Run `graph check` until the indexes are ready and status is `current`. Exit 11 means more work or waiting. Stop and report failed indexes or unresolved changes. Confirm a repeat `graph plan` shows no work. Preview the affected writers with the person's own configuration. Never run this upgrade unattended.
+4. Run `graph check` until the indexes are ready and status is `current`. Exit 11 means more work or waiting. Stop and report failed indexes or unresolved changes. Confirm a repeat `graph plan` shows no work. Preview the affected writers with the person's own configuration. When `graph upgrade` newly adds the `Summary` marker shape, offer `streams-kit backfill-summary-shapes --dry-run` (and approved batches) so Search covers earlier summaries too. Never run this upgrade unattended.
 
-With permission, use `graph upgrade --graph <org/graph>` for automatic changes. Only add `--reviewed <shape>` for a specific change in the plan's review list after coordinating its writers and obtaining approval. Never schedule this. Recheck after interruption or while indexes build. Leave blocked changes alone. Verify each affected writer with a read-only preview before resuming it.
+With permission, use `graph upgrade --graph <org/graph>` for automatic changes. Only add `--reviewed <shape>` for a specific change in the plan's review list after coordinating its writers and obtaining approval. Repeat `--reviewed <shape>` for each approved shape in `review` when multiple shapes wait. Never schedule this. Recheck after interruption or while indexes build. Leave blocked changes alone. Verify each affected writer with a read-only preview before resuming it.
 
 ## Where things stand
 
@@ -136,7 +139,7 @@ npx -y @warmhub/streams-kit@latest instruction_set '{"personSaid":"<their words 
 Each answer can become a list they keep. For each one, propose a list whose charter is that answer, by naming the instruction you just kept. You never write a charter; the tool copies their words:
 
 ```
-npx -y @warmhub/streams-kit@latest collection_set '{"job":"onboarding","skillVersion":"0.15.0","model":"<the model you are>","kind":"list","label":"<two or three words>","instruction":"instruction/working-on-<the same words>","bound":7,"state":"proposed"}'
+npx -y @warmhub/streams-kit@latest collection_set '{"job":"onboarding","skillVersion":"0.15.1","model":"<the model you are>","kind":"list","label":"<two or three words>","instruction":"instruction/working-on-<the same words>","bound":7,"state":"proposed"}'
 ```
 
 A proposed list holds nothing. Show them each one, its label, its charter and its bound, and ask which to open and how many items each should hold at most. A list is a selection, so the bound is small; seven is a starting point, not a rule. Carry what they say, one call each:
@@ -161,7 +164,7 @@ A list they did not speak about stays proposed. Do not open it for them.
 3. Propose a **short** vocabulary: five to twelve topics for a few hundred saved items, fewer for fewer. Each needs a label of two or three words and a boundary description saying what is in and what is out. Prefer subjects that hold several saved items of more than one kind (a paper, a talk about it, a repository) over one-off labels. Use their answer and what they are working on before your own reading. Propose each one:
 
    ```
-   npx -y @warmhub/streams-kit@latest collection_set '{"job":"onboarding","skillVersion":"0.15.0","model":"<the model you are>","kind":"topic","label":"…","description":"…","state":"proposed"}'
+   npx -y @warmhub/streams-kit@latest collection_set '{"job":"onboarding","skillVersion":"0.15.1","model":"<the model you are>","kind":"topic","label":"…","description":"…","state":"proposed"}'
    ```
 
    Each answer gives the topic's slug in `collection` and opaque `id`. Use that identifier from here on; do not work one out from the label.

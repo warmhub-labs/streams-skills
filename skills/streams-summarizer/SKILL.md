@@ -1,6 +1,6 @@
 ---
 name: streams-summarizer
-version: 0.4.7
+version: 0.4.8
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-summarizer
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-summarizer
@@ -96,6 +96,8 @@ The command's exit status says how a call ended:
 | 2 | `refused`: a rule stopped the call and nothing was sent. It names the rule and says why | Fix your request, once, or stop and report it. Never retry it by another route |
 | 3 | `graphRefused`: the graph did not take the write, or could not be reached | Run the same call again; it is safe to repeat. If it fails twice, stop and report what it said |
 | 1, or anything else | The call failed and what it printed is an error, not an answer | Run the same call once more. If it fails again on one item's write, leave that item and go on (step 6); if it is `summaries_left` that fails, stop. Report what was printed, word for word. Do not work around it |
+
+If any call returns `refused.rule === "ontology-mismatch"`, stop immediately without retrying, downgrading, or bypassing `select-kit.mjs`; report the rule and installed kit version privately and defer to an owner-led sequenced upgrade (`streams-onboarding`).
 
 ## What is not known
 

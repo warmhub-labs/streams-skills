@@ -1,6 +1,6 @@
 ---
 name: streams-list-keeper
-version: 0.4.0
+version: 0.4.1
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-list-keeper
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-list-keeper
@@ -66,7 +66,7 @@ On every write, say who you are: `job` is `list-keeper`, `skillVersion` is the v
 
 ## If something goes wrong
 
-A `refused` answer is a rule and is never retried. A tool that exits with `graphRefused` (status 3) means the graph did not take a write. Run the same call again; every call here is safe to repeat. If it fails twice, stop and report what it said.
+If any write returns `refused.rule === "ontology-mismatch"`, stop immediately without retrying, downgrading, or bypassing `select-kit.mjs`; report the rule and installed kit version privately and defer to an owner-led sequenced upgrade (`streams-onboarding`). A `refused` answer is a rule and is never retried. A tool that exits with `graphRefused` (status 3) means the graph did not take a write. Run the same call again; every call here is safe to repeat. If it fails twice, stop and report what it said.
 
 ## Discovery within the job
 

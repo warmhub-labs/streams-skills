@@ -1,6 +1,6 @@
 ---
 name: streams-episode-maker
-version: 0.3.0
+version: 0.3.1
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-episode-maker
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-episode-maker
@@ -78,6 +78,7 @@ There is no fixed item cap or hardcoded extraction pipeline. Use `KitClient`'s c
 - **Never fabricate quotes.** If a quote fails `verifyDialogueQuotes`, fix or paraphrase it rather than bypassing verification.
 - **Never log or print `ELEVENLABS_API_KEY`, WarmHub tokens, standing-instruction words, saved titles, or record names.**
 - **Never call `kit.person.*` in `scheduled` mode** or adopt/withdraw an episode without the person's explicit words.
+- **If any write returns `refused.rule === "ontology-mismatch"`, stop immediately** without retrying, downgrading, or bypassing `select-kit.mjs`; report the rule and installed kit version privately and defer to an owner-led sequenced upgrade (`streams-onboarding`).
 
 ## Discovery within the job
 

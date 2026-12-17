@@ -1,6 +1,6 @@
 ---
 name: streams-queue-router
-version: 0.4.0
+version: 0.4.1
 kit: ">=0.9.1"
 source: warmhub-labs/streams-skills/skills/streams-queue-router
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-queue-router
@@ -119,6 +119,7 @@ Every specialist bot accepts the same handoff body and runs **autonomously by de
 
 - **No route configured for `kind` (or target bot is paused/unreachable):** `planDispatch` says so. Do not leave the item silently leased. Call `queue.nack(item.id, item.leaseId, { retryAfterSeconds: 300, reasonCode: "no-route" })` (or `reasonCode: "bot-paused"` / `"handoff-failed"`) and report counts only.
 - **If `orca orchestration send` refuses the handoff:** Call `queue.nack` with `reasonCode: "handoff-failed"`. If delivery is uncertain, reconcile the handoff in Orca and the lease outcome before retrying.
+- **If any kit call returns `refused.rule === "ontology-mismatch"` (or `select-kit.mjs` fails with `ontology-mismatch`):** Stop immediately without retrying, downgrading, or switching a shared `runtime/current` symlink past the check without checking write-capable specialists sharing that runtime; report the rule and installed kit version privately and defer to an owner-led sequenced upgrade (`streams-onboarding`).
 
 ## Security and privacy rules
 

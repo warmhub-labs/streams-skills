@@ -1,6 +1,6 @@
 ---
 name: streams-interactive-deck
-version: 0.4.0
+version: 0.4.1
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-interactive-deck
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-interactive-deck
@@ -42,7 +42,7 @@ Run `node render.mjs <private.json> <empty-private-directory> --survey --publish
 
 Read as a skeptical editor. Can a newcomer explain the central dispute and the strongest case on both sides? Which evidence changes the conclusion? Can a reader distinguish measured effects from a plausible explanation? Check each substantive claim against its actual source. Account for the whole collection, especially contrary material. Remove decorative figures. Reject a narrow worked example, invented comparison or unsupported generalization even when the browser passes.
 
-Renew before publication. Use kit.write.writeSynthesis with kind "artifact", artifactKind "interactive-deck", mediaType "text/html", file containing deck.html bytes and poster {mediaType:"image/png",bytes}. Supply the original resolved target, queue item id as slug, title, brief, actual saved sources in builtFrom, stored representations used in groundedIn, and the job stamp with skill version and applied instructions. Never put public-only citations into builtFrom. Reconcile any existing result before retrying. Verify both files then ack with {synthesisId} computed via kit itemId(result.synthesis). Park for needed input, nack recoverable failures with short reason codes. Keep the lease, source text, record names and request note private. Report outcome and opaque synthesis id only.
+Renew before publication. Use kit.write.writeSynthesis with kind "artifact", artifactKind "interactive-deck", mediaType "text/html", file containing deck.html bytes and poster {mediaType:"image/png",bytes}. Supply the original resolved target, queue item id as slug, title, brief, actual saved sources in builtFrom, stored representations used in groundedIn, and the job stamp with skill version and applied instructions. Never put public-only citations into builtFrom. Reconcile any existing result before retrying. Verify both files then ack with {synthesisId} computed via kit itemId(result.synthesis). Park for needed input, nack recoverable failures with short reason codes. Keep the lease, source text, record names and request note private. Report outcome and opaque synthesis id only. If any write returns `refused.rule === "ontology-mismatch"`, stop immediately without retrying, downgrading, or bypassing `select-kit.mjs`; report the rule and installed kit version privately and defer to an owner-led sequenced upgrade (`streams-onboarding`).
 
 ## Discovery within the job
 

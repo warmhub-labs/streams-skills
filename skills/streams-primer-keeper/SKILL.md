@@ -1,6 +1,6 @@
 ---
 name: streams-primer-keeper
-version: 0.11.0
+version: 0.11.1
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-primer-keeper
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-primer-keeper
@@ -96,6 +96,8 @@ The command's exit status says how a call ended:
 | 2 | `refused`: a rule stopped the call and nothing was sent. It names the rule and, for a wrong input, the field and the kind of value it takes | Fix your request or stop and report it. Never retry it by another route |
 | 3 | `graphRefused`: the graph did not take one of the writes, or could not be reached | Run the same call again; every call here is safe to repeat. If it fails twice, stop and report what it said |
 | 1, or anything else | The call failed and what it printed is an error, not an answer. The graph may have refused the whole write, your access may not allow it, or the command may be broken; the words printed say which | Run the same call once more. If it fails again, stop using that call, go on with the rest of the run only if the rest does not depend on it, and report what was printed. Do not treat it as `notRead`, and do not work around it |
+
+If any call returns `refused.rule === "ontology-mismatch"`, stop immediately without retrying, downgrading, or bypassing `select-kit.mjs`; report the rule and installed kit version privately and defer to an owner-led sequenced upgrade (`streams-onboarding`).
 
 ## Discovery within the job
 

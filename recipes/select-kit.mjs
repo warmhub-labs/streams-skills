@@ -1,5 +1,5 @@
 // Run from an approved job's environment. An unsuccessful validation leaves current untouched.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, symlinkSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { homedir } from "node:os";
@@ -46,13 +46,28 @@ try {
   // Health is a read and bypasses the ontology guard. A title preview runs that guard without submitting changes.
   const fill = tools.find(tool => tool.name === "fill_titles");
   if (fill.inputSchema?.properties?.dryRun?.type !== "boolean") throw Error();
-  const preview = JSON.parse(run(bin, ["fill_titles", JSON.stringify({ dryRun: true, limit: 1 })]));
+  const previewRun = spawnSync(bin, ["fill_titles", JSON.stringify({ dryRun: true, limit: 1 })], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"]
+  });
+  if (previewRun.status !== 0) {
+    let rule;
+    try {
+      rule = JSON.parse((previewRun.stdout || "").trim()).refused?.rule;
+    } catch {}
+    throw Object.assign(Error("fill_titles preview failed"), { rule });
+  }
+  const preview = JSON.parse((previewRun.stdout || "").trim());
   if (preview.dryRun !== true || preview.complete !== true) throw Error();
   const next = join(home, "next-" + process.pid);
   symlinkSync(candidate, next);
   renameSync(next, current);
   console.log("Validated Streams kit " + version);
-} catch {
-  console.error("Kit selection failed. Check the release, PATH, and job configuration. Previous selection retained.");
+} catch (err) {
+  if (err?.rule === "ontology-mismatch") {
+    console.error("Kit selection failed (ontology-mismatch). Run streams-kit graph plan with the candidate kit and coordinate writers before upgrading the graph. Previous selection retained.");
+  } else {
+    console.error("Kit selection failed. Check the release, PATH, and job configuration. Previous selection retained.");
+  }
   process.exitCode = 1;
 }

@@ -1,6 +1,6 @@
 ---
 name: streams-topic-keeper
-version: 0.5.0
+version: 0.5.1
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-topic-keeper
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-topic-keeper
@@ -59,6 +59,8 @@ On every `membership_set` call, say who you are: `job` is `topic-keeper`, `skill
 - **Never carry the person's acts on a schedule, and never log secrets or saved items' words.** `kit.person.*` is refused in `scheduled` mode. Never print secrets, standing instructions, item titles, or record names in logs or addresses.
 
 ## If something goes wrong
+
+If any write returns `refused.rule === "ontology-mismatch"`, stop immediately without retrying, downgrading, or bypassing `select-kit.mjs`; report the rule and installed kit version privately and defer to an owner-led sequenced upgrade (`streams-onboarding`).
 
 A tool that exits with `graphRefused` means the graph did not take a write. Run the same call again; every call here is safe to repeat. If it fails twice, stop and report what it said.
 

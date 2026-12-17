@@ -1,6 +1,6 @@
 ---
 name: streams-riverkeeper
-version: 0.3.0
+version: 0.3.1
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-riverkeeper
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-riverkeeper
@@ -13,7 +13,7 @@ Read the pending counts grouped by job and reason. A new held item changes the s
 
 Use the check.mjs beside this file. Run `node check.mjs <runs.jsonl> <public distribution directory> <installed skills directory>` under the local owner. A cataloged skill counts as drift when its installed version differs in either direction or a listed file is missing or differs by SHA-256. For multiple skill roots run the check for each root. Set STREAMS_KIT_RUNTIME to the scheduled kit's directory to check its selected version. Pass the last reported signature as an optional fourth argument to suppress unchanged categories and detect recovery. The host retains only that signature after notifying the owner. Exit 0 means a finding or recovery, 10 means quiet, 2 means the diagnostic itself failed. Use an approved precheck before a scheduled wake. Only send the person changed findings or a recovery. Inspect counts and fixed reason codes only. Never copy prompts, output snapshots, tokens, record names, titles or standing instructions into reports.
 
-Check whether a paused job is intentional before recommending changes. Compare the actual executable in the scheduler PATH with the catalog and check the schedule's time zone, budget and last successful run. For an authorized agent, use its validated kit health check and queue peek to distinguish access failure from a growing backlog. Investigate a stuck lease only after its visibility period. Check per-operation outcomes before recommending any retry.
+Check whether a paused job is intentional before recommending changes. Compare the actual executable in the scheduler PATH with the catalog and check the schedule's time zone, budget and last successful run. For an authorized agent, use its validated kit health check and queue peek to distinguish access failure from a growing backlog. Distinguish an `ontology-mismatch` refusal (or `select-kit.mjs` holding an older kit while awaiting a coordinated graph upgrade) from a broken install or expired token: report the rule code, affected job and installed kit version privately, and recommend an owner-led `streams-onboarding` upgrade sequence without bypassing `select-kit.mjs` or mutating graphs. Investigate a stuck lease only after its visibility period. Check per-operation outcomes before recommending any retry.
 
 Propose one bounded repair at a time and how to verify it. Leave schedules, grants, credentials, installed skills, caches and graphs untouched. Ask the owner to reauthorize an expired agent through browser approval. Do not read private graph content to diagnose the host.
 
