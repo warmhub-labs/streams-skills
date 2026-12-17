@@ -76,14 +76,14 @@
     },
     {
       "name": "streams-composite-summarizer",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "minimumKit": "0.7.4",
       "source": "warmhub-labs/streams-skills/skills/streams-composite-summarizer",
       "scope": "repo:read,repo:write",
       "group": "core",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-composite-summarizer",
       "files": {
-        "SKILL.md": "7a229366057b809dd141a583c3aa01591375f8c879f00cea3dd0f9ede8230e60",
+        "SKILL.md": "667e76d8226dbf013c6486869af17dd73552fae27c17252d59ef77de04c88fa3",
         "kit-profile.json": "2f54c337748374fde7e2c55e63cdb15a82108c36102c2a38090370f1ba92b930"
       }
     },
@@ -286,7 +286,7 @@
     "skills/streams-topic-keeper/SKILL.md": "db052745afa97b663a63f21293a7a907eef7007a1b79334edaac8786a333d953",
     "skills/streams-list-keeper/SKILL.md": "a09fed1ba4b003045d6a7dccb191bfdae5eeff0c861752f7568d976492a5429b",
     "skills/streams-primer-keeper/SKILL.md": "65b2a5d2fc8162fcd1337213adcc121ade7598fc3209736830d8849290a065d9",
-    "skills/streams-composite-summarizer/SKILL.md": "7a229366057b809dd141a583c3aa01591375f8c879f00cea3dd0f9ede8230e60",
+    "skills/streams-composite-summarizer/SKILL.md": "667e76d8226dbf013c6486869af17dd73552fae27c17252d59ef77de04c88fa3",
     "skills/streams-composite-summarizer/kit-profile.json": "2f54c337748374fde7e2c55e63cdb15a82108c36102c2a38090370f1ba92b930",
     "skills/streams-passages/SKILL.md": "3400bbd932de74712784594a1676b93aff0be199f100b547aa3b20c0199d5ff7",
     "skills/streams-passages/check-recent.mjs": "f1dd7210f18aa0e901221da0a7cf6895f6833cd49ddc61371349c280664a9279",
