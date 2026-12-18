@@ -42,6 +42,14 @@ Valid `--kind` values are `summary`, `collection` (narrowed with `--collection-k
 | `2` | Refused by a rule (bad input or config) | Stop and surface the refusal |
 | `1` | Unexpected error | Stop and surface the error |
 
+For scheduled `auto-tagging`, also run the read-only capability and standing-grant preflight with the job's actual `streams-kit` executable and credential before scoring:
+
+```bash
+STREAMS_KIT_CONFIG=<path/to/kit.json> streams-kit preflight --kind auto-tagging --cutoff <ISO cutoff> --job auto-tagging --graph <org>/<graph>
+```
+
+Exit `0` confirms required reads, `acts_prepare`/`acts_apply`, and an active standing grant (without `coin-tag`) matching the job, graph, and fixed cutoff; exit `2` prints sanitized blockers and stops before scoring without mutations or private graph text.
+
 ## The job command: the person's agent, with the skill
 
 The scheduler only wakes the person's own agent. The agent does the job, with the kit's tools and under the job's skill, exactly as it would in conversation, and the person can read and change what it was told. Never replace the agent with a script of your own that calls a model: the person cannot see or steer what such a script does.
