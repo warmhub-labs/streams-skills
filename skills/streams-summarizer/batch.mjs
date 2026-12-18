@@ -1,5 +1,32 @@
 import { spawnSync } from "node:child_process";
 
+// Keep in sync with summaryCoverageFromInspect in summaries.ts.
+// kit.read.inspect omits untrusted.summary when no visible current summary exists.
+export function summaryCoverageFromInspect(detail) {
+  if (detail === null || typeof detail !== "object" || Array.isArray(detail)) return "unknown";
+  const untrusted = detail.untrusted;
+  if (untrusted === null || typeof untrusted !== "object" || Array.isArray(untrusted)) return "unknown";
+  const summary = untrusted.summary;
+  if (summary === undefined || summary === null) return "missing";
+  if (typeof summary === "object" && !Array.isArray(summary)) {
+    const hasText = typeof summary.text === "string" && summary.text.trim() !== "";
+    const hasRecord = typeof summary.record === "string" && summary.record.trim() !== "";
+    if (hasText || hasRecord) return "visible";
+  }
+  return "unknown";
+}
+
+// Check visible summary coverage via an inspect reader, collapsing unavailable
+// or failed reads to "unknown" without printing private data.
+export async function checkSummaryCoverage(inspectItem, resource) {
+  if (typeof resource !== "string" || resource.trim() === "") return "unknown";
+  try {
+    return summaryCoverageFromInspect(await inspectItem(resource));
+  } catch {
+    return "unknown";
+  }
+}
+
 // One reservation may need several bounded reads. Selection happens before
 // drafting so that writes do not change the order between pages.
 export async function summaryBatch(readPage, input) {
