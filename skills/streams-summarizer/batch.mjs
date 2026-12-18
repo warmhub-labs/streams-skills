@@ -16,13 +16,24 @@ export function summaryCoverageFromInspect(detail) {
   return "unknown";
 }
 
-// Check visible summary coverage via an inspect reader, collapsing unavailable
-// or failed reads to "unknown" without printing private data.
+function isKitRefusal(error) {
+  return (
+    error !== null &&
+    typeof error === "object" &&
+    (error._tag === "KitRefusal" || error.name === "KitRefusal")
+  );
+}
+
+// Keep in sync with summaryCoverageEffect in summaries.ts.
+// Check visible summary coverage via an inspect reader. Rethrows KitRefusal
+// (including ontology-mismatch) so callers never swallow rule refusals; maps
+// non-refusal failures and unavailable reads to "unknown" without private data.
 export async function checkSummaryCoverage(inspectItem, resource) {
   if (typeof resource !== "string" || resource.trim() === "") return "unknown";
   try {
     return summaryCoverageFromInspect(await inspectItem(resource));
-  } catch {
+  } catch (error) {
+    if (isKitRefusal(error)) throw error;
     return "unknown";
   }
 }

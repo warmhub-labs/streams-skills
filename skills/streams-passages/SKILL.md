@@ -1,6 +1,6 @@
 ---
 name: streams-passages
-version: 0.2.6
+version: 0.2.7
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-passages
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-passages
@@ -49,7 +49,7 @@ Do not write to the graph any other way, even if you can. Never open, read or pr
 ## Before anything
 
 1. **Say which graph you are on.** It is the one the person's kit configuration names. Write to a graph only when the person has said, for this run, that it is theirs to write. If you are working in the Streams repository, follow its graph rule in `AGENTS.md`.
-2. **Read the standing instructions:** `instructions_list` (or `kit.read.context({ scope: "<your job>" })`). Reading standing instructions and stored transcript cues (or stored saved text) into your own run context through the skill's approved CLI, Code Mode, or connector tools is allowed and required to do the job. Follow those for `everything` and for your job, and note their record names for the stamp. Never print, log, echo, or repeat their words (or saved items' titles or words) in user-facing replies, `console.log` summaries, persistent log files, error-queue entries, or URLs.
+2. **Read the standing instructions:** `instructions_list` (or `kit.read.context({ scope: "<your job>" })`). Tool or script output you read in-run from the skill's approved CLI, Code Mode, or connector tools (including stdout carrying standing instructions, stored transcript cues, or stored saved text into your run context) is allowed and required to do the job. Follow those for `everything` and for your job, and note their record names for the stamp. Never repeat their words (or saved items' titles or words) in persisted logs, replies, queue entries, or URLs; the ban covers only those outputs, not in-run reads.
 
 ## A video: its transcript
 
@@ -112,7 +112,7 @@ Claims and relations are written from a short Code Mode script. Install the kit 
 import { Effect } from "effect";
 import { runKit } from "@warmhub/streams-kit";
 
-const stamp = { skillVersion: "0.2.6", model: "<the model you are>", instructions: [/* standing instructions you applied */] };
+const stamp = { skillVersion: "0.2.7", model: "<the model you are>", instructions: [/* standing instructions you applied */] };
 
 const outcome = await runKit(
   { profile: { job: "passages", mode: "interactive", capabilities: { writeKinds: ["passage", "commentary", "relation"] } } },
@@ -155,7 +155,7 @@ Call `passages_list` for each saved item you worked on and tell the person, in a
 - **Never replace a stored transcript silently.** Pass `refresh: true` only for corrected captions the person wants kept.
 - **Never put a `jumpLink` in a passage**, and never build one for a host the kit gave none for.
 - **Never write to a graph the person has not given you for this run**, and never to someone else's.
-- **Never expose secrets, standing instructions, or saved items' titles or words in outputs.** Secrets, tokens, and credential files remain strictly never-open, never-read, and never-print. By contrast, reading standing instructions and stored transcript cues into your own run context through the skill's approved CLI, Code Mode, or connector tools is allowed and required; never print, log, echo, or repeat them (or secrets, tokens, or saved items' titles or words) in user-facing replies, `console.log` summaries, persistent log files, error-queue entries, or URLs. Report counts, times, and record names.
+- **Never expose secrets, standing instructions, or saved items' titles or words in outputs.** Secrets, tokens, and credential files remain strictly never-open, never-read, and never-print, even in-run. By contrast, tool or script output you read in-run from the skill's approved CLI, Code Mode, or connector tools (including stdout carrying standing instructions, stored transcript cues, or stored saved text into your run context) is allowed and required. Never put them (or saved items' titles or words) in persisted logs, replies, queue entries, or URLs; the ban covers only those outputs, not in-run reads. Report counts, times, and record names.
 - **Never run this job on a schedule.** It needs a route the person allows and their judgment of what is worth keeping. This is this skill's rule; the kit does not refuse these calls in `scheduled` mode, so you hold to it.
 - **Never retry a refusal by another route.** Fix the request once, or stop and report it.
 
