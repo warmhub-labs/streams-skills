@@ -202,14 +202,14 @@
     },
     {
       "name": "streams-experiment-suggestion",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "minimumKit": "0.7.4",
       "source": "warmhub-labs/streams-skills/skills/streams-experiment-suggestion",
       "scope": "repo:read",
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-experiment-suggestion",
       "files": {
-        "SKILL.md": "1632c9576a469abd6a9624b4510768c99e969caefb7b0084d2d5ccca95f8598c",
+        "SKILL.md": "a9a904a7d0034162dbb933ccbb6a6ac3874ff1febcb0162f0a04eddc4f0adc7e",
         "read.mjs": "a8ddf2635d9ebbd5ec267caf2bd0d72990290c5777666ee05edf8ee61947b25c",
         "kit-profile.json": "99e6e2fded703d0bfe5123844888ab1357fd4189820bddd02eb76081ca22d8aa"
       }
@@ -268,7 +268,7 @@
     "bots/curator/kit-profile.json": "ef054ef821d83751ccc85f4c009693af638cfff4820ed3ae0fb73059e5b41b60",
     "bots/synthesizer/SOUL.md": "76135980a38fe8a8a535d617dc16cc3980b6dc657566b14ebf2d414df5dc25fb",
     "bots/synthesizer/kit-profile.json": "2f54c337748374fde7e2c55e63cdb15a82108c36102c2a38090370f1ba92b930",
-    "bots/experiment-suggestion/SOUL.md": "e6164535250c36bdaccc5ec79ea8f93b48ce336cc245bdbd95057776bee49fce",
+    "bots/experiment-suggestion/SOUL.md": "8f071217a924c1471d812117c795f08aa24b830d559ec302d1aa6514042d53bb",
     "bots/experiment-suggestion/kit-profile.json": "99e6e2fded703d0bfe5123844888ab1357fd4189820bddd02eb76081ca22d8aa",
     "bots/experiment-suggestion/read.mjs": "a8ddf2635d9ebbd5ec267caf2bd0d72990290c5777666ee05edf8ee61947b25c",
     "bots/experiment-lab/SOUL.md": "2ad9d9e380d8b3d54b89099fcd3052d2d58a6e6daa13c33a2a23d8e08324f13e",
@@ -316,7 +316,7 @@
     "skills/streams-gap-finder/library.mjs": "9fd74f79c9c26c397f50661d04b80d020b773a8777a57fc6bcb6ce0fdd6f673a",
     "skills/streams-gap-finder/second-look.md": "6909936451b65d0467a49e407e6e0b487bb52a4672e603726754a9900587aa94",
     "skills/streams-gap-finder/evidence.md": "92aba19594a12254d050a472bcf314c0a4924c17041486fd0a261a63399c543c",
-    "skills/streams-experiment-suggestion/SKILL.md": "1632c9576a469abd6a9624b4510768c99e969caefb7b0084d2d5ccca95f8598c",
+    "skills/streams-experiment-suggestion/SKILL.md": "a9a904a7d0034162dbb933ccbb6a6ac3874ff1febcb0162f0a04eddc4f0adc7e",
     "skills/streams-experiment-suggestion/read.mjs": "a8ddf2635d9ebbd5ec267caf2bd0d72990290c5777666ee05edf8ee61947b25c",
     "skills/streams-experiment-suggestion/kit-profile.json": "99e6e2fded703d0bfe5123844888ab1357fd4189820bddd02eb76081ca22d8aa",
     "skills/streams-experiment-lab/SKILL.md": "7a4821cb768714b513703bc9f86163c26dece19355dee1051f92b9764f85ebf7",
@@ -333,7 +333,7 @@
     "recipes/cron-systemd/streams-job.cron": "82bd9664e1137902752a24295d1ce088c1bdc7b2667d6ce3f13117249a3c0fe9",
     "recipes/cron-systemd/streams-job.service": "83a483d312284262145452914cecbbd0a4e62d8dfbd5caddc5b29de4e0d579c6",
     "recipes/cron-systemd/streams-job.timer": "e1c1ec67b9f3374c01ffeb3157c632409bfbb030d1a0876301ffe62d029e2dec",
-    "recipes/orca-bot/README.md": "26674d96f4b26756199d401742f748cede67a8d1af6bc99e207d4cc574284d6a",
+    "recipes/orca-bot/README.md": "a29881c3e11072a2bb061c437097b08d4cc8e8ac08e40a6f048b98262fda5fb1",
     "recipes/orca-bot/after-acquisition.py": "9e9e8ebfd90ab63484bbdd4a57e24542a3af1ece434617940bd6613392350d64",
     "recipes/orca-bot/compare.mjs": "b46a9d981dda34e80f18a18b40e34c3caf74a58d8290707222c037620fc24eed",
     "recipes/orca-bot/deck-builder.sh": "fa27ea452c64d3ce3a7baf6241dbecfd4410ff85b36eac25f368889e48845a18",
