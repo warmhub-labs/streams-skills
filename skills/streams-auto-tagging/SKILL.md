@@ -1,7 +1,7 @@
 ---
 name: streams-auto-tagging
-version: 0.3.5
-kit: ">=0.7.4"
+version: 0.3.6
+kit: ">=0.13.3"
 source: warmhub-labs/streams-skills/skills/streams-auto-tagging
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-auto-tagging
 description: Suggest existing tags privately or, with explicit scoped delegation, automatically assign qualifying tags to new saved items.
@@ -23,7 +23,7 @@ Before scoring in automatic mode, run the read-only capability and grant preflig
 STREAMS_KIT_CONFIG=<path/to/kit.json> streams-kit preflight --kind auto-tagging --cutoff <ISO cutoff> --job auto-tagging --graph <org>/<graph>
 ```
 
-It makes no writes and prints only aggregate counts and sanitized blockers. Exit `0` confirms required read operations (`health`, `collections_list`, `instructions_list`, `read_text`, ontology, and bounded graph reads), local and remote MCP tagging tools (`acts_find`, `acts_prepare`, `acts_apply`), and an active, unexpired standing grant (without `coin-tag`) covering the job, graph, and fixed cutoff. On exit `2` — or if an older kit rejects `preflight` as unknown — stop before scoring and report the sanitized blocker privately (without printing tokens, delegation text, identifiers, or saved content).
+It makes no writes and prints only aggregate counts and sanitized blockers. Exit `0` confirms required read operations (`health`, `collections_list`, `instructions_list`, `read_text`, ontology, and bounded graph reads), remote MCP tagging tools (`acts_find`, `acts_prepare`, `acts_apply`), and an active, unexpired standing grant (without `coin-tag`) covering the job, graph, and fixed cutoff. On exit `2` — or if an older kit rejects `preflight` as unknown — stop before scoring and report the sanitized issue privately (without printing tokens, delegation text, identifiers, or saved content). Exit `2` distinguishes the two cases by JSON shape: a preflight failure prints `{ ok: false, ..., blockers: [...] }` (no `refused` key), while invalid flags/input or a `--graph` mismatch prints `{ refused: { rule, why } }` (no `blockers` key). Exit `1` prints plain stderr for missing/unreadable config or unexpected errors.
 
 ## On a saved-item event
 

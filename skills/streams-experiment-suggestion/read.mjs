@@ -6,13 +6,34 @@
 // Usage:
 //   node read.mjs <config> <action> [--kit <path>] [--profile <path>]
 //
+// Redirect </dev/null for empty input when stdin is a pipe; reads time out after
+// 5000 ms (override with STREAMS_READ_STDIN_TIMEOUT_MS, 1..60000).
+//
 // Actions: context | inspect | notes | near | search | content
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ACTIONS = new Set(["context", "inspect", "notes", "near", "search", "content"]);
+const DEFAULT_STDIN_TIMEOUT_MS = 5_000;
+const MAX_STDIN_TIMEOUT_MS = 60_000;
+const REFUSAL_RULES = new Set([
+  "vocabulary-writer-rule",
+  "agent-commentary-rule",
+  "list-writer-rule",
+  "placement-rule",
+  "primer-writer-rule",
+  "brief-writer-rule",
+  "episode-writer-rule",
+  "summary-writer-rule",
+  "everything-else-is-refused",
+  "standing-instruction",
+  "the-persons-own-words",
+  "not-a-saved-item",
+  "ontology-mismatch",
+  "bad-request"
+]);
 const USAGE = "usage: node read.mjs <config> <context|inspect|notes|near|search|content> [--kit <path>] [--profile <path>]";
 const DEFAULT_PROFILE = join(dirname(fileURLToPath(import.meta.url)), "kit-profile.json");
 const DEFAULT_KIT_INDEX = join(
@@ -28,9 +49,61 @@ const DEFAULT_KIT_INDEX = join(
   "index.js"
 );
 
-function fail(code, message) {
-  console.error(JSON.stringify({ error: message }));
+function fail(code, message, extra) {
+  console.error(JSON.stringify(extra ? { error: message, ...extra } : { error: message }));
   process.exit(code);
+}
+
+function refusalRule(err) {
+  for (const candidate of [err, err && typeof err === "object" ? err.cause : undefined]) {
+    if (
+      candidate &&
+      typeof candidate === "object" &&
+      (candidate._tag === "KitRefusal" || candidate.name === "KitRefusal") &&
+      typeof candidate.rule === "string" &&
+      REFUSAL_RULES.has(candidate.rule)
+    ) {
+      return candidate.rule;
+    }
+  }
+  return undefined;
+}
+
+function resolveStdinTimeoutMs() {
+  const raw = process.env.STREAMS_READ_STDIN_TIMEOUT_MS;
+  if (raw === undefined || raw === "") return DEFAULT_STDIN_TIMEOUT_MS;
+  const parsed = Number(raw);
+  if (!Number.isInteger(parsed) || parsed < 1 || parsed > MAX_STDIN_TIMEOUT_MS) {
+    fail(2, `stdin timeout must be an integer between 1 and ${MAX_STDIN_TIMEOUT_MS} ms`);
+  }
+  return parsed;
+}
+
+function readStdin(timeoutMs) {
+  return new Promise((resolveStdin, rejectStdin) => {
+    const chunks = [];
+    let settled = false;
+    const done = (fn, value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      process.stdin.off("data", onData);
+      process.stdin.off("end", onEnd);
+      process.stdin.off("error", onError);
+      process.stdin.pause();
+      fn(value);
+    };
+    const onData = (chunk) => chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+    const onEnd = () => done(resolveStdin, Buffer.concat(chunks).toString("utf8"));
+    const onError = (err) => done(rejectStdin, err);
+    const timer = setTimeout(() => {
+      done(rejectStdin, new Error("stdin-timeout"));
+    }, timeoutMs);
+    process.stdin.on("data", onData);
+    process.stdin.on("end", onEnd);
+    process.stdin.on("error", onError);
+    process.stdin.resume();
+  });
 }
 
 function parseArgs(argv) {
@@ -90,9 +163,17 @@ function resolveKitIndex(kitArg) {
   fail(2, "streams-kit runtime was not found; pass --kit or place streams-kit on PATH");
 }
 
-function readJsonStdin() {
+async function readJsonStdin(timeoutMs) {
   if (process.stdin.isTTY) return {};
-  const raw = readFileSync(0, "utf8").trim();
+  let raw;
+  try {
+    raw = (await readStdin(timeoutMs)).trim();
+  } catch (err) {
+    if (err instanceof Error && err.message === "stdin-timeout") {
+      fail(2, "timed out waiting for stdin; close stdin or redirect </dev/null for empty input");
+    }
+    fail(2, "could not read stdin");
+  }
   if (raw === "") return {};
   let parsed;
   try {
@@ -106,10 +187,11 @@ function readJsonStdin() {
   return parsed;
 }
 
+const stdinTimeoutMs = resolveStdinTimeoutMs();
 const { configPath, action, profilePath, kitArg } = parseArgs(process.argv.slice(2));
 if (!existsSync(configPath)) fail(2, "reader config file was not found");
 if (!existsSync(profilePath)) fail(2, "kit profile file was not found");
-const input = readJsonStdin();
+const input = await readJsonStdin(stdinTimeoutMs);
 const requireString = (field) => {
   const value = input[field];
   if (typeof value !== "string" || value.trim() === "") fail(2, `missing required string field: ${field}`);
@@ -156,6 +238,8 @@ try {
     }
   });
   console.log(JSON.stringify(result));
-} catch {
+} catch (err) {
+  const rule = refusalRule(err);
+  if (rule !== undefined) fail(2, "read refused", { rule });
   fail(1, "read failed");
 }
