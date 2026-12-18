@@ -1,6 +1,6 @@
 ---
 name: streams-passages
-version: 0.2.7
+version: 0.2.8
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-passages
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-passages
@@ -61,6 +61,7 @@ Do not write to the graph any other way, even if you can. Never open, read or pr
 
    An answer naming `representation` (`rep/…/transcript@vN`) means the transcript is there; go to the moments. A refusal saying it `has no stored transcript` means it is not.
 2. **Get the captions, only by a route the person allows.** Ask which routes they allow if you do not know. Routes an agent might be given: a caption file the person saves, or lets you fetch with a tool on their machine, a transcription they run locally on audio they have, captions read from a page in their own signed-in browser, or a transcript they paste. None of these is built into or checked by the kit, and none has been observed working here. Use only one the person has named.
+   - **Keep temporary caption files in a managed scratch directory and clean them up in-place.** Whenever an allowed route writes temporary caption files to disk, wrap the step with the sibling [scratch.mjs](scratch.mjs) helper (`node scratch.mjs run -- <command> [args...]`, or `create` / `cleanup` across steps). It creates a private (`0o700`) `streams-captions-*` directory inside a sandbox-writable root (`--root`, `STREAMS_KIT_SCRATCH_DIR`, the temp directory, or the current working directory if the temp directory is not writable), exports it as `STREAMS_CAPTION_SCRATCH_DIR`, and removes it via bounded Node `fs.rm` on both success and failure (if the temp directory is unwritable and the run is killed before cleanup, remove any leftover `streams-captions-*` directory from the working directory with `node scratch.mjs cleanup` and do not commit it). Never move a caption scratch directory to `~/.Trash` (`trash`) — sandboxes often deny writes outside the workspace — and never shell out to `rm`.
    - **If the video has no captions and no allowed route can produce them, stop and say so.** Never write a transcript from memory, from a summary, or from another video, and never make up a time.
 3. **Set the captions out as the kit reads them:** plain UTF-8, one caption per line, starting at the first character with `m:ss` or `h:mm:ss`, a space, then the words. Write whole seconds only. Drop caption numbers, WebVTT and SRT headers, `-->` ranges, styling tags and blank lines.
 
@@ -112,7 +113,7 @@ Claims and relations are written from a short Code Mode script. Install the kit 
 import { Effect } from "effect";
 import { runKit } from "@warmhub/streams-kit";
 
-const stamp = { skillVersion: "0.2.7", model: "<the model you are>", instructions: [/* standing instructions you applied */] };
+const stamp = { skillVersion: "0.2.8", model: "<the model you are>", instructions: [/* standing instructions you applied */] };
 
 const outcome = await runKit(
   { profile: { job: "passages", mode: "interactive", capabilities: { writeKinds: ["passage", "commentary", "relation"] } } },
@@ -158,6 +159,7 @@ Call `passages_list` for each saved item you worked on and tell the person, in a
 - **Never expose secrets, standing instructions, or saved items' titles or words in outputs.** Secrets, tokens, and credential files remain strictly never-open, never-read, and never-print, even in-run. By contrast, tool or script output you read in-run from the skill's approved CLI, Code Mode, or connector tools (including stdout carrying standing instructions, stored transcript cues, or stored saved text into your run context) is allowed and required. Never put them (or saved items' titles or words) in persisted logs, replies, queue entries, or URLs; the ban covers only those outputs, not in-run reads. Report counts, times, and record names.
 - **Never run this job on a schedule.** It needs a route the person allows and their judgment of what is worth keeping. This is this skill's rule; the kit does not refuse these calls in `scheduled` mode, so you hold to it.
 - **Never retry a refusal by another route.** Fix the request once, or stop and report it.
+- **Never leave temporary caption files behind or send them to `~/.Trash`.** Use `scratch.mjs` so private caption scratch directories are created in a sandbox-writable path and deleted via bounded Node `fs.rm` on success and failure, without `trash` or `rm`.
 
 ## If something goes wrong
 
