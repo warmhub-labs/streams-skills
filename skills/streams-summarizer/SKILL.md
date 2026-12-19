@@ -1,6 +1,6 @@
 ---
 name: streams-summarizer
-version: 0.4.10
+version: 0.4.11
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-summarizer
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-summarizer
@@ -23,7 +23,7 @@ Requires `@warmhub/streams-kit@latest`. Run the kit through `npx -y @warmhub/str
 
 | Tool | What it is for |
 |---|---|
-| `summaries_left` | What is left for your agent, items without a visible summary first and newest saves first within each group, with the person's standing instructions for `summarizer` and `everything`. For each text it hands back: the saved item's record name (`item.resource`), whether the stored text is `whole` or `cut-short`, visible summary coverage (`item.coverage`: `missing`, `visible`, or `unknown`), and under `untrusted` the path of a file holding the whole text, with its length |
+| `summaries_left` | What is left for your agent, items without a visible summary first and newest saves first within each group, with the person's standing instructions for `summarizer` and `everything`. Pass optional `completeness` (`cut-short`, `whole`, or `not-recorded`) on kit versions that support it (after `0.13.4`) to skip non-matching non-thin texts without reading the cache or network (`completenessPassed`). For each text it hands back: the saved item's record name (`item.resource`), whether the stored text is `whole` or `cut-short`, visible summary coverage (`item.coverage`: `missing`, `visible`, or `unknown`), and under `untrusted` the path of a file holding the whole text, with its length |
 | `summary_write` | Write your one summary of a saved item, from the file `summaries_left` handed you |
 
 In Code Mode (`@warmhub/streams-kit`), start by reading the person's standing instructions with `kit.read.context({ scope: "summarizer" })`, which returns standing instructions whose `appliesTo` is `"summarizer"` or `"everything"`. Follow those standing instructions (for example, exclusions, focus, or per-run budgets) and never log or print their words.
@@ -46,11 +46,11 @@ On every write, say who you are: `job` is `summarizer`, `skillVersion` is the ve
 
 To get a video's captions stored in the first place, or to cut passages (the exact words of a moment in a talk or of a saved text) and cite them in claims or relations, use the `streams-passages` skill.
 
-`summaries_left` lists both kinds and says which each is. A `thin` record, a page that gave almost no words, is never handed back.
+`summaries_left` lists both kinds by default and says which each is; pass `completeness: "cut-short"` (on kit versions after `0.13.4`) for scheduled, unselected runs so `whole` texts do not consume slots ahead of older `cut-short` saves. Omit `completeness` when the person or another job asks for an explicit selection (`savedItems`, `tag`, `list`, or `topic`) so `whole` texts and short stored transcripts remain included. A `thin` record, a page that gave almost no words, is never handed back.
 
 ## The run
 
-**One batch can span several pages.** When a job reserves a batch, collect it before drafting. Import [batch.mjs](batch.mjs) beside this skill. Use `await localSummaryBatch(bin, { limit })` with the job's validated local kit `bin.js` path, passing any authorized selection fields too. With an in-process tool use `await summaryBatch(readPage, input)`, where `readPage` calls only `summaries_left`. Keep the result private. A short or empty page with `next` can hide older work. The helper follows it as `after` with the same selection and only the unused part of the reservation. Stop on incomplete reads, changed instructions or a repeated cursor. Do not claim again. Each file handed back consumes a slot even if skipped or refused. Preserve the job's coverage checks and never backfill skipped files beyond the reservation.
+**One batch can span several pages.** When a job reserves a batch, collect it before drafting. Import [batch.mjs](batch.mjs) beside this skill. Use `await localSummaryBatch(bin, { limit })` with the job's validated local kit `bin.js` path, passing any authorized selection fields too. For scheduled runs without `savedItems`, `tag`, `list`, or `topic`, pass `completeness: "cut-short"` (when running a kit version after `0.13.4` that accepts `completeness`) so `whole` texts are skipped server-side (`completenessPassed`) instead of consuming reserved slots. With an in-process tool use `await summaryBatch(readPage, input)`, where `readPage` calls only `summaries_left`. Keep the result private. A short or empty page with `next` can hide older work. The helper follows it as `after` with the same selection and only the unused part of the reservation. Stop on incomplete reads, changed instructions or a repeated cursor. Do not claim again. Each file handed back consumes a slot even if skipped or refused. Preserve the job's coverage checks and never backfill skipped files beyond the reservation.
 
 **Identifier mapping (`item.resource` vs. `savedItem`).** Each `summaries_left` batch item exposes the saved item's identifier as `item.resource`, **not** `item.savedItem`. Pass `item.resource` to `kit.read.inspect(item.resource)` for coverage or detail checks, and pass `item.resource` as the `savedItem` input key to `summary_write`. `savedItem` is the write input key and a field on the `kit.read.inspect` result—never read `item.savedItem` from a `summaries_left` batch item.
 
@@ -58,7 +58,7 @@ To get a video's captions stored in the first place, or to cut passages (the exa
 
 **Safe stage-specific diagnostics.** Wrapper scripts around selection (`summaries_left` / `localSummaryBatch`), coverage (`kit.read.inspect`), and standing-instruction checks (`kit.read.context`) must preserve existing checks and emit safe, stage-specific diagnostics on failure, including the stage name (`selection`, `coverage`, or `instructions`), the child exit status (`exitStatus`), and an allowlisted error code (such as `refused`, `graph_refused`, `exit_nonzero`, `signal`, `spawn_error`, `invalid_json`, `missing_input`, or `unexpected_error`). Never discard exceptions or nonzero child exits into a bare `{ selectionFailed: true }` flag or generic failure string, and never print private graph text, saved-item titles, record names, standing instructions, or tokens.
 
-1. **Gate scheduled wakes and read standing instructions first.** When running on a schedule, gate the wake with `work-check --kind summary` first and stop if it exits `10`. In Code Mode, call `kit.read.context({ scope: "summarizer" })`.
+1. **Gate scheduled wakes and read standing instructions first.** When running on a schedule, gate the wake with `work-check --kind summary` first and stop if it exits `10` (or `work-check --kind summary --recent-captures <n> --completeness cut-short` on kit versions after `0.13.4` to check recent captures for `cut-short` texts only; full-queue `work-check --kind summary` stays a ceiling without reading stored text bodies). In Code Mode, call `kit.read.context({ scope: "summarizer" })`.
 2. Call `summaries_left`, with the selection you were asked for if there was one, and a `limit` no larger than you will finish. Keep the returned order so items with a visible summary from another agent wait behind gaps. Read `instructions` first: those are the person's own words for how to summarize (what to skip, emphasize or keep short); follow them on every summary in this run. Read the counts: `left` is a ceiling, because a `thin` record is counted until it has been looked at. With a selection, `selectedWithoutText` is how many of the saved items it holds have no text yet: `acquire_text` reads those first, and that is another job's to run.
 3. For each item, **read the whole file** at `untrusted.file`, in parts if your reader hands back a long file in parts. Do not summarize from its start alone, from a title, or from what you already know of the work.
 4. **Write the summary.**

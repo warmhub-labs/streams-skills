@@ -52,7 +52,7 @@ export async function summaryBatch(readPage, input) {
     const page = await readPage({ ...input, limit, ...(after === undefined ? {} : { after }) });
     if (!page.complete || page.stopped || page.items.length > limit) throw Error("Incomplete summary selection");
     if (!batch) {
-      batch = { ...page, items: [], notHandedBack: [], thinPassed: 0, shortPostPassed: 0, cacheFilesExpired: 0 };
+      batch = { ...page, items: [], notHandedBack: [], thinPassed: 0, shortPostPassed: 0, completenessPassed: 0, cacheFilesExpired: 0 };
     } else if (JSON.stringify(page.instructions) !== JSON.stringify(batch.instructions)) {
       throw Error("Summary instructions changed");
     }
@@ -63,6 +63,7 @@ export async function summaryBatch(readPage, input) {
     batch.notHandedBack.push(...page.notHandedBack);
     batch.thinPassed += page.thinPassed;
     batch.shortPostPassed += page.shortPostPassed;
+    batch.completenessPassed += page.completenessPassed ?? 0;
     batch.cacheFilesExpired += page.cacheFilesExpired;
     limit -= page.items.length;
     after = page.next;
