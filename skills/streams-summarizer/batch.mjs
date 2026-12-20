@@ -42,19 +42,31 @@ export async function checkSummaryCoverage(inspectItem, resource) {
 // drafting so that writes do not change the order between pages.
 export async function summaryBatch(readPage, input) {
   let { limit, after } = input;
-  if (!Number.isInteger(limit) || limit < 1 || limit > 50) throw Error("Invalid summary limit");
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+    throw Object.assign(Error("Invalid summary limit"), { stage: "selection", code: "invalid_limit" });
+  }
   const cursors = new Set();
   const resources = new Set();
   let batch;
   while (limit > 0) {
-    if (cursors.has(after)) throw Error("Summary cursor repeated");
+    if (cursors.has(after)) {
+      throw Object.assign(Error("Summary cursor repeated"), { stage: "selection", code: "cursor_repeated" });
+    }
     cursors.add(after);
     const page = await readPage({ ...input, limit, ...(after === undefined ? {} : { after }) });
-    if (!page.complete || page.stopped || page.items.length > limit) throw Error("Incomplete summary selection");
+    if (!page.complete || page.stopped || page.items.length > limit) {
+      const safeStopped =
+        typeof page.stopped === "string" && SAFE_RULE_PATTERN.test(page.stopped) ? page.stopped : undefined;
+      throw Object.assign(Error("Incomplete summary selection"), {
+        stage: "selection",
+        code: page.stopped ? "stopped" : "incomplete_selection",
+        ...(safeStopped !== undefined ? { stopped: safeStopped } : {}),
+      });
+    }
     if (!batch) {
       batch = { ...page, items: [], notHandedBack: [], thinPassed: 0, shortPostPassed: 0, completenessPassed: 0, cacheFilesExpired: 0 };
     } else if (JSON.stringify(page.instructions) !== JSON.stringify(batch.instructions)) {
-      throw Error("Summary instructions changed");
+      throw Object.assign(Error("Summary instructions changed"), { stage: "selection", code: "instructions_changed" });
     }
     for (const item of page.items) {
       if (!resources.has(item.resource)) batch.items.push(item);
@@ -98,10 +110,32 @@ const ALLOWLISTED_SYSTEM_CODES = new Set([
 
 const ALLOWLISTED_JSON_ERROR_CODES = new Set([
   ...ALLOWLISTED_SYSTEM_CODES,
-  "UNAUTHORIZED", "FORBIDDEN", "RATE_LIMITED", "TOKEN_EXPIRED",
+  "UNAUTHORIZED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "BAD_REQUEST",
+  "RATE_LIMITED", "TOO_MANY_REQUESTS", "TOKEN_EXPIRED",
   "INVALID_TOKEN", "AUTH_FAILED", "TIMEOUT", "BAD_GATEWAY",
-  "SERVICE_UNAVAILABLE", "GATEWAY_TIMEOUT", "INTERNAL_ERROR", "NETWORK_ERROR",
+  "SERVICE_UNAVAILABLE", "UNAVAILABLE", "GATEWAY_TIMEOUT", "INTERNAL_ERROR",
+  "NETWORK_ERROR", "VALIDATION_FAILED", "VIRTUAL_GRAPH_UNSUPPORTED",
+  "ONTOLOGY_MISMATCH", "CONFIG_NOT_FOUND", "CONFIG_INVALID",
+  "CONFIG_UNREADABLE", "CREDENTIAL_UNREADABLE", "CACHE_UNWRITABLE",
+  "STDIN_READ_FAILED", "RUNTIME_ERROR", "EMPTY_ERROR_OUTPUT",
 ]);
+
+const SAFE_TEXT_FAILURE_PATTERNS = [
+  [/\bcould not find kit config\b/i, "CONFIG_NOT_FOUND"],
+  [/\b(?:kit config is not valid JSON|invalid kit config|kit config must specify|person, personName and agent must be non-empty|cacheDays must be|cacheMaxBytes must be)\b/i, "CONFIG_INVALID"],
+  [/\bcould not read kit config\b/i, "CONFIG_UNREADABLE"],
+  [/\bcould not read credential env file\b/i, "CREDENTIAL_UNREADABLE"],
+  [/\btext cache\b[\s\S]{0,200}\bcannot be written\b/i, "CACHE_UNWRITABLE"],
+  [/\breading the input on stdin failed\b/i, "STDIN_READ_FAILED"],
+  [/\bontology-mismatch\b/i, "ONTOLOGY_MISMATCH"],
+  [/\bvirtual graph\b/i, "VIRTUAL_GRAPH_UNSUPPORTED"],
+  [/\b(?:fetch failed|socket hang up|network error|failed to fetch)\b/i, "NETWORK_ERROR"],
+  [/\b(?:timed out|request timeout|operation was aborted|aborterror|timeouterror)\b/i, "TIMEOUT"],
+  [/\b(?:invalid or expired token|token expired|expired token|invalid token|unauthorized|authentication failed)\b/i, "UNAUTHORIZED"],
+  [/\b(?:rate limit|too many requests)\b/i, "RATE_LIMITED"],
+  [/\b(?:heap out of memory|out of memory)\b/i, "ENOMEM"],
+  [/\b(?:SyntaxError|ReferenceError|TypeError|RangeError):/, "RUNTIME_ERROR"],
+];
 
 function tryParseJsonObject(text) {
   if (typeof text !== "string") return null;
@@ -143,7 +177,15 @@ function extractSystemCodeFromText(text) {
   if (typeof text !== "string" || text === "") return undefined;
   for (const match of text.matchAll(/\b([A-Z][A-Z0-9_]{2,40})\b/g)) {
     const token = match[1];
-    if (ALLOWLISTED_SYSTEM_CODES.has(token)) return token;
+    if (ALLOWLISTED_JSON_ERROR_CODES.has(token)) return token;
+  }
+  return undefined;
+}
+
+function extractSafeKitFailureCodeFromText(text) {
+  if (typeof text !== "string" || text === "") return undefined;
+  for (const [pattern, code] of SAFE_TEXT_FAILURE_PATTERNS) {
+    if (pattern.test(text)) return code;
   }
   return undefined;
 }
@@ -165,6 +207,13 @@ function extractSafeSelectionDetails(stdout, stderr) {
       SAFE_RULE_PATTERN.test(parsed.refused.rule)
     ) {
       details.rule = parsed.refused.rule;
+    }
+    if (
+      details.stopped === undefined &&
+      typeof parsed.stopped === "string" &&
+      SAFE_RULE_PATTERN.test(parsed.stopped)
+    ) {
+      details.stopped = parsed.stopped;
     }
     const errObj =
       parsed.error !== null && typeof parsed.error === "object" && !Array.isArray(parsed.error)
@@ -206,6 +255,20 @@ function extractSafeSelectionDetails(stdout, stderr) {
       if (code !== undefined) details.detailCode = code;
     }
   }
+  if (
+    details.detailCode === undefined &&
+    details.httpStatus === undefined &&
+    details.rule === undefined &&
+    details.stopped === undefined
+  ) {
+    for (const raw of textStreams) {
+      const code = extractSafeKitFailureCodeFromText(raw);
+      if (code !== undefined) {
+        details.detailCode = code;
+        break;
+      }
+    }
+  }
   return details;
 }
 
@@ -222,13 +285,28 @@ export function localSummaryBatch(bin, input) {
       throw Object.assign(Error(`Summary read failed (${code})`), { stage: "selection", exitStatus: result.status, code });
     }
     if (result.status !== 0) {
+      const details = extractSafeSelectionDetails(result.stdout, result.stderr);
+      if (
+        result.status !== 2 &&
+        result.status !== 3 &&
+        !result.signal &&
+        details.stopped === undefined &&
+        details.rule === undefined &&
+        details.httpStatus === undefined &&
+        details.detailCode === undefined &&
+        (result.stdout ?? "").trim() === "" &&
+        (result.stderr ?? "").trim() === ""
+      ) {
+        details.detailCode = "EMPTY_ERROR_OUTPUT";
+      }
       const code = result.status === 2 ? "refused"
         : result.status === 3 ? "graph_refused"
         : result.signal ? "signal"
+        : details.stopped ? "stopped"
         : "exit_nonzero";
-      const details = extractSafeSelectionDetails(result.stdout, result.stderr);
       const parts = [`exit ${result.status ?? "null"}`, code];
       if (details.rule) parts.push(`rule ${details.rule}`);
+      if (details.stopped) parts.push(details.stopped);
       if (details.httpStatus !== undefined) parts.push(`http ${details.httpStatus}`);
       if (details.detailCode) parts.push(details.detailCode);
       throw Object.assign(Error(`Summary read failed (${parts.join(", ")})`), {
