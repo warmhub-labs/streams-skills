@@ -145,15 +145,15 @@
     },
     {
       "name": "streams-auto-tagging",
-      "version": "0.3.7",
+      "version": "0.3.8",
       "minimumKit": "0.13.3",
       "source": "warmhub-labs/streams-skills/skills/streams-auto-tagging",
       "scope": "repo:read",
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-auto-tagging",
       "files": {
-        "SKILL.md": "2edfdb53c478812a159deb1eaf9f5493defc654d0213641cfa599827d65a457e",
-        "review.mjs": "a2f49224f4c21a20f7e9af48ec048b089becdc19a47a04977cf94f93729e410a",
+        "SKILL.md": "0d81b0252dd7d1a4b87256bcc02819d5f20b6200b077f4076391fc50689407ed",
+        "review.mjs": "df0b26a6a0df9b9c35ea9745b43a8514694dc82b56d7c06003ab9bd28f17c17c",
         "check-recent.mjs": "f1dd7210f18aa0e901221da0a7cf6895f6833cd49ddc61371349c280664a9279"
       }
     },
@@ -303,8 +303,8 @@
     "skills/streams-queue-router/SKILL.md": "403f9e4e2751a003dfb4523b37a2d95d71bc3a0b23688e4eefefcd958b2c5966",
     "skills/streams-queue-router/report-roster.mjs": "fec4172097203bcf9ebde222a51affc8d9653346c7d4aa5ba122c0ccb05f54d3",
     "skills/streams-queue-router/kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504",
-    "skills/streams-auto-tagging/SKILL.md": "2edfdb53c478812a159deb1eaf9f5493defc654d0213641cfa599827d65a457e",
-    "skills/streams-auto-tagging/review.mjs": "a2f49224f4c21a20f7e9af48ec048b089becdc19a47a04977cf94f93729e410a",
+    "skills/streams-auto-tagging/SKILL.md": "0d81b0252dd7d1a4b87256bcc02819d5f20b6200b077f4076391fc50689407ed",
+    "skills/streams-auto-tagging/review.mjs": "df0b26a6a0df9b9c35ea9745b43a8514694dc82b56d7c06003ab9bd28f17c17c",
     "skills/streams-auto-tagging/check-recent.mjs": "f1dd7210f18aa0e901221da0a7cf6895f6833cd49ddc61371349c280664a9279",
     "skills/streams-riverkeeper/SKILL.md": "ce68d089120aff11f6330fc70e0d2a16974f486b7f5c6dcaa5bb9385c877f262",
     "skills/streams-riverkeeper/check.mjs": "2da364706a2ab2c3a879dfdeeaef62f2651df7fad716d37ba693abc279d20418",

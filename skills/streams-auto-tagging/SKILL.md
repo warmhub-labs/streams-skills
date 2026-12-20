@@ -1,6 +1,6 @@
 ---
 name: streams-auto-tagging
-version: 0.3.7
+version: 0.3.8
 kit: ">=0.13.3"
 source: warmhub-labs/streams-skills/skills/streams-auto-tagging
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-auto-tagging
@@ -46,7 +46,7 @@ For a host using the approved local Kev scorer on its owner-only Mac socket, imp
 
 An empty result for an eligible pair means checks are unavailable. Keep the item pending, report once under the digest of its progress key and continue unrelated work. On explicit reconciliation refresh evidence and assignments and rescore from scratch if the packet is gone. Never treat a missing packet as a rejection. On other hosts require an approved independent review mechanism.
 
-Import [review.mjs](review.mjs) from this folder. Call `candidates(ranked)` in memory with the original ranked array. Each entry carries a private pair identifier, `evidenceReady` (boolean), `scores` (three numbers from zero to one) and `checks` (two independent booleans). Leave failed checks missing, never fabricate a pass. Only `qualified` proceeds to the live checks below. Call `summarizeDecisions(evaluated)` for count-only trace summaries (`{ evaluated, qualified, abstain, pending }`) so private pair identifiers stay in memory and never reach stdout or tool traces. The helper checks values and cannot establish independence or authority.
+Import [review.mjs](review.mjs) from this folder. Call `candidates(ranked)` in memory with the original ranked array. Each entry carries a private pair identifier, `evidenceReady` (boolean), `scores` (three numbers from zero to one) and `checks` (two independent booleans). Leave failed checks missing, never fabricate a pass. Only `qualified` proceeds to the live checks below. Call `summarizeDecisions(evaluated)` for count-only trace summaries (`{ evaluated, qualified, abstain, pending }`) so private pair identifiers stay in memory and never reach stdout or tool traces. When a helper script loads private JSON run input from a file path or non-TTY stdin, call `await readPrivateRunInput({ argv: process.argv.slice(2), validate })` from [review.mjs](review.mjs) and on `!input.ok` emit `formatPrivateRunInputError(input)` to stderr and exit with `input.exitCode` (`2`), producing distinct sanitized reason codes (`missing-input`, `unreadable-file`, `malformed-input`) without leaking file paths, file contents, tokens, private values, or opaque record identifiers. The helper checks values and cannot establish independence or authority.
 
 ## Submit and reconcile
 
