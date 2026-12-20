@@ -2,6 +2,8 @@
 
 Poll the owner's Streams agent request queue (`/agent/queue/*` in `EditionRoomDO`), lease ready items, and hand each item off to its configured specialist Orca bot — keeping the router thin, read-only on WarmHub, and free of specialist API keys.
 
+> **Zero-LLM MCP Events mode:** When the Streams web app exposes SEP-3415 MCP Events (`io.modelcontextprotocol/events` on `POST /mcp`), prefer `streams-kit events-bridge <config> --advertise` (`recipes/orca-bot/events-bridge.sh`) over the 5-minute scheduled router turn. It uses the exact same checked-in `routes` and `eventRoutes` table, streams `agent_action.requested`, `capture.saved`, and `collection.membership_changed` over `events/stream`, claims commands atomically via `action_claim`, and sends identical `--body-file` handoffs to specialist bots with zero router LLM tokens. Keep this scheduled charter only as a fallback when MCP Events is unavailable.
+
 ## Workflow
 
 Follow the installed `streams-queue-router` skill:

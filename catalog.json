@@ -138,7 +138,7 @@
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-queue-router",
       "files": {
-        "SKILL.md": "5e256569d0e9a149a0a39b2c9071685f46f02d15667af14cf92d7b60ace64c97",
+        "SKILL.md": "403f9e4e2751a003dfb4523b37a2d95d71bc3a0b23688e4eefefcd958b2c5966",
         "report-roster.mjs": "fec4172097203bcf9ebde222a51affc8d9653346c7d4aa5ba122c0ccb05f54d3",
         "kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504"
       }
@@ -277,7 +277,7 @@
     "bots/steward/kit-profile.json": "b2d304397508d06f4e67110bb9fac60898ac45eafbb6a1f06d539bc586a24637",
     "bots/episode-maker/SOUL.md": "b54e7321cc45a5050737bbbbeb12f8cc7058076451035556c1f17a6699e30f0d",
     "bots/episode-maker/kit-profile.json": "530803a044239132b28f2d530c7b2e112bf69fe73c81082598ca4c0681099361",
-    "bots/queue-router/SOUL.md": "9a57fdac1ba4d9510c301eb55be244c638ecc10b853442e122a7b9258b2f0a78",
+    "bots/queue-router/SOUL.md": "22f12d0bc66d979d0a8a2e58d6ea5057172d4062bbe76c92f6c539dd97c2341f",
     "bots/queue-router/kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504",
     "bots/deck-builder/SOUL.md": "90ba7cce7dd6bb7a9f75bc1e4bbc138291749e1bfd765d7562ab716945a374e1",
     "bots/deck-builder/kit-profile.json": "30b8aec798534496fbe4a8d5544603c28d3ac50ea64639d8718455b2ad4b79e0",
@@ -300,7 +300,7 @@
     "skills/streams-interactive-deck/render.mjs": "a1fc437d41198abf648dc6fc52af4e8b535e32ae998d198d4867a13dd85a3962",
     "skills/streams-interactive-deck/survey.mjs": "494eff0b05d3caaf42cf85c12fa0bf925ecae1d7b9c2b71cb6af0304c25a98f3",
     "skills/streams-interactive-deck/kit-profile.json": "30b8aec798534496fbe4a8d5544603c28d3ac50ea64639d8718455b2ad4b79e0",
-    "skills/streams-queue-router/SKILL.md": "5e256569d0e9a149a0a39b2c9071685f46f02d15667af14cf92d7b60ace64c97",
+    "skills/streams-queue-router/SKILL.md": "403f9e4e2751a003dfb4523b37a2d95d71bc3a0b23688e4eefefcd958b2c5966",
     "skills/streams-queue-router/report-roster.mjs": "fec4172097203bcf9ebde222a51affc8d9653346c7d4aa5ba122c0ccb05f54d3",
     "skills/streams-queue-router/kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504",
     "skills/streams-auto-tagging/SKILL.md": "2edfdb53c478812a159deb1eaf9f5493defc654d0213641cfa599827d65a457e",
@@ -333,7 +333,7 @@
     "recipes/cron-systemd/streams-job.cron": "82bd9664e1137902752a24295d1ce088c1bdc7b2667d6ce3f13117249a3c0fe9",
     "recipes/cron-systemd/streams-job.service": "83a483d312284262145452914cecbbd0a4e62d8dfbd5caddc5b29de4e0d579c6",
     "recipes/cron-systemd/streams-job.timer": "e1c1ec67b9f3374c01ffeb3157c632409bfbb030d1a0876301ffe62d029e2dec",
-    "recipes/orca-bot/README.md": "9b56c9335d77d02f1fc1857d445727781f05a43a2dcb10a6caa703fb49bb7561",
+    "recipes/orca-bot/README.md": "c5ff3def9c48e791a3b09847248b0c32d2efa0a62075f10ebf92a5aedf264f37",
     "recipes/orca-bot/after-acquisition.py": "9e9e8ebfd90ab63484bbdd4a57e24542a3af1ece434617940bd6613392350d64",
     "recipes/orca-bot/compare.mjs": "b46a9d981dda34e80f18a18b40e34c3caf74a58d8290707222c037620fc24eed",
     "recipes/orca-bot/deck-builder.sh": "fa27ea452c64d3ce3a7baf6241dbecfd4410ff85b36eac25f368889e48845a18",

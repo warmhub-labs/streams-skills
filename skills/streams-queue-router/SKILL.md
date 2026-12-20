@@ -13,6 +13,17 @@ For interactive use, resolve `@warmhub/streams-kit@latest` and check the minimum
 
 Use this skill to bridge a person's **Streams** agent request queue (`/agent/queue/*` in `EditionRoomDO`) to distinct specialist bots or skills — without polling WarmHub directly when no work is queued.
 
+## Zero-LLM MCP Events bridge (`streams-kit events-bridge`)
+
+When the Streams web app exposes SEP-3415 MCP Events (`io.modelcontextprotocol/events` on `POST /mcp`), `streams-kit events-bridge <config> [--commands-only] [--once] [--advertise] [--auto-tagging-readonly-config <path>]` replaces the 5-minute LLM router turn with a zero-LLM Node listener:
+
+1. **Negotiate & stream:** Calls `initialize` (`2026-07-28`), opens `events/stream` SSE push connections (or one `events/poll` pass with `--once`), and persists opaque `cur_<seq>` cursors under `~/.local/state/streams-kit/events-bridge/` so disconnects resume without losing events.
+2. **Route from the same contract:** Reads `orca bot list --json` (up to 2 attempts on transient failure) and runs `planDispatch` / `buildEventHandoffs` from the checked-in `routes` and `eventRoutes` table.
+3. **Atomic claim & private handoff:** For `agent_action.requested`, calls MCP tool `action_claim` (`requestId`) to transition `queued` -> `leased` and retrieve private `params` and `note` over the authenticated MCP tool response (ignoring `already-claimed` / `cancelled` duplicates), writes the handoff body to a `0600` temp file, runs `orca orchestration send --to "bot:<Bot Name>" --chat new --type handoff --body-file <file> --json`, and deletes the temp file. On dispatch failure, calls `action_fail` (`reasonCode: "handoff-failed"`).
+4. **Unchanged specialists:** Receiving specialist bots (`Streams synthesizer`, `Streams episode maker`, `Streams deck builder`, and event specialists) receive the exact same handoff format and may update leases through either `/agent/queue/*` or MCP tools (`action_progress`, `action_complete`, `action_fail`).
+
+Pause the scheduled `Poll Streams agent request queue` automation when running `events-bridge` continuously so only one router owns dispatch.
+
 ## Scheduled checks
 
 Use the validated kit and the Orca executable selected at setup. Check that `streams-kit queue-peek --help` lists `--commands-only`. For roster reads and handoffs use the exact Orca path in the wake prompt wherever examples say `orca`. The scheduler may lack the interactive PATH. The recipe saves the Node directory and absolute `ORCA_CLI_COMMAND` in the precheck. Verify an ordinary scheduled check with the configured command specialists available. Exit 10 describes queue readiness alone. Inspect stderr for refresh failures even on idle checks. Two consecutive failures raise a private report through the host reporter. A successful refresh or a valid roster with no available actions resets the streak. Reconcile existing reports explicitly.
