@@ -1,6 +1,6 @@
 ---
 name: streams-queue-router
-version: 0.4.1
+version: 0.4.2
 kit: ">=0.9.1"
 source: warmhub-labs/streams-skills/skills/streams-queue-router
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-queue-router
@@ -15,7 +15,7 @@ Use this skill to bridge a person's **Streams** agent request queue (`/agent/que
 
 ## Zero-LLM MCP Events bridge (`streams-kit events-bridge`)
 
-When the Streams web app exposes SEP-3415 MCP Events (`io.modelcontextprotocol/events` on `POST /mcp`), `streams-kit events-bridge <config> [--commands-only] [--once] [--advertise] [--auto-tagging-readonly-config <path>]` replaces the 5-minute LLM router turn with a zero-LLM Node listener:
+Requires kit `0.13.5` or later. When the Streams web app exposes SEP-3415 MCP Events (`io.modelcontextprotocol/events` on `POST /mcp`), `streams-kit events-bridge <config> [--commands-only] [--once] [--advertise] [--auto-tagging-readonly-config <path>]` replaces the 5-minute LLM router turn with a zero-LLM Node listener:
 
 1. **Negotiate & stream:** Calls `initialize` (`2026-07-28`), opens `events/stream` SSE push connections (or one `events/poll` pass with `--once`), and persists opaque `cur_<seq>` cursors under `~/.local/state/streams-kit/events-bridge/` so disconnects resume without losing events.
 2. **Route from the same contract:** Reads `orca bot list --json` (up to 2 attempts on transient failure) and runs `planDispatch` / `buildEventHandoffs` from the checked-in `routes` and `eventRoutes` table.

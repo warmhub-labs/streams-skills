@@ -131,14 +131,14 @@
     },
     {
       "name": "streams-queue-router",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "minimumKit": "0.9.1",
       "source": "warmhub-labs/streams-skills/skills/streams-queue-router",
       "scope": "repo:read",
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-queue-router",
       "files": {
-        "SKILL.md": "403f9e4e2751a003dfb4523b37a2d95d71bc3a0b23688e4eefefcd958b2c5966",
+        "SKILL.md": "6966cfa4245fa276d87c69257aa38ac24c4a14e9181467a8e7e6cd40e76d7a3a",
         "report-roster.mjs": "fec4172097203bcf9ebde222a51affc8d9653346c7d4aa5ba122c0ccb05f54d3",
         "kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504"
       }
@@ -300,7 +300,7 @@
     "skills/streams-interactive-deck/render.mjs": "a1fc437d41198abf648dc6fc52af4e8b535e32ae998d198d4867a13dd85a3962",
     "skills/streams-interactive-deck/survey.mjs": "494eff0b05d3caaf42cf85c12fa0bf925ecae1d7b9c2b71cb6af0304c25a98f3",
     "skills/streams-interactive-deck/kit-profile.json": "30b8aec798534496fbe4a8d5544603c28d3ac50ea64639d8718455b2ad4b79e0",
-    "skills/streams-queue-router/SKILL.md": "403f9e4e2751a003dfb4523b37a2d95d71bc3a0b23688e4eefefcd958b2c5966",
+    "skills/streams-queue-router/SKILL.md": "6966cfa4245fa276d87c69257aa38ac24c4a14e9181467a8e7e6cd40e76d7a3a",
     "skills/streams-queue-router/report-roster.mjs": "fec4172097203bcf9ebde222a51affc8d9653346c7d4aa5ba122c0ccb05f54d3",
     "skills/streams-queue-router/kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504",
     "skills/streams-auto-tagging/SKILL.md": "0d81b0252dd7d1a4b87256bcc02819d5f20b6200b077f4076391fc50689407ed",
