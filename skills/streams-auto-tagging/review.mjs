@@ -19,6 +19,22 @@ export function candidates(ranked) {
   }));
 }
 
+// Aggregate counts only for trace output; never emits private pair identifiers or words.
+export function summarizeDecisions(evaluated) {
+  const counts = { evaluated: 0, qualified: 0, abstain: 0, pending: 0 };
+  if (!Array.isArray(evaluated)) return counts;
+  for (const entry of evaluated) {
+    counts.evaluated += 1;
+    const decision = entry && typeof entry === "object" && typeof entry.decision === "string"
+      ? entry.decision
+      : review(entry ?? {});
+    if (decision === "qualified") counts.qualified += 1;
+    else if (decision === "abstain") counts.abstain += 1;
+    else counts.pending += 1;
+  }
+  return counts;
+}
+
 // Two fresh requests to the approved local Kev service. Neither sees the
 // ranking, the three scores, the other question or the other answer.
 import { request } from "node:http";

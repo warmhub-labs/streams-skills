@@ -9,13 +9,29 @@
 // Redirect </dev/null for empty input when stdin is a pipe; reads time out after
 // 5000 ms (override with STREAMS_READ_STDIN_TIMEOUT_MS, 1..60000).
 //
-// Actions: context | inspect | notes | near | search | content
+// Actions and stdin JSON input examples:
+//   context : {}  (or {"scope":"working-on"}; empty stdin / </dev/null equals {})
+//   inspect : {"savedItem":"resource/..."}
+//   notes   : {"savedItems":["resource/..."]}  (array, not "savedItem"; or {"topic":"<slug>","limit":20,"after":"<cursor>"})
+//   near    : {"savedItem":"resource/..."}
+//   search  : {"query":"<terms>","mode":"hybrid","limit":10}  (mode, limit, cursor optional)
+//   content : {"savedItem":"resource/...","outlineOnly":true}  (or section, chunk, chunkChars)
+//
+// Run `node read.mjs --help` to print usage and per-action JSON examples.
 import { existsSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ACTIONS = new Set(["context", "inspect", "notes", "near", "search", "content"]);
+const ACTION_EXAMPLES = {
+  context: '{}  (or {"scope":"working-on"}; empty stdin / </dev/null equals {})',
+  inspect: '{"savedItem":"resource/..."}',
+  notes: '{"savedItems":["resource/..."]}  (array, not "savedItem"; or {"topic":"<slug>","limit":20,"after":"<cursor>"})',
+  near: '{"savedItem":"resource/..."}',
+  search: '{"query":"<terms>","mode":"hybrid","limit":10}  (mode, limit, cursor optional)',
+  content: '{"savedItem":"resource/...","outlineOnly":true}  (or section, chunk, chunkChars)'
+};
 const DEFAULT_STDIN_TIMEOUT_MS = 5_000;
 const MAX_STDIN_TIMEOUT_MS = 60_000;
 const REFUSAL_RULES = new Set([
@@ -35,6 +51,15 @@ const REFUSAL_RULES = new Set([
   "bad-request"
 ]);
 const USAGE = "usage: node read.mjs <config> <context|inspect|notes|near|search|content> [--kit <path>] [--profile <path>]";
+const HELP_TEXT = [
+  USAGE,
+  "",
+  "Reads JSON input from stdin (redirect </dev/null for empty input; 5000 ms timeout,",
+  "override with STREAMS_READ_STDIN_TIMEOUT_MS in 1..60000). Writes nothing to the graph.",
+  "",
+  "Per-action stdin JSON examples:",
+  ...Object.entries(ACTION_EXAMPLES).map(([name, example]) => `  ${name.padEnd(8)} ${example}`)
+].join("\n");
 const DEFAULT_PROFILE = join(dirname(fileURLToPath(import.meta.url)), "kit-profile.json");
 const DEFAULT_KIT_INDEX = join(
   homedir(),
@@ -107,6 +132,10 @@ function readStdin(timeoutMs) {
 }
 
 function parseArgs(argv) {
+  if (argv.includes("--help") || argv.includes("-h")) {
+    console.log(HELP_TEXT);
+    process.exit(0);
+  }
   let kitArg;
   let profileArg;
   const positional = [];
@@ -114,12 +143,12 @@ function parseArgs(argv) {
     const token = argv[i];
     if (token === "--kit" || token === "--profile") {
       const value = argv[i + 1];
-      if (!value || value.startsWith("--")) fail(2, USAGE);
+      if (!value || value.startsWith("--")) fail(2, USAGE, { actions: ACTION_EXAMPLES });
       if (token === "--kit") {
-        if (kitArg !== undefined) fail(2, USAGE);
+        if (kitArg !== undefined) fail(2, USAGE, { actions: ACTION_EXAMPLES });
         kitArg = value;
       } else {
-        if (profileArg !== undefined) fail(2, USAGE);
+        if (profileArg !== undefined) fail(2, USAGE, { actions: ACTION_EXAMPLES });
         profileArg = value;
       }
       i++;
@@ -129,7 +158,9 @@ function parseArgs(argv) {
     positional.push(token);
   }
   const [configArg, action, ...extra] = positional;
-  if (!configArg || !action || extra.length > 0 || !ACTIONS.has(action)) fail(2, USAGE);
+  if (!configArg || !action || extra.length > 0 || !ACTIONS.has(action)) {
+    fail(2, USAGE, { actions: ACTION_EXAMPLES });
+  }
   return {
     configPath: resolve(configArg),
     action,
@@ -187,17 +218,24 @@ async function readJsonStdin(timeoutMs) {
   return parsed;
 }
 
-const stdinTimeoutMs = resolveStdinTimeoutMs();
 const { configPath, action, profilePath, kitArg } = parseArgs(process.argv.slice(2));
+const stdinTimeoutMs = resolveStdinTimeoutMs();
 if (!existsSync(configPath)) fail(2, "reader config file was not found");
 if (!existsSync(profilePath)) fail(2, "kit profile file was not found");
 const input = await readJsonStdin(stdinTimeoutMs);
 const requireString = (field) => {
   const value = input[field];
-  if (typeof value !== "string" || value.trim() === "") fail(2, `missing required string field: ${field}`);
+  if (typeof value !== "string" || value.trim() === "") {
+    fail(2, `missing required string field: ${field}`, { example: ACTION_EXAMPLES[action] });
+  }
   return value;
 };
 
+if (action === "notes" && Object.prototype.hasOwnProperty.call(input, "savedItem") && input.savedItems === undefined) {
+  fail(2, 'notes expects "savedItems" (an array of resource names) or "topic", not "savedItem"', {
+    example: ACTION_EXAMPLES.notes
+  });
+}
 const savedItem = action === "inspect" || action === "near" || action === "content" ? requireString("savedItem") : undefined;
 const query = action === "search" ? requireString("query") : undefined;
 
@@ -240,6 +278,8 @@ try {
   console.log(JSON.stringify(result));
 } catch (err) {
   const rule = refusalRule(err);
-  if (rule !== undefined) fail(2, "read refused", { rule });
+  if (rule !== undefined) {
+    fail(2, "read refused", rule === "bad-request" ? { rule, example: ACTION_EXAMPLES[action] } : { rule });
+  }
   fail(1, "read failed");
 }
