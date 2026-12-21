@@ -62,10 +62,11 @@ Fill `<job-command>` (`__JOB_COMMAND__` in the `launchd` template) with the agen
 codex exec --skip-git-repo-check -s workspace-write \
   -c sandbox_workspace_write.network_access=true \
   --add-dir "$HOME/.cache/streams-kit" \
+  --add-dir "$HOME/.local/state/streams-kit/<org>--<graph>/errors" \
   "Follow the streams-summarizer skill in scheduled mode against the graph in STREAMS_KIT_CONFIG. Stop when the cap in the person's standing instructions is reached. Report counts only: written, unchanged, and failed separately."
 ```
 
-Codex's sandbox needs network access for the graph, and write access to the kit's text cache (`~/.cache/streams-kit/` by default, or the `cacheDir` in `kit.json`).
+Codex's sandbox needs network access for the graph, and write access to the kit's text cache (`~/.cache/streams-kit/` by default, or the `cacheDir` in `kit.json`). When the host provisions `~/.local/share/streams-kit/report-error`, create the `errors/` directory first (`mkdir -p "$HOME/.local/state/streams-kit/<org>--<graph>/errors" && chmod 700 "$HOME/.local/state/streams-kit/<org>--<graph>/errors"`) and grant the narrow writable root `$HOME/.local/state/streams-kit/<org>--<graph>/errors` (scoping to `errors/` rather than the parent run directory keeps `runs.jsonl`, `cursors.json`, `run.lock`, and `resolved/` read-only while letting `report-error raise` record hold entries without `state_dir_unwritable`).
 
 **Claude Code** (`claude -p`). For local scheduling from the Code tab use the [Claude Desktop recipe](claude-desktop/README.md).
 

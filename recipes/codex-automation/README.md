@@ -32,6 +32,14 @@ enabled = true
 
 The proxy enforces the domain list. With a new profile, verify that an unauthenticated request to an unlisted public destination is blocked. Check the actual endpoints for this job with the owner. For example, reading WarmHub Files may also require `files.warmhubusercontent.com`. Never grant full access or disable approval controls.
 
+If the host provisions `~/.local/share/streams-kit/report-error` for the private error queue, create the `errors/` directory on the host first (`mkdir -p "$HOME/.local/state/streams-kit/<org>--<graph>/errors" && chmod 700 "$HOME/.local/state/streams-kit/<org>--<graph>/errors"`) and grant the sandbox a narrow writable root strictly on `~/.local/state/streams-kit/<org>--<graph>/errors` (never the parent `<org>--<graph>` directory). Scoping write access to `errors/` lets `report-error raise` record opaque hold entries without hitting `state_dir_unwritable`, while keeping `runs.jsonl`, `cursors.json`, `run.lock`, and `resolved/` read-only to the bot.
+
+```toml
+# Unobserved in a live Codex desktop run; verify the exact path key against your installed Codex version.
+[permissions.streams-scheduled.filesystem]
+"<home>/.local/state/streams-kit/<org>--<graph>/errors" = "write"
+```
+
 ## Create the heartbeat in its own chat
 
 1. Open a fresh chat in the job folder. From **that chat**, test the [prompt's command](automation-prompt.md) with `health '{}'` in place of `work-check --kind <work-kind>`. Require a complete result. Under the same profile, create and remove a disposable file in the actual cache. If the sandbox launcher needs host approval, use the normal approval process for that exact command. Stop on denial.

@@ -38,10 +38,45 @@ export async function checkSummaryCoverage(inspectItem, resource) {
   }
 }
 
+const UNKNOWN_ALLOW_READ_AGAIN_RE = /\bhas no input named allowReadAgain\b/;
+const UNKNOWN_ALLOW_READ_AGAIN = Symbol("unknownAllowReadAgain");
+
+function isUnknownAllowReadAgainJson(stdout, stderr) {
+  for (const raw of [stdout, stderr]) {
+    const parsed = tryParseJsonObject(raw);
+    const refused = parsed?.refused;
+    if (
+      refused !== null &&
+      typeof refused === "object" &&
+      !Array.isArray(refused) &&
+      refused.rule === "bad-request" &&
+      typeof refused.why === "string" &&
+      UNKNOWN_ALLOW_READ_AGAIN_RE.test(refused.why)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function isUnknownAllowReadAgainError(error) {
+  if (error === null || typeof error !== "object") return false;
+  if (error[UNKNOWN_ALLOW_READ_AGAIN] === true) return true;
+  return (
+    isKitRefusal(error) &&
+    error.rule === "bad-request" &&
+    typeof error.message === "string" &&
+    UNKNOWN_ALLOW_READ_AGAIN_RE.test(error.message)
+  );
+}
+
 // One reservation may need several bounded reads. Selection happens before
 // drafting so that writes do not change the order between pages.
 export async function summaryBatch(readPage, input) {
   let { limit, after } = input;
+  const { allowReadAgain, ...restInput } = input;
+  const resolvedAllowReadAgain = allowReadAgain === undefined ? false : allowReadAgain;
+  let omitAllowReadAgain = false;
   if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
     throw Object.assign(Error("Invalid summary limit"), { stage: "selection", code: "invalid_limit" });
   }
@@ -53,7 +88,23 @@ export async function summaryBatch(readPage, input) {
       throw Object.assign(Error("Summary cursor repeated"), { stage: "selection", code: "cursor_repeated" });
     }
     cursors.add(after);
-    const page = await readPage({ ...input, limit, ...(after === undefined ? {} : { after }) });
+    const buildPageInput = () => ({
+      ...restInput,
+      ...(omitAllowReadAgain ? {} : { allowReadAgain: resolvedAllowReadAgain }),
+      limit,
+      ...(after === undefined ? {} : { after }),
+    });
+    let page;
+    try {
+      page = await readPage(buildPageInput());
+    } catch (error) {
+      if (!omitAllowReadAgain && isUnknownAllowReadAgainError(error)) {
+        omitAllowReadAgain = true;
+        page = await readPage(buildPageInput());
+      } else {
+        throw error;
+      }
+    }
     if (!page.complete || page.stopped || page.items.length > limit) {
       const safeStopped =
         typeof page.stopped === "string" && SAFE_RULE_PATTERN.test(page.stopped) ? page.stopped : undefined;
@@ -317,6 +368,9 @@ export function localSummaryBatch(bin, input) {
         exitStatus: result.status,
         code,
         ...details,
+        ...(result.status === 2 && isUnknownAllowReadAgainJson(result.stdout, result.stderr)
+          ? { [UNKNOWN_ALLOW_READ_AGAIN]: true }
+          : {}),
       });
     }
     try {
