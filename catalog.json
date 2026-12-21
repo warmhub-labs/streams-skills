@@ -330,6 +330,18 @@
       }
     },
     {
+      "name": "streams-knowledge-impact",
+      "version": "0.1.0",
+      "minimumKit": "0.13.5",
+      "source": "warmhub-labs/streams-skills/skills/streams-knowledge-impact",
+      "scope": "repo:read,repo:write",
+      "group": "optional",
+      "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-knowledge-impact",
+      "files": {
+        "SKILL.md": "2691c9265072eab322340354e8e996e7242fb9ca3749372472bbd044c4230299"
+      }
+    },
+    {
       "name": "streams-experiment-suggestion",
       "version": "0.1.6",
       "minimumKit": "0.7.4",
@@ -491,6 +503,7 @@
     "skills/streams-frontier-scout/kit-profile.json": "4716576dcb9f205a0d1d9d8d3c7a7012ccb82083c0113e0649644e006d7af5f9",
     "skills/streams-local-acquirer/SKILL.md": "c4d1b8cc1bb4b9bcc12cfff5c28f92023041f1b584dd87c3ea881989e215ffbe",
     "skills/streams-local-acquirer/kit-profile.json": "ed87e35e880465bedb66fcbf4318ce3cc6861dc58237b3ea6321c63f12e63b70",
+    "skills/streams-knowledge-impact/SKILL.md": "2691c9265072eab322340354e8e996e7242fb9ca3749372472bbd044c4230299",
     "skills/streams-experiment-suggestion/SKILL.md": "3c8e0fc751ee428485914d606c09a049469ffaecd5ea6d48985fca6eb4e3607f",
     "skills/streams-experiment-suggestion/read.mjs": "d2f4c5d7c174a814203d18624860c566a00c315b0bfbbe858c6fc476c9dc10bb",
     "skills/streams-experiment-suggestion/kit-profile.json": "99e6e2fded703d0bfe5123844888ab1357fd4189820bddd02eb76081ca22d8aa",
