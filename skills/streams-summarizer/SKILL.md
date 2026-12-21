@@ -1,6 +1,6 @@
 ---
 name: streams-summarizer
-version: 0.4.13
+version: 0.4.14
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-summarizer
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-summarizer

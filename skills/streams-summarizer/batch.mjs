@@ -110,11 +110,12 @@ const ALLOWLISTED_SYSTEM_CODES = new Set([
 
 const ALLOWLISTED_JSON_ERROR_CODES = new Set([
   ...ALLOWLISTED_SYSTEM_CODES,
-  "UNAUTHORIZED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "BAD_REQUEST",
+  "UNAUTHORIZED", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "BAD_REQUEST",
   "RATE_LIMITED", "TOO_MANY_REQUESTS", "TOKEN_EXPIRED",
   "INVALID_TOKEN", "AUTH_FAILED", "TIMEOUT", "BAD_GATEWAY",
   "SERVICE_UNAVAILABLE", "UNAVAILABLE", "GATEWAY_TIMEOUT", "INTERNAL_ERROR",
-  "NETWORK_ERROR", "VALIDATION_FAILED", "VIRTUAL_GRAPH_UNSUPPORTED",
+  "BACKEND", "NETWORK", "NETWORK_ERROR", "VALIDATION_ERROR", "VALIDATION_FAILED",
+  "CANCELLED", "CLIENT_INCOMPATIBLE", "VIRTUAL_GRAPH_UNSUPPORTED",
   "ONTOLOGY_MISMATCH", "CONFIG_NOT_FOUND", "CONFIG_INVALID",
   "CONFIG_UNREADABLE", "CREDENTIAL_UNREADABLE", "CACHE_UNWRITABLE",
   "STDIN_READ_FAILED", "RUNTIME_ERROR", "EMPTY_ERROR_OUTPUT",
@@ -129,11 +130,13 @@ const SAFE_TEXT_FAILURE_PATTERNS = [
   [/\breading the input on stdin failed\b/i, "STDIN_READ_FAILED"],
   [/\bontology-mismatch\b/i, "ONTOLOGY_MISMATCH"],
   [/\bvirtual graph\b/i, "VIRTUAL_GRAPH_UNSUPPORTED"],
-  [/\b(?:fetch failed|socket hang up|network error|failed to fetch)\b/i, "NETWORK_ERROR"],
+  [/\b(?:fetch failed|socket hang up|network error|failed to fetch|unable to connect to)\b/i, "NETWORK_ERROR"],
   [/\b(?:timed out|request timeout|operation was aborted|aborterror|timeouterror)\b/i, "TIMEOUT"],
   [/\b(?:invalid or expired token|token expired|expired token|invalid token|unauthorized|authentication failed)\b/i, "UNAUTHORIZED"],
   [/\b(?:rate limit|too many requests)\b/i, "RATE_LIMITED"],
   [/\b(?:heap out of memory|out of memory)\b/i, "ENOMEM"],
+  [/\ban internal error occurred\b/i, "INTERNAL_ERROR"],
+  [/\bpaginated result\b/i, "VALIDATION_ERROR"],
   [/\b(?:SyntaxError|ReferenceError|TypeError|RangeError):/, "RUNTIME_ERROR"],
 ];
 
