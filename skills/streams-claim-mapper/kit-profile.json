@@ -1,0 +1,12 @@
+{
+  "job": "claim-mapper",
+  "authorLane": "streams-claim-mapper",
+  "mode": "scheduled",
+  "capabilities": {
+    "writeKinds": [
+      "commentary",
+      "relation",
+      "synthesis"
+    ]
+  }
+}

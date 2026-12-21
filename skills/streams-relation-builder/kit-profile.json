@@ -1,0 +1,10 @@
+{
+  "job": "relation-builder",
+  "authorLane": "streams-relation-builder",
+  "mode": "scheduled",
+  "capabilities": {
+    "writeKinds": [
+      "relation"
+    ]
+  }
+}

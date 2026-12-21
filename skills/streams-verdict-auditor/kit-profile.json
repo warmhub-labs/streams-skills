@@ -1,0 +1,11 @@
+{
+  "job": "verdict-auditor",
+  "authorLane": "streams-verdict-auditor",
+  "mode": "scheduled",
+  "capabilities": {
+    "acquire": false,
+    "exportCorpus": false,
+    "personActs": false,
+    "writeKinds": []
+  }
+}

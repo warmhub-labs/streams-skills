@@ -1,0 +1,10 @@
+{
+  "job": "resurfacing-radar",
+  "authorLane": "streams-resurfacing-radar",
+  "mode": "scheduled",
+  "capabilities": {
+    "writeKinds": [
+      "membership"
+    ]
+  }
+}

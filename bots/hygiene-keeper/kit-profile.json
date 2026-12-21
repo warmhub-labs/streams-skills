@@ -1,0 +1,11 @@
+{
+  "job": "hygiene-keeper",
+  "authorLane": "streams-hygiene-keeper",
+  "mode": "scheduled",
+  "capabilities": {
+    "writeKinds": [
+      "collection",
+      "membership"
+    ]
+  }
+}

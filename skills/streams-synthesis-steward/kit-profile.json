@@ -1,0 +1,10 @@
+{
+  "job": "synthesis-steward",
+  "authorLane": "streams-synthesis-steward",
+  "mode": "scheduled",
+  "capabilities": {
+    "writeKinds": [
+      "synthesis"
+    ]
+  }
+}

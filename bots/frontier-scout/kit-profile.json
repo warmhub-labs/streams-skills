@@ -1,0 +1,11 @@
+{
+  "job": "frontier-scout",
+  "authorLane": "streams-frontier-scout",
+  "mode": "scheduled",
+  "capabilities": {
+    "acquire": false,
+    "exportCorpus": false,
+    "personActs": false,
+    "writeKinds": []
+  }
+}

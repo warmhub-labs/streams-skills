@@ -1,0 +1,13 @@
+{
+  "job": "local-acquirer",
+  "authorLane": "streams-local-acquirer",
+  "mode": "scheduled",
+  "capabilities": {
+    "acquire": true,
+    "exportCorpus": false,
+    "personActs": false,
+    "writeKinds": [
+      "relation"
+    ]
+  }
+}

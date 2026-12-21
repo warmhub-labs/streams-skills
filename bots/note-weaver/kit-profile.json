@@ -1,0 +1,13 @@
+{
+  "job": "note-weaver",
+  "authorLane": "streams-note-weaver",
+  "mode": "scheduled",
+  "capabilities": {
+    "writeKinds": [
+      "relation",
+      "membership",
+      "commentary",
+      "synthesis"
+    ]
+  }
+}
