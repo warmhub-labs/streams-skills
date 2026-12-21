@@ -17,8 +17,37 @@ try {
     failedRuns: runs.filter(row => row.exit !== 0).length,
     partialRuns: runs.filter(row => row.steps.some(step => step.reasons?.["graph-partial_stream_submission"])).length,
     skillDrift: 0, duplicateSchedules: 0, missingPrecheck: 0, failedPrecheck: 0, failedDispatch: 0,
-    missedWakes: 0, incompatibleKit: false
+    missedWakes: 0, incompatibleKit: false,
+    eventsBridgeStale: false, eventsBridgeGateErrors: 0,
+    pipelineStalled: 0, pipelineDeferredDailyCap: 0
   };
+  let pipelineDiagnostics;
+  if (process.env.EVENTS_BRIDGE_HEALTH) {
+    try {
+      const h = JSON.parse(read(process.env.EVENTS_BRIDGE_HEALTH));
+      const hb = Date.parse(String(h.lastHeartbeatAt ?? ""));
+      const maxStaleMs = Number(process.env.EVENTS_BRIDGE_MAX_STALE_MS ?? 120000);
+      findings.eventsBridgeStale = !Number.isFinite(hb) || Date.now() - hb > maxStaleMs ||
+        !Array.isArray(h.connectedStreams) || h.connectedStreams.length === 0;
+      findings.eventsBridgeGateErrors = Number(h.counts?.gateErrors ?? 0) || 0;
+    } catch {
+      findings.eventsBridgeStale = true;
+    }
+  }
+  if (process.env.PIPELINE_HEALTH_REPORT && existsSync(process.env.PIPELINE_HEALTH_REPORT)) {
+    const p = JSON.parse(read(process.env.PIPELINE_HEALTH_REPORT));
+    findings.pipelineStalled =
+      (Number(p.stalled?.saved ?? 0) || 0) +
+      (Number(p.stalled?.youtubeTranscript ?? 0) || 0) +
+      (Number(p.stalled?.summary ?? 0) || 0);
+    findings.pipelineDeferredDailyCap = Number(p.stalled?.summaryDeferredDailyCap ?? 0) || 0;
+    pipelineDiagnostics = {
+      stalled: p.stalled ?? {},
+      bypassedByGraceWindow: Number(p.bypassedByGraceWindow ?? 0) || 0,
+      stalledBySource: p.stalledBySource ?? {},
+      stalledByReason: p.stalledByReason ?? {}
+    };
+  }
   const catalog = JSON.parse(read(join(distribution, "catalog.json")));
   const dir = join(dirname(receipts), "errors");
   const roles = new Set(["acquisition", ...catalog.skills.map(skill => skill.name.slice("streams-".length))]);
@@ -52,7 +81,7 @@ try {
   const active = Object.keys(findings).filter(key => findings[key]);
   if (entries.length) active.push("queue-" + createHash("sha256").update(entries.join("\n")).digest("hex").slice(0,16));
   const signature = active.join(",") || "healthy";
-  console.log(JSON.stringify({ ...findings, pending, signature }));
+  console.log(JSON.stringify({ ...findings, pending, ...(pipelineDiagnostics ? { pipelineDiagnostics } : {}), signature }));
   process.exitCode = signature === (previous ?? "healthy") ? 10 : 0;
 } catch {
   console.error("riverkeeper-check-failed");
