@@ -102,6 +102,18 @@
       }
     },
     {
+      "name": "streams-claim-extraction",
+      "version": "0.1.0",
+      "minimumKit": "0.13.1",
+      "source": "warmhub-labs/streams-skills/skills/streams-claim-extraction",
+      "scope": "repo:read,repo:write",
+      "group": "optional",
+      "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-claim-extraction",
+      "files": {
+        "SKILL.md": "7ce03346ca7044e77de2a16a794947ee763468dc27c133ef0cb105824e6689a8"
+      }
+    },
+    {
       "name": "streams-episode-maker",
       "version": "0.3.1",
       "minimumKit": "0.7.4",
@@ -438,6 +450,7 @@
     "skills/streams-passages/SKILL.md": "b937541f80dd653e434d8cc780b1e02aa73ab02e705e32f6f16932becb691d7a",
     "skills/streams-passages/scratch.mjs": "19b3314bd6040e28db77a6f181aed8ab18c022ad87ad4b0eeea94bfca16ca609",
     "skills/streams-passages/check-recent.mjs": "f1dd7210f18aa0e901221da0a7cf6895f6833cd49ddc61371349c280664a9279",
+    "skills/streams-claim-extraction/SKILL.md": "7ce03346ca7044e77de2a16a794947ee763468dc27c133ef0cb105824e6689a8",
     "skills/streams-episode-maker/SKILL.md": "ffa7be4493c75d2a6751e6bf24d9d75d1dd80dd6ffb1152efd04d1bb5af616d7",
     "skills/streams-episode-maker/kit-profile.json": "530803a044239132b28f2d530c7b2e112bf69fe73c81082598ca4c0681099361",
     "skills/streams-interactive-deck/SKILL.md": "ce508709bbe9a29552602ad46ee4c5392f60a716d1f6cfb8a29d8857ae9c4696",
