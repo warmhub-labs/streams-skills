@@ -1,6 +1,6 @@
 ---
 name: streams-summarizer
-version: 0.4.15
+version: 0.4.16
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-summarizer
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-summarizer
@@ -37,6 +37,10 @@ In Code Mode (`@warmhub/streams-kit`), start by reading the person's standing in
 Do not use any other way of writing to the graph, even if you have one. The tools hold rules a prompt cannot: they build the record's name, open only the file the kit itself handed over, measure that file themselves, check your quotations word for word, and make a repeated run change nothing. Do not open, read or print any token or credential file; the command reads its own.
 
 On every write, say who you are: `job` is `summarizer`, `skillVersion` is the version at the top of this file, `model` is the model that wrote the summary, and `instructions` lists the record names of the standing instructions from `summaries_left` that bore on what you wrote (those whose `appliesTo` is `summarizer` or `everything`), or leave it out when none applied. The tool pins each named instruction to the version read at write time.
+
+## On a stage or collection event
+
+A lease-free event handoff from `streams-kit events-bridge` (`representation.acquired` for `cut-short` / `transcript` representations, `collection.updated`, or `item.saved` in fallback mode) carries no `leaseId` and grants no extra write authority. Never call `queue.renew`, `queue.park`, `queue.ack`, or `queue.nack`; the router owns queue acknowledgment and retry. Before selecting items, run `streams-kit work-check --kind summary --recent-captures 20 --completeness cut-short` (omit `--completeness` on `collection.updated` or explicit requests). Exit `10` or `11` ends the event turn quietly (leaving older backlog to the daily reconciliation schedule). On exit `0`, run one `localSummaryBatch` call within the configured cap and follow all rules below. After each non-`unchanged` `summary_write`, `streams-kit` automatically emits a best-effort, pointer-only `summary.written` signal via `stage_notify` to wake downstream `Streams topic keeper` and `Streams auto-tagging` (no extra tool call needed; `STREAMS_KIT_STAGE_NOTIFY=off` disables it for offline tests).
 
 ## Which texts get a summary
 

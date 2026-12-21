@@ -1,6 +1,6 @@
 ---
 name: streams-queue-router
-version: 0.4.2
+version: 0.5.0
 kit: ">=0.9.1"
 source: warmhub-labs/streams-skills/skills/streams-queue-router
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-queue-router
@@ -15,12 +15,12 @@ Use this skill to bridge a person's **Streams** agent request queue (`/agent/que
 
 ## Zero-LLM MCP Events bridge (`streams-kit events-bridge`)
 
-Requires kit `0.13.5` or later. When the Streams web app exposes SEP-3415 MCP Events (`io.modelcontextprotocol/events` on `POST /mcp`), `streams-kit events-bridge <config> [--commands-only] [--once] [--advertise] [--auto-tagging-readonly-config <path>]` replaces the 5-minute LLM router turn with a zero-LLM Node listener:
+Requires kit `0.13.5` or later (`--acquisition-config` targeted `--recent-captures` chaining and `pipeline-health` require `0.13.7` or later). When the Streams web app exposes SEP-3415 MCP Events (`io.modelcontextprotocol/events` on `POST /mcp`), `streams-kit events-bridge <config> [--commands-only] [--once] [--advertise] [--debounce-ms <ms>] [--cursor-file <path>] [--health-file <path>] [--gates-file <path>] [--acquisition-config <path>] [--auto-tagging-readonly-config <path>]` replaces the 5-minute LLM router turn with a zero-LLM Node listener:
 
-1. **Negotiate & stream:** Calls `initialize` (`2026-07-28`), opens `events/stream` SSE push connections (or one `events/poll` pass with `--once`), and persists opaque `cur_<seq>` cursors under `~/.local/state/streams-kit/events-bridge/` so disconnects resume without losing events.
-2. **Route from the same contract:** Reads `orca bot list --json` (up to 2 attempts on transient failure) and runs `planDispatch` / `buildEventHandoffs` from the checked-in `routes` and `eventRoutes` table.
-3. **Atomic claim & private handoff:** For `agent_action.requested`, calls MCP tool `action_claim` (`requestId`) to transition `queued` -> `leased` and retrieve private `params` and `note` over the authenticated MCP tool response (ignoring `already-claimed` / `cancelled` duplicates), writes the handoff body to a `0600` temp file, runs `orca orchestration send --to "bot:<Bot Name>" --chat new --type handoff --body-file <file> --json`, and deletes the temp file. On dispatch failure, calls `action_fail` (`reasonCode: "handoff-failed"`).
-4. **Unchanged specialists:** Receiving specialist bots (`Streams synthesizer`, `Streams episode maker`, `Streams deck builder`, and event specialists) receive the exact same handoff format and may update leases through either `/agent/queue/*` or MCP tools (`action_progress`, `action_complete`, `action_fail`).
+1. **Negotiate & stream:** Calls `initialize` (`2026-07-28`), opens `events/stream` SSE push connections (or one `events/poll` pass with `--once`) across `agent_action.requested`, `agent_action.cancelled`, `capture.saved`, `collection.membership_changed`, `representation.acquired`, and `summary.written`, and persists opaque `cur_<seq>` cursors under `~/.local/state/streams-kit/events-bridge/` so disconnects resume without losing events. Hint bursts are debounced (`--debounce-ms`, default `15000`); commands always dispatch immediately.
+2. **Route & chain acquisition from the same contract:** Reads `orca bot list --json` (up to 2 attempts on transient failure) and runs `planDispatch` / `buildEventHandoffs` from the checked-in `routes` and `eventRoutes` table with monotonic stage filtering (`representation.acquired` with `cut-short`/`transcript` wakes Summarizer only; `whole`/`thin`/`metadata-json` and `summary.written` wake Topic Keeper and Auto-Tagging). When `--acquisition-config` is set, debounced `capture.saved` bursts trigger a non-blocking, lock-guarded `scheduled-run --recent-captures 20` pass without touching `cursors.json` or `runs.jsonl` so immediate ready specialists (such as `Streams YouTube passages`) and subsequent `representation.acquired` events are never blocked. Optional `--gates-file` checks each specialist's zero-LLM `work-check` before waking Orca.
+3. **Atomic claim, cancellation & private handoff:** Records `agent_action.cancelled` before claiming so cancelled requests are skipped. For `agent_action.requested`, calls MCP tool `action_claim` (`requestId`) to transition `queued` -> `leased` and retrieve private `params` and `note` over the authenticated MCP tool response (ignoring `already-claimed` / `cancelled` duplicates), writes the handoff body to a `0600` temp file, runs `orca orchestration send --to "bot:<Bot Name>" --chat new --type handoff --body-file <file> --json`, and deletes the temp file. On dispatch failure, calls `action_fail` (`reasonCode: "handoff-failed"`).
+4. **Health & unchanged specialists:** Writes atomic `0600` privacy-safe `health.json` (`--health-file`) for RiverKeeper monitoring (heartbeats, connected streams, dispatch/gate counts, sanitized error codes only). Receiving specialist bots (`Streams synthesizer`, `Streams episode maker`, `Streams deck builder`, and event specialists) receive the exact same handoff format and may update leases through either `/agent/queue/*` or MCP tools (`action_progress`, `action_complete`, `action_fail`).
 
 Pause the scheduled `Poll Streams agent request queue` automation when running `events-bridge` continuously so only one router owns dispatch.
 
@@ -98,7 +98,7 @@ Orca natively supports addressing distinct bots on this computer (and on paired 
 
 Generate specialist rollout and adoption handoffs directly from `buildSpecialistRolloutHandoff(bot, options)` or `buildSpecialistRolloutHandoffs(available, options)` exported by the validated kit — never hand-author event kinds or queue-lease rules from memory:
 
-- Each event specialist receives **only** the event kinds routed to it in `eventRoutes` (for example, `Streams YouTube passages` receives `item.saved` only and never `collection.updated`; `Streams summarizer` receives `collection.updated` and `item.saved`).
+- Each event specialist receives **only** the event kinds routed to it in `eventRoutes` (for example, `Streams YouTube passages` receives `item.saved` only and never `collection.updated`; `Streams summarizer` receives `collection.updated`, `item.saved`, and `representation.acquired`; `Streams topic keeper` and `Streams auto-tagging` receive `item.saved`, `representation.acquired`, and `summary.written`).
 - Every event rollout handoff states explicitly that batched events carry **no lease** (`leaseId` is absent) and that the **router owns all queue acknowledgment and retry operations**.
 - For `Streams auto-tagging`, pass the approved read-only Streams Kit config path via `autoTaggingReadOnlyKitConfigPath` (or `--auto-tagging-readonly-config` on `queue-router.sh schedule`) so router-started handoffs supply `readOnlyKitConfigPath` for read-only inspection (`STREAMS_KIT_CONFIG`) without reading Orca automation metadata, while keeping write credentials and standing delegation authorization separate.
 
@@ -113,6 +113,8 @@ The checked-in router roster exported by the kit holds the table (`routes` for c
 | `action.requested` with `params.actionSlug` of `decision-brief` or `disagreements` | lease-transfer | `Streams synthesizer` | `streams-composite-summarizer` |
 | `item.saved` | fan-out | `Streams summarizer`, `Streams topic keeper`, `Streams auto-tagging`, `Streams YouTube passages` | `streams-summarizer`, `streams-topic-keeper`, the auto-tagging bot's own, `streams-passages` |
 | `collection.updated` | fan-out | `Streams summarizer` | `streams-summarizer` |
+| `representation.acquired` | fan-out | `Streams summarizer` (`cut-short`/`transcript`), `Streams topic keeper` (`whole`/`thin`/`metadata-json`), `Streams auto-tagging` (`whole`/`thin`/`metadata-json`) | `streams-summarizer`, `streams-topic-keeper`, the auto-tagging bot's own |
+| `summary.written` | fan-out | `Streams topic keeper`, `Streams auto-tagging` | `streams-topic-keeper`, the auto-tagging bot's own |
 
 The Orca recipe refreshes the advertised actions from the roster before its scheduled precheck. The two Brief Actions require kit 0.12.0 or later on both bots. Use the routes in the selected kit. Never add routes by hand on an older kit. Preserve the optional `params.focus` privately in the handoff.
 

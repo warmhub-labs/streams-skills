@@ -1,6 +1,6 @@
 ---
 name: streams-topic-keeper
-version: 0.5.1
+version: 0.5.2
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-topic-keeper
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-topic-keeper
@@ -32,6 +32,10 @@ In Code Mode (`@warmhub/streams-kit`), read the person's standing instructions w
 Do not use any other way of writing to the graph, even if you have one. The tools hold rules that a prompt cannot: they build every record name, refuse anything outside this job, and make a repeated run change nothing. Do not open, read or print any token or credential file; the command reads its own.
 
 On every `membership_set` call, say who you are: `job` is `topic-keeper`, `skillVersion` is the version at the top of this file, `model` is the model you are, and `instructions` lists the names of the standing instructions from `collections_left` that bore on your judgment: those whose `appliesTo` is `topic-keeper` or `everything`. Leave out the rest. Pass the topic `slug` or opaque `id` that `collections_left` gives in `vocabulary`; do not make one up from a label.
+
+## On an event handoff
+
+A lease-free event handoff from `streams-kit events-bridge` (`summary.written`, `representation.acquired` for `whole`/`thin`/`metadata-json`, or `item.saved` for personal notes) carries no `leaseId` and grants no extra write authority. Never call `queue.renew`, `queue.park`, `queue.ack`, or `queue.nack`; the router owns queue acknowledgment and retry. Before reading `collections_left`, run `streams-kit work-check --kind collection --collection-kind topic --recent-captures 20`. That check evaluates the shared graph-derived readiness predicate (2-hour prerequisite grace window), holding back newly saved unacquired web/PDF items and unsummarized `cut-short` or YouTube items until their prerequisite lands or the grace window expires. Exit `10` or `11` ends the event turn quietly (leaving older backlog to the daily reconciliation schedule). On exit `0`, proceed with one bounded batch below.
 
 ## The run
 

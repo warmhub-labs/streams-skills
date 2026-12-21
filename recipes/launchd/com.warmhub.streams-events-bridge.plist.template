@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>Label</key>
+    <string>com.warmhub.streams-events-bridge</string>
+
+    <!--
+      Optional arguments you can append to ProgramArguments before loading:
+        <string>--acquisition-config</string><string>__ACQUISITION_CONFIG__</string>
+        <string>--gates-file</string><string>__GATES_FILE__</string>
+        <string>--auto-tagging-readonly-config</string><string>__AUTO_TAGGING_READONLY_CONFIG__</string>
+      Optional EnvironmentVariables entries for hosts with custom CA bundles or run directories:
+        <key>NODE_EXTRA_CA_CERTS</key><string>__CA_BUNDLE__</string>
+        <key>STREAMS_KIT_RUN_DIR</key><string>__RUN_DIR__</string>
+        <key>STREAMS_KIT_BIN</key><string>__STREAMS_KIT_BIN__</string>
+    -->
+    <key>ProgramArguments</key>
+    <array>
+      <string>__STREAMS_KIT_BIN__</string>
+      <string>events-bridge</string>
+      <string>__STREAMS_KIT_CONFIG__</string>
+      <string>--advertise</string>
+      <string>--debounce-ms</string>
+      <string>15000</string>
+      <string>--health-file</string>
+      <string>__HEALTH_FILE__</string>
+    </array>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+
+    <key>StandardOutPath</key>
+    <string>__LOG_DIR__/events-bridge.stdout.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>__LOG_DIR__/events-bridge.stderr.log</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+      <key>PATH</key>
+      <string>__PATH__</string>
+      <key>ORCA_CLI_COMMAND</key>
+      <string>__ORCA_CLI_COMMAND__</string>
+    </dict>
+  </dict>
+</plist>

@@ -1,6 +1,6 @@
 ---
 name: streams-onboarding
-version: 0.15.1
+version: 0.15.2
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-onboarding
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-onboarding
@@ -139,7 +139,7 @@ npx -y @warmhub/streams-kit@latest instruction_set '{"personSaid":"<their words 
 Each answer can become a list they keep. For each one, propose a list whose charter is that answer, by naming the instruction you just kept. You never write a charter; the tool copies their words:
 
 ```
-npx -y @warmhub/streams-kit@latest collection_set '{"job":"onboarding","skillVersion":"0.15.1","model":"<the model you are>","kind":"list","label":"<two or three words>","instruction":"instruction/working-on-<the same words>","bound":7,"state":"proposed"}'
+npx -y @warmhub/streams-kit@latest collection_set '{"job":"onboarding","skillVersion":"0.15.2","model":"<the model you are>","kind":"list","label":"<two or three words>","instruction":"instruction/working-on-<the same words>","bound":7,"state":"proposed"}'
 ```
 
 A proposed list holds nothing. Show them each one, its label, its charter and its bound, and ask which to open and how many items each should hold at most. A list is a selection, so the bound is small; seven is a starting point, not a rule. Carry what they say, one call each:
@@ -164,7 +164,7 @@ A list they did not speak about stays proposed. Do not open it for them.
 3. Propose a **short** vocabulary: five to twelve topics for a few hundred saved items, fewer for fewer. Each needs a label of two or three words and a boundary description saying what is in and what is out. Prefer subjects that hold several saved items of more than one kind (a paper, a talk about it, a repository) over one-off labels. Use their answer and what they are working on before your own reading. Propose each one:
 
    ```
-   npx -y @warmhub/streams-kit@latest collection_set '{"job":"onboarding","skillVersion":"0.15.1","model":"<the model you are>","kind":"topic","label":"…","description":"…","state":"proposed"}'
+   npx -y @warmhub/streams-kit@latest collection_set '{"job":"onboarding","skillVersion":"0.15.2","model":"<the model you are>","kind":"topic","label":"…","description":"…","state":"proposed"}'
    ```
 
    Each answer gives the topic's slug in `collection` and opaque `id`. Use that identifier from here on; do not work one out from the label.
@@ -217,7 +217,7 @@ For each job they want kept up, ask how often, how much at most, and when they w
 2. **Their host's recipe.** Ask where it should run: this Mac (`launchd`), Linux or another machine with cron or systemd, an Orca bot, a local Claude Desktop task, a Claude routine, or the agent product's own native scheduler (such as Codex automations in `recipes/codex-automation/`). Check existing schedules on this host for the same job and graph first so you do not create a duplicate. Read the matching recipe in `github.com/warmhub-labs/streams-skills` (`recipes/`) and follow it. Every model-driven wake runs `work-check` first. Stop on an empty result. Treat an incomplete check as a failure. The job command names the installed skill; never copy a `SKILL.md` beside the schedule.
    **In Claude Desktop**, for local summaries follow `recipes/claude-desktop/README.md` from the public checkout. Use the Code tab in a dedicated folder. Install the project skills with `--agent claude-code` and preserve other installations. Create a local task as **Manual only**, verify its saved folder and run one approved example with **Run now**. Then update that same task and verify an unattended write and an empty wake in **History**. Keep the app open and the computer awake.
    **On Codex**, use a dedicated chat for one job and graph, separate from onboarding. Follow `recipes/codex-automation/README.md` to reuse a permission profile or offer to create one in the job folder. Verify kit health and cache writes there. Have that chat create its own paused heartbeat. Check the saved destination, command, cadence and cap before enabling it. Verify a real scheduled write without manual approval and check that an empty wake stops cleanly.
-   **On Orca**, use one scheduled specialist for a single job. For requests from Streams or event-driven work, offer one router and specialist bots, not one poll per job. Follow `recipes/orca-bot/README.md` for the **Streams queue router** and the approved specialists. The default routes explicit requests and event hints (`item.saved`, `collection.updated`). Keep a low-frequency backlog reconciler for missed hints. When independent schedules already cover background work, offer `schedule <config> --commands-only` for explicit requests. Keep the precheck and lease filter aligned. Verify scheduled roster refresh even when idle and one real handoff. Show the **Agent event log** at `https://streams.warmhub.io/agents#event-log` and **Actions** toggles at `https://streams.warmhub.io/agents#actions`.
+   **On Orca**, use one scheduled specialist for a single job. For requests from Streams or event-driven work, offer one router and specialist bots, not one poll per job. Follow `recipes/orca-bot/README.md` for the **Streams queue router** and the approved specialists. Prefer the zero-LLM `streams-kit events-bridge` daemon (`recipes/launchd/com.warmhub.streams-events-bridge.plist.template` or `recipes/orca-bot/events-bridge.sh`, with `--advertise` and optional `--acquisition-config` for non-blocking `scheduled-run --recent-captures 20` chaining) over the 5-minute polling cron; it streams `capture.saved`, `representation.acquired`, `summary.written`, `collection.membership_changed`, `agent_action.requested`, and `agent_action.cancelled`. Keep a low-frequency backlog reconciler for missed hints. When independent schedules already cover background work, offer `schedule <config> --commands-only` for explicit requests. Keep the precheck and lease filter aligned. Verify scheduled roster refresh even when idle and one real handoff. Show the **Agent event log** at `https://streams.warmhub.io/agents#event-log` and **Actions** toggles at `https://streams.warmhub.io/agents#actions`.
 3. **Try it once by hand** with the schedule's own command and configuration, and watch it finish. Note that a manual `work-check` and hand run verify configuration and the work gate only; the first unattended run is verified only after its scheduled wake completes (never count an interactive trial as an unattended run).
 4. **Load it** only with their yes, since it changes their machine or account. Tell them where it is, how to stop it, what counts (`written`, `unchanged`, `failed`) it will report, and that each run's writes record the skill version it followed.
 
