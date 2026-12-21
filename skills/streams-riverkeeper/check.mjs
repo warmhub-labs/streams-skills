@@ -12,13 +12,14 @@ const orca = (...args) => JSON.parse(execFileSync("orca", [...args, "--json"], {
 try {
   const runs = read(receipts).trim().split("\n").filter(Boolean).slice(-24).map(line => JSON.parse(line)).filter(row => !row.skipped);
   const last = runs.at(-1);
+  const maxAcquisitionStaleMs = Number(process.env.ACQUISITION_MAX_STALE_MS ?? 7200000);
   const findings = {
-    acquisitionStale: !last || !Number.isFinite(Date.parse(last.at)) || Date.now() - Date.parse(last.at) > 7200000,
+    acquisitionStale: !last || !Number.isFinite(Date.parse(last.at)) || Date.now() - Date.parse(last.at) > maxAcquisitionStaleMs,
     failedRuns: runs.filter(row => row.exit !== 0).length,
     partialRuns: runs.filter(row => row.steps.some(step => step.reasons?.["graph-partial_stream_submission"])).length,
     skillDrift: 0, duplicateSchedules: 0, missingPrecheck: 0, failedPrecheck: 0, failedDispatch: 0,
     missedWakes: 0, incompatibleKit: false,
-    eventsBridgeStale: false, eventsBridgeGateErrors: 0,
+    eventsBridgeStale: false, eventsBridgeGateErrors: 0, eventsBridgeCommandFailures: 0,
     pipelineStalled: 0, pipelineDeferredDailyCap: 0
   };
   let pipelineDiagnostics;
@@ -30,6 +31,7 @@ try {
       findings.eventsBridgeStale = !Number.isFinite(hb) || Date.now() - hb > maxStaleMs ||
         !Array.isArray(h.connectedStreams) || h.connectedStreams.length === 0;
       findings.eventsBridgeGateErrors = Number(h.counts?.gateErrors ?? 0) || 0;
+      findings.eventsBridgeCommandFailures = Number(h.counts?.commandsFailed ?? 0) || 0;
     } catch {
       findings.eventsBridgeStale = true;
     }

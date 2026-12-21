@@ -7,6 +7,7 @@
 
     <!--
       Optional arguments you can append to ProgramArguments before loading:
+        <string>--from</string><string>bot:Streams queue router</string>
         <string>--acquisition-config</string><string>__ACQUISITION_CONFIG__</string>
         <string>--gates-file</string><string>__GATES_FILE__</string>
         <string>--auto-tagging-readonly-config</string><string>__AUTO_TAGGING_READONLY_CONFIG__</string>
@@ -23,6 +24,8 @@
       <string>--advertise</string>
       <string>--debounce-ms</string>
       <string>15000</string>
+      <string>--from</string>
+      <string>bot:Streams queue router</string>
       <string>--health-file</string>
       <string>__HEALTH_FILE__</string>
     </array>
