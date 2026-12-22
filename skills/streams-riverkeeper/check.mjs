@@ -51,6 +51,58 @@ try {
       stalledByReason: p.stalledByReason ?? {}
     };
   }
+  let botRuns;
+  const botRunsPath = process.env.BOT_RUNS_LOG || join(dirname(receipts), "bot-runs.jsonl");
+  if (botRunsPath && existsSync(botRunsPath)) {
+    const windowHours = 24;
+    const cutoff = Date.now() - windowHours * 3600000;
+    const validOutcomes = new Set(["ok", "idle", "partial", "blocked", "failed"]);
+    const byJob = {};
+    let totalRuns = 0;
+    for (const rawLine of read(botRunsPath).split("\n")) {
+      const trimmed = rawLine.trim();
+      if (!trimmed) continue;
+      let row;
+      try { row = JSON.parse(trimmed); } catch { continue; }
+      if (!row || typeof row !== "object" || Array.isArray(row)) continue;
+      const job = typeof row.job === "string" && /^[a-z][a-z0-9-]{0,39}$/.test(row.job) ? row.job : "";
+      const outcome = typeof row.outcome === "string" && validOutcomes.has(row.outcome) ? row.outcome : "";
+      const tsMs = typeof row.ts === "string" ? Date.parse(row.ts) : NaN;
+      if (!job || !outcome || !Number.isFinite(tsMs) || tsMs < cutoff) continue;
+      totalRuns++;
+      const entry = byJob[job] ?? (byJob[job] = {
+        runs: 0, ok: 0, idle: 0, partial: 0, blocked: 0, failed: 0,
+        examined: 0, written: 0, abstained: 0, skipped: 0,
+        backlogRemaining: null, lastOutcome: null, lastReasonCode: null, lastTs: null, _lastMs: -Infinity
+      });
+      entry.runs++;
+      entry[outcome]++;
+      const c = row.counts && typeof row.counts === "object" ? row.counts : {};
+      const num = v => (typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : 0);
+      entry.examined += num(c.examined);
+      entry.written += num(c.written);
+      entry.abstained += num(c.abstained);
+      entry.skipped += num(c.skipped);
+      if (tsMs >= entry._lastMs) {
+        entry._lastMs = tsMs;
+        entry.lastOutcome = outcome;
+        entry.lastTs = new Date(tsMs).toISOString();
+        entry.lastReasonCode =
+          typeof row.reasonCode === "string" &&
+          /^[a-z][a-z0-9_.-]{0,47}$/.test(row.reasonCode) &&
+          !row.reasonCode.includes("..") &&
+          !/[0-9a-f]{32}/i.test(row.reasonCode)
+            ? row.reasonCode
+            : null;
+        entry.backlogRemaining =
+          typeof c.backlogRemaining === "number" && Number.isInteger(c.backlogRemaining) && c.backlogRemaining >= 0
+            ? c.backlogRemaining
+            : null;
+      }
+    }
+    for (const job of Object.keys(byJob)) delete byJob[job]._lastMs;
+    botRuns = { windowHours, totalRuns, byJob };
+  }
   const catalog = JSON.parse(read(join(distribution, "catalog.json")));
   const dir = join(dirname(receipts), "errors");
   const roles = new Set(["acquisition", ...catalog.skills.map(skill => skill.name.slice("streams-".length))]);
@@ -84,7 +136,7 @@ try {
   const active = Object.keys(findings).filter(key => findings[key]);
   if (entries.length) active.push("queue-" + createHash("sha256").update(entries.join("\n")).digest("hex").slice(0,16));
   const signature = active.join(",") || "healthy";
-  console.log(JSON.stringify({ ...findings, pipelineDeferredDailyCap, pending, ...(pipelineDiagnostics ? { pipelineDiagnostics } : {}), signature }));
+  console.log(JSON.stringify({ ...findings, pipelineDeferredDailyCap, pending, ...(pipelineDiagnostics ? { pipelineDiagnostics } : {}), ...(botRuns ? { botRuns } : {}), signature }));
   process.exitCode = signature === (previous ?? "healthy") ? 10 : 0;
 } catch {
   console.error("riverkeeper-check-failed");

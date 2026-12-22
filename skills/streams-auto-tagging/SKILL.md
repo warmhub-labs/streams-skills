@@ -59,6 +59,16 @@ Import [review.mjs](review.mjs) from this folder. Call `candidates(ranked)` in m
 
 Report only aggregate counts and sanitized blockers. Never log content, tag names, private instructions, credentials or identifiers.
 
+## Record run status
+
+When `STREAMS_KIT_RUN_DIR` is set and the selected kit supports `run-log` (requires `@warmhub/streams-kit` after `0.13.10`), append one sanitized telemetry line at the end of each run using a single-line JSON argument (no heredoc pipe):
+
+```sh
+streams-kit run-log record '{"job":"auto-tagging","trigger":"scheduled","outcome":"ok","skillVersion":"0.3.12","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0}}'
+```
+
+Pass the matching `trigger` (`scheduled`, `event:item.saved`, `event:representation.acquired`, `event:summary.written`, or `manual`) and optional `reasonCode`, `durationMs`, `counts.backlogRemaining`, and snake_case `skipReasons`; never include titles, tags, locators, record names, or private text. Skip silently on older kits that lack `run-log`.
+
 ## When work is blocked
 
 If the owner configured the local Streams error queue, use the host's error command (`~/.local/share/streams-kit/report-error` when provisioned) with the job name `auto-tagging`.

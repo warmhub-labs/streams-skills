@@ -1,6 +1,6 @@
 ---
 name: streams-summarizer
-version: 0.4.18
+version: 0.4.19
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-summarizer
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-summarizer
@@ -104,6 +104,16 @@ The command's exit status says how a call ended:
 | 1, or anything else | The call failed and what it printed is an error, not an answer | Run the same call once more. If it fails again on one item's write, leave that item and go on (step 6); if it is `summaries_left` that fails, stop. Report what was printed, word for word. Do not work around it |
 
 If any call returns `refused.rule === "ontology-mismatch"`, stop immediately without retrying, downgrading, or bypassing `select-kit.mjs`; report the rule and installed kit version privately and defer to an owner-led sequenced upgrade (`streams-onboarding`).
+
+## Record run status
+
+When `STREAMS_KIT_RUN_DIR` is set and the selected kit supports `run-log` (requires `@warmhub/streams-kit` after `0.13.10`), append one sanitized telemetry line at the end of each run using a single-line JSON argument (no heredoc pipe):
+
+```sh
+streams-kit run-log record '{"job":"summarizer","trigger":"scheduled","outcome":"ok","skillVersion":"0.4.19","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0}}'
+```
+
+Pass the matching `trigger` (`scheduled`, `event:item.saved`, `event:representation.acquired`, `event:collection.updated`, or `manual`) and optional `reasonCode`, `durationMs`, `counts.backlogRemaining`, and snake_case `skipReasons` (for example `{"cache_miss_no_network":0}`); never include titles, locators, record names, or private text. Skip silently on older kits that lack `run-log`.
 
 ## What is not known
 

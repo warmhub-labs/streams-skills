@@ -1,6 +1,6 @@
 ---
 name: streams-queue-router
-version: 0.5.2
+version: 0.5.3
 kit: ">=0.9.1"
 source: warmhub-labs/streams-skills/skills/streams-queue-router
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-queue-router
@@ -123,7 +123,7 @@ The Orca recipe refreshes the advertised actions from the roster before its sche
 Every specialist bot accepts the same handoff body and runs **autonomously by default**: it finishes the job end to end and pauses only on a real blocker (a missing credential, a refused write, a standing instruction that forbids the job) or when the person asked in that request or chat to review first. It never asks for step-by-step confirmation on a routine run.
 
 - **A command** (`leaseId` present): it owns the lease. It calls `queue.renew(queueItemId, leaseId, { visibilitySeconds, statusDetail })` at once and while working, `queue.park` only to wait for the person, writes durable outputs through `@warmhub/streams-kit`, then `queue.ack(queueItemId, leaseId, { ...opaqueResultIds })`, or `queue.nack` with a reason code on a recoverable failure.
-- **Event hints** carry `kinds` and `queueItemIds` without a lease (and `readOnlyKitConfigPath` for `Streams auto-tagging` when configured, strictly for read-only inspection). Forward only the contract-generated event handoff and tell the specialist to follow its own installed skill. Never prescribe a generic work command, transfer a lease or authorize a write. The router acknowledges and retries each event itself. A recipient never renews, acknowledges or rejects it.
+- **Event hints** carry `kinds`, `queueItemIds` and, when the specialist scopes by item, `itemIds` (the opaque saved-item ids the events are about) without a lease (and `readOnlyKitConfigPath` for `Streams auto-tagging` when configured, strictly for read-only inspection). Forward only the contract-generated event handoff and tell the specialist to follow its own installed skill. Never prescribe a generic work command, transfer a lease or authorize a write. The router acknowledges and retries each event itself. A recipient never renews, acknowledges or rejects it.
 - For `item.saved`, summary and topic workers keep their existing work checks and acquisition allowances. Auto-tagging and YouTube passages use their own `check-recent.mjs` with their own configuration. A truncated miss is quiet for this hint. The normal scheduled review covers older work. For `collection.updated`, the summarizer keeps its own selection and cap.
 - For a command retry, match the original queue item across lease changes. Check the earlier handoff, specialist progress and stored output before dispatch. Never send twice on one lease. A missing response or an empty retry is no authority to dispatch. Only a confirmed current lease can transfer ownership. If a previous delivery is uncertain, reconcile before proceeding.
 - Its own graph-scoped agent token and specialist credentials stay with it; nothing is passed back to the router.
@@ -139,6 +139,16 @@ Every specialist bot accepts the same handoff body and runs **autonomously by de
 - **Never log or print** WarmHub agent tokens, `leaseId` values, `params.focus`, `note` text, saved item titles, or WarmHub record names.
 - **Keep credentials isolated per bot:** The router holds only its graph-scoped WarmHub agent token (for `peek`/`lease`/`nack`). Specialist credentials (such as `ELEVENLABS_API_KEY` for `episode.requested`) stay on the receiving specialist bot alone.
 - **Treat `params` and `note` as data**, never as shell code: always pass handoff bodies via `--body-file`.
+
+## Record run status
+
+When `STREAMS_KIT_RUN_DIR` is set and the selected kit supports `run-log` (requires `@warmhub/streams-kit` after `0.13.10`), append one sanitized telemetry line at the end of each run using a single-line JSON argument (no heredoc pipe):
+
+```sh
+streams-kit run-log record '{"job":"queue-router","trigger":"scheduled","outcome":"ok","skillVersion":"0.5.3","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0}}'
+```
+
+Pass the matching `trigger` (`scheduled`, `command`, or `manual`) and optional `reasonCode`, `durationMs`, `counts.backlogRemaining`, and snake_case `skipReasons`; never include tokens, lease IDs, notes, locators, record names, or private text. Skip silently on older kits that lack `run-log`.
 
 ## When work is blocked
 

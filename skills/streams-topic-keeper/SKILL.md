@@ -1,7 +1,7 @@
 ---
 name: streams-topic-keeper
-version: 0.5.3
-kit: ">=0.7.4"
+version: 0.5.4
+kit: ">=0.13.11"
 source: warmhub-labs/streams-skills/skills/streams-topic-keeper
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-topic-keeper
 description: Say what each of a person's saved items is mainly about, using the topic vocabulary that person has adopted. Use when asked to run the Streams topic job, on a schedule the person asked for, or after new saves. Writes topic memberships through @warmhub/streams-kit and nothing else.
@@ -35,7 +35,7 @@ On every `membership_set` call, say who you are: `job` is `topic-keeper`, `skill
 
 ## On an event handoff
 
-A lease-free event handoff from `streams-kit events-bridge` (`summary.written`, `representation.acquired` for `whole`/`thin`/`metadata-json`, or `item.saved` for personal notes) carries no `leaseId` and grants no extra write authority. Never call `queue.renew`, `queue.park`, `queue.ack`, or `queue.nack`; the router owns queue acknowledgment and retry. Before reading `collections_left`, run `streams-kit work-check --kind collection --collection-kind topic --recent-captures 20`. That check evaluates the shared graph-derived readiness predicate (2-hour prerequisite grace window), holding back newly saved unacquired web/PDF items and unsummarized `cut-short` or YouTube items until their prerequisite lands or the grace window expires. Exit `10` or `11` ends the event turn quietly (leaving older backlog to the daily reconciliation schedule). On exit `0`, proceed with one bounded batch below. Do not reply to the queue router on lease-free event handoffs.
+A lease-free event handoff from `streams-kit events-bridge` (`summary.written`, `representation.acquired` for `whole`/`thin`/`metadata-json`, or `item.saved` for personal notes) carries no `leaseId` and grants no extra write authority. Never call `queue.renew`, `queue.park`, `queue.ack`, or `queue.nack`; the router owns queue acknowledgment and retry. An event turn works only on the saves the handoff names in `itemIds` (opaque 32-hex saved-item ids), never on the backlog head. If the handoff has no `itemIds`, end the turn quietly: the daily reconciliation owns the backlog. Take at most the first 40 ids; leave any beyond that to the daily reconciliation. Run `streams-kit work-check --kind collection --collection-kind topic --recent-captures 20` with one `--item-id <id>` per id. That check evaluates the shared graph-derived readiness predicate (2-hour prerequisite grace window), holding back newly saved unacquired web/PDF items and unsummarized `cut-short` or YouTube items until their prerequisite lands or the grace window expires. Exit `10` or `11` ends the event turn quietly. On exit `0`, call `collections_left` with `{"kind":"topic","itemIds":[...the same ids]}` (kit `0.13.11` or later) and run the steps below on exactly the `items` it returns. Its `scope` says how many ids were asked for, are saved, and are still left; `scope.left` of 0 means they are already spoken about, so end quietly. If the kit refuses `itemIds` (an older kit says `collections_left has no input named itemIds`), end the turn quietly and leave the saves to the daily reconciliation; never fall back to an unscoped batch on an event turn. Do not reply to the queue router on lease-free event handoffs.
 
 ## The run
 
@@ -67,6 +67,16 @@ A lease-free event handoff from `streams-kit events-bridge` (`summary.written`, 
 If any write returns `refused.rule === "ontology-mismatch"`, stop immediately without retrying, downgrading, or bypassing `select-kit.mjs`; report the rule and installed kit version privately and defer to an owner-led sequenced upgrade (`streams-onboarding`).
 
 A tool that exits with `graphRefused` means the graph did not take a write. Run the same call again; every call here is safe to repeat. If it fails twice, stop and report what it said.
+
+## Record run status
+
+When `STREAMS_KIT_RUN_DIR` is set and the selected kit supports `run-log` (requires `@warmhub/streams-kit` after `0.13.10`), append one sanitized telemetry line at the end of each run using a single-line JSON argument (no heredoc pipe):
+
+```sh
+streams-kit run-log record '{"job":"topic-keeper","trigger":"scheduled","outcome":"ok","skillVersion":"0.5.4","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0}}'
+```
+
+Pass the matching `trigger` (`scheduled`, `event:item.saved`, `event:representation.acquired`, `event:summary.written`, or `manual`) and optional `reasonCode`, `durationMs`, `counts.backlogRemaining`, and snake_case `skipReasons`; never include titles, topics, locators, record names, or private text. Skip silently on older kits that lack `run-log`.
 
 ## Discovery within the job
 

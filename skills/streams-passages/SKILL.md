@@ -1,6 +1,6 @@
 ---
 name: streams-passages
-version: 0.3.2
+version: 0.3.3
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-passages
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-passages
@@ -117,7 +117,7 @@ Claims and relations are written from a short Code Mode script. Install the kit 
 import { Effect } from "effect";
 import { runKit } from "@warmhub/streams-kit";
 
-const stamp = { skillVersion: "0.3.2", model: "<the model you are>", instructions: [/* standing instructions you applied */] };
+const stamp = { skillVersion: "0.3.3", model: "<the model you are>", instructions: [/* standing instructions you applied */] };
 
 const outcome = await runKit(
   { profile: { job: "passages", mode: "interactive", capabilities: { writeKinds: ["passage", "commentary", "relation"] } } },
@@ -175,6 +175,16 @@ Call `passages_list` for each saved item you worked on and tell the person, in a
 | 1, or anything else | An error, not an answer. A `transcript_store` the graph refused or could not reach ends here, not at 3 | Run it once more; it is safe to repeat. If it fails again, report what it printed, word for word |
 
 If any write returns `refused.rule === "ontology-mismatch"`, stop immediately without retrying, downgrading, or bypassing `select-kit.mjs`; report the rule and installed kit version privately and defer to an owner-led sequenced upgrade (`streams-onboarding`).
+
+## Record run status
+
+When `STREAMS_KIT_RUN_DIR` is set and the selected kit supports `run-log` (requires `@warmhub/streams-kit` after `0.13.10`), append one sanitized telemetry line at the end of each run using a single-line JSON argument (no heredoc pipe):
+
+```sh
+streams-kit run-log record '{"job":"passages","trigger":"scheduled","outcome":"ok","skillVersion":"0.3.3","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0}}'
+```
+
+Pass the matching `trigger` (`scheduled`, `event:item.saved`, or `manual`) and optional `reasonCode`, `durationMs`, `counts.backlogRemaining`, and snake_case `skipReasons`; never include titles, captions, locators, record names, or private text. Skip silently on older kits that lack `run-log`.
 
 ## What is not known
 

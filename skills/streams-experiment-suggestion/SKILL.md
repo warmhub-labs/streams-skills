@@ -1,6 +1,6 @@
 ---
 name: streams-experiment-suggestion
-version: 0.1.6
+version: 0.1.7
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-experiment-suggestion
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-experiment-suggestion
@@ -42,6 +42,16 @@ Look for one to three experiments worth the person's attention and propose them 
 - **Scoring and limits.** Keep one row per input, arm and repeat. For answer evaluation, use a blind judge from a different model family, with human spot checks and a declared disagreement limit. Report citation precision and recall separately against the gold set, track distractor citations, and include realistic unanswerable cases where relevant. Empty categories carry no score. Count failed and refused calls by arm and pass, predeclare what invalidates a repeat, and disallow silent heuristic fallback. Record which evidence the answer itself used and state what a result would and would not establish.
 
 Before reporting, check every proposal against all applicable requirements. Drop any proposal with a missing control, missing evidence, circular key, unfair baseline, or claim its measurements cannot support. Explain why each qualifying proposal might matter now and what the person could learn or decide from it. Identify whether the idea came from their remarks, a pattern across saves or relevant GitHub work, or the bot's own exploratory connection. When the evidence supports several options, offer genuinely different choices and say which you would try first and why. If none qualify, give the specific evidence or design gap that held them back. Never describe a proposal as a measured finding. After reporting, run the supplied `record` command with the reported candidate resource references so later runs skip them unless they gain new acquired text or notes.
+
+## Record run status
+
+When `STREAMS_KIT_RUN_DIR` is set and the selected kit supports `run-log` (requires `@warmhub/streams-kit` after `0.13.10`), append one sanitized telemetry line at the end of each run using a single-line JSON argument (no heredoc pipe):
+
+```sh
+streams-kit run-log record '{"job":"experiment-suggestion","trigger":"scheduled","outcome":"ok","skillVersion":"0.1.7","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0}}'
+```
+
+Pass the matching `trigger` (`scheduled` or `manual`) and optional `reasonCode`, `durationMs`, `counts.backlogRemaining`, and snake_case `skipReasons`; never include titles, proposals, locators, record names, or private text. Skip silently on older kits that lack `run-log`.
 
 ## Discovery within the job
 
