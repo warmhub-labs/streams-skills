@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-  printf 'Usage: bash %s /path/to/kit.json [--commands-only] [--once] [--advertise] [--debounce-ms <ms>] [--from <handle>] [--cursor-file /path/to/cursors.json] [--health-file /path/to/health.json] [--gates-file /path/to/gates.json] [--acquisition-config /path/to/acquisition.json] [--auto-tagging-readonly-config /path/to/readonly.json]\n' "$0" >&2
+  printf 'Usage: bash %s /path/to/kit.json [--commands-only] [--once] [--advertise] [--debounce-ms <ms>] [--from <handle>] [--cursor-file /path/to/cursors.json] [--health-file /path/to/health.json] [--gates-file /path/to/gates.json] [--specialists-dir /path/to/event-specialists.d] [--acquisition-config /path/to/acquisition.json] [--auto-tagging-readonly-config /path/to/readonly.json]\n' "$0" >&2
   exit 2
 }
 

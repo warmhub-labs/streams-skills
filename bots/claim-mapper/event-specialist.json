@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "bot": "Streams claim mapper",
+  "events": [
+    "representation.acquired",
+    "summary.written"
+  ],
+  "representationFilter": "evidence-ready",
+  "itemScoping": "all",
+  "gate": {
+    "type": "work-check",
+    "kind": "claims",
+    "recentCaptures": 20
+  }
+}

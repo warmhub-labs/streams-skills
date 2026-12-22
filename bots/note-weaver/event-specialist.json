@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "bot": "Streams note weaver",
+  "events": [
+    "item.saved",
+    "representation.acquired",
+    "summary.written"
+  ],
+  "representationFilter": "evidence-ready",
+  "itemScoping": "all",
+  "gate": {
+    "type": "work-check",
+    "kind": "notes",
+    "recentCaptures": 20
+  }
+}
