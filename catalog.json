@@ -157,15 +157,16 @@
     },
     {
       "name": "streams-auto-tagging",
-      "version": "0.3.11",
+      "version": "0.3.12",
       "minimumKit": "0.13.3",
       "source": "warmhub-labs/streams-skills/skills/streams-auto-tagging",
       "scope": "repo:read",
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-auto-tagging",
       "files": {
-        "SKILL.md": "0719c1a57ca74c65aa8a305af816860f2f151020b01cf2f3d213e202bd763ec7",
+        "SKILL.md": "84134d1d4bb294feb9644891c2c608b60b0948edd77b03b93774d26d49c11331",
         "review.mjs": "df0b26a6a0df9b9c35ea9745b43a8514694dc82b56d7c06003ab9bd28f17c17c",
+        "acts.mjs": "36cb9a001a60d5f6f3541e6d094ff5ab28b58fc64e5697d3f6e49a42f31d6d32",
         "check-recent.mjs": "f1dd7210f18aa0e901221da0a7cf6895f6833cd49ddc61371349c280664a9279"
       }
     },
@@ -478,8 +479,9 @@
     "skills/streams-queue-router/SKILL.md": "052ecd46652d364c445b5275a15f3ec20ceac8a9b49a0936049ce54db39951f2",
     "skills/streams-queue-router/report-roster.mjs": "fec4172097203bcf9ebde222a51affc8d9653346c7d4aa5ba122c0ccb05f54d3",
     "skills/streams-queue-router/kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504",
-    "skills/streams-auto-tagging/SKILL.md": "0719c1a57ca74c65aa8a305af816860f2f151020b01cf2f3d213e202bd763ec7",
+    "skills/streams-auto-tagging/SKILL.md": "84134d1d4bb294feb9644891c2c608b60b0948edd77b03b93774d26d49c11331",
     "skills/streams-auto-tagging/review.mjs": "df0b26a6a0df9b9c35ea9745b43a8514694dc82b56d7c06003ab9bd28f17c17c",
+    "skills/streams-auto-tagging/acts.mjs": "36cb9a001a60d5f6f3541e6d094ff5ab28b58fc64e5697d3f6e49a42f31d6d32",
     "skills/streams-auto-tagging/check-recent.mjs": "f1dd7210f18aa0e901221da0a7cf6895f6833cd49ddc61371349c280664a9279",
     "skills/streams-riverkeeper/SKILL.md": "b7461685d1334421792e30246946fef0e89317b1a0c51f07639afb47e83535e0",
     "skills/streams-riverkeeper/check.mjs": "49d480d4e1104a3ca3ba2f9666e41d7806ae9ed719e5bffb0bc894d9d307df70",
