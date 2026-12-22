@@ -12,6 +12,8 @@ from time import monotonic
 from zoneinfo import ZoneInfo
 
 DAILY_CAP = 20
+MAX_CAP = 100
+ACQUISITION_WINDOW = timedelta(hours=8)
 ZONE = ZoneInfo("America/New_York")
 ACQUISITION_STEPS = ["enrich_resources", "acquire_text", "fill_titles"]
 
@@ -32,7 +34,7 @@ def completed_acquisition(path, now):
         finished = datetime.fromisoformat(row["at"]) + timedelta(milliseconds=row["ms"])
         if [step["tool"] for step in steps] != ACQUISITION_STEPS:
             return None
-        if finished.astimezone(ZONE).date() != now.date() or not timedelta(0) <= now - finished <= timedelta(hours=2):
+        if finished.astimezone(ZONE).date() != now.date() or not timedelta(0) <= now - finished <= ACQUISITION_WINDOW:
             return None
         return row["at"]
     return None
@@ -53,7 +55,7 @@ def decide(args, now):
         fcntl.flock(lock, fcntl.LOCK_EX)
         state = json.loads(args.state.read_text()) if args.state.exists() else {}
         if state.get("day") != day:
-            state = {"day": day, "cap": DAILY_CAP, "reserved": 0}
+            state = {"day": day, "cap": args.cap, "reserved": 0}
         limit = max(0, state["cap"] - state["reserved"])
         if limit == 0 or state.get("claimed") == receipt:
             return 10, 0
@@ -86,7 +88,7 @@ def decide(args, now):
         if state.get("checked") != receipt or state.get("outcome") != 0:
             return 10, 0
         state["cap"] = min(state["cap"], args.cap)
-        limit = min(max(0, state["cap"] - state["reserved"]), DAILY_CAP if state["backlog"] else 1)
+        limit = min(max(0, state["cap"] - state["reserved"]), state["cap"] if state["backlog"] else 1)
         state["reserved"] += limit
         state["claimed"] = receipt
         state["backlogClaimed"] = state.get("backlogClaimed", False) or state["backlog"]
@@ -101,7 +103,7 @@ def main():
     parser.add_argument("--receipts", type=Path, required=True)
     parser.add_argument("--recent-check", type=json.loads)
     parser.add_argument("--full-check", type=json.loads)
-    parser.add_argument("--cap", type=int, choices=range(DAILY_CAP + 1), default=DAILY_CAP)
+    parser.add_argument("--cap", type=int, choices=range(MAX_CAP + 1), default=DAILY_CAP)
     args = parser.parse_args()
     try:
         status, limit = decide(args, datetime.now(ZONE))

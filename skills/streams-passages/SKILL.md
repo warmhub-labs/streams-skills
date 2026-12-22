@@ -1,6 +1,6 @@
 ---
 name: streams-passages
-version: 0.3.1
+version: 0.3.2
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-passages
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-passages
@@ -17,7 +17,7 @@ A passage is always the resource's own words, never yours. The outcome you are j
 
 ## On a saved-item event
 
-A lease-free `item.saved` hint grants no permission to write. Never renew or acknowledge it. With the job’s own `STREAMS_KIT_CONFIG`, run `node check-recent.mjs passages` beside this file once. It calls the validated local kit’s `work-check --kind passages --recent-captures 20`. Exit 0 permits inspection only. On 10 (idle) or 11 (no match on this page), stop this hint quietly. Leave older work to the scheduled review. On failure the helper owns the availability report. Never file a second one under a queue ID or batch digest. A separate item-level hold still applies.
+A lease-free `item.saved` hint grants no permission to write. Never renew or acknowledge it. With the job’s own `STREAMS_KIT_CONFIG`, run `node check-recent.mjs passages` beside this file once. It calls the validated local kit’s `work-check --kind passages --recent-captures 20`. Exit 0 does not itself grant write permission; verify the owner's standing instruction (such as instruction/schedule-passages) and approved caption/write route before storing transcripts or cutting passages, and once verified proceed to write. Do not reply to the queue router on lease-free event handoffs. On 10 (idle) or 11 (no match on this page), stop this hint quietly. Leave older work to the scheduled review. On failure the helper owns the availability report. Never file a second one under a queue ID or batch digest. A separate item-level hold still applies.
 
 Look for either:
 - a live YouTube save without a `TimedPassage` on its current transcript (a missing transcript calls for the usual permission and progress checks before obtaining captions); or
@@ -117,7 +117,7 @@ Claims and relations are written from a short Code Mode script. Install the kit 
 import { Effect } from "effect";
 import { runKit } from "@warmhub/streams-kit";
 
-const stamp = { skillVersion: "0.3.1", model: "<the model you are>", instructions: [/* standing instructions you applied */] };
+const stamp = { skillVersion: "0.3.2", model: "<the model you are>", instructions: [/* standing instructions you applied */] };
 
 const outcome = await runKit(
   { profile: { job: "passages", mode: "interactive", capabilities: { writeKinds: ["passage", "commentary", "relation"] } } },

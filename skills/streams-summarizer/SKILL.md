@@ -1,6 +1,6 @@
 ---
 name: streams-summarizer
-version: 0.4.16
+version: 0.4.17
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-summarizer
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-summarizer
@@ -40,7 +40,7 @@ On every write, say who you are: `job` is `summarizer`, `skillVersion` is the ve
 
 ## On a stage or collection event
 
-A lease-free event handoff from `streams-kit events-bridge` (`representation.acquired` for `cut-short` / `transcript` representations, `collection.updated`, or `item.saved` in fallback mode) carries no `leaseId` and grants no extra write authority. Never call `queue.renew`, `queue.park`, `queue.ack`, or `queue.nack`; the router owns queue acknowledgment and retry. Before selecting items, run `streams-kit work-check --kind summary --recent-captures 20 --completeness cut-short` (omit `--completeness` on `collection.updated` or explicit requests). Exit `10` or `11` ends the event turn quietly (leaving older backlog to the daily reconciliation schedule). On exit `0`, run one `localSummaryBatch` call within the configured cap and follow all rules below. After each non-`unchanged` `summary_write`, `streams-kit` automatically emits a best-effort, pointer-only `summary.written` signal via `stage_notify` to wake downstream `Streams topic keeper` and `Streams auto-tagging` (no extra tool call needed; `STREAMS_KIT_STAGE_NOTIFY=off` disables it for offline tests).
+A lease-free event handoff from `streams-kit events-bridge` (`representation.acquired` for `cut-short` / `transcript` representations, `collection.updated`, or `item.saved` in fallback mode) carries no `leaseId` and grants no extra write authority. Never call `queue.renew`, `queue.park`, `queue.ack`, or `queue.nack`; the router owns queue acknowledgment and retry. Before selecting items, run `streams-kit work-check --kind summary --recent-captures 20 --completeness cut-short` (omit `--completeness` on `collection.updated` or explicit requests). Exit `10` or `11` ends the event turn quietly (leaving older backlog to the daily reconciliation schedule). On exit `0`, run one `localSummaryBatch` call within the configured cap and follow all rules below. After each non-`unchanged` `summary_write`, `streams-kit` automatically emits a best-effort, pointer-only `summary.written` signal via `stage_notify` to wake downstream `Streams topic keeper` and `Streams auto-tagging` (no extra tool call needed; `STREAMS_KIT_STAGE_NOTIFY=off` disables it for offline tests). Follow the person's standing instructions for per-event versus backlog daily caps (when standing instructions decouple newly saved event wakes from the nightly backlog cap, event runs do not consume or block on the backlog daily allowance; otherwise honor the shared daily cap). Do not reply to the queue router on lease-free event handoffs.
 
 ## Which texts get a summary
 
