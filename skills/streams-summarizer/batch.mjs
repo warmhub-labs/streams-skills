@@ -74,14 +74,18 @@ function isUnknownAllowReadAgainError(error) {
 // drafting so that writes do not change the order between pages.
 export async function summaryBatch(readPage, input) {
   let { limit, after } = input;
-  const { allowReadAgain, ...restInput } = input;
+  const { allowReadAgain, maxPages, ...restInput } = input;
   const resolvedAllowReadAgain = allowReadAgain === undefined ? false : allowReadAgain;
   let omitAllowReadAgain = false;
   if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
     throw Object.assign(Error("Invalid summary limit"), { stage: "selection", code: "invalid_limit" });
   }
+  if (maxPages !== undefined && (!Number.isInteger(maxPages) || maxPages < 1)) {
+    throw Object.assign(Error("Invalid summary maxPages"), { stage: "selection", code: "invalid_limit" });
+  }
   const cursors = new Set();
   const resources = new Set();
+  let pagesRead = 0;
   let batch;
   while (limit > 0) {
     if (cursors.has(after)) {
@@ -130,7 +134,8 @@ export async function summaryBatch(readPage, input) {
     batch.cacheFilesExpired += page.cacheFilesExpired;
     limit -= page.items.length;
     after = page.next;
-    if (after === undefined) break;
+    pagesRead += 1;
+    if (after === undefined || (maxPages !== undefined && pagesRead >= maxPages)) break;
   }
   if (after === undefined) delete batch.next;
   else batch.next = after;
