@@ -45,10 +45,10 @@ Valid `--kind` values are `summary`, `collection` (narrowed with `--collection-k
 For scheduled `auto-tagging`, also run the read-only capability and standing-grant preflight with the job's actual `streams-kit` executable and credential before scoring:
 
 ```bash
-STREAMS_KIT_CONFIG=<path/to/kit.json> streams-kit preflight --kind auto-tagging --cutoff <ISO cutoff> --job auto-tagging --graph <org>/<graph>
+STREAMS_KIT_CONFIG=<path/to/kit.json> streams-kit preflight --kind auto-tagging [--cutoff <ISO cutoff>] --job auto-tagging --graph <org>/<graph>
 ```
 
-Exit `0` confirms required reads, `acts_prepare`/`acts_apply`, and an active standing grant (without `coin-tag`) matching the job, graph, and fixed cutoff; exit `2` stops before scoring without mutations or private graph text and prints either `{ ok: false, ..., blockers }` (when a preflight check fails, no `refused` key) or `{ refused: { rule, why } }` (on invalid flags/input or a `--graph` mismatch, no `blockers` key). Missing/unreadable config or unexpected errors exit `1` on stderr. During scheduled submission and reconciliation on `@warmhub/streams-kit` versions after `0.13.4`, run `acts_find`, `acts_prepare`, and `acts_apply` with `--aggregate-only --journal <private-journal-path>` and stdin JSON so the kit CLI emits only counts and sanitized refusal/status codes while opaque IDs stay in the mode `0600` private journal.
+Exit `0` confirms required reads, `acts_prepare`/`acts_apply`, and an active standing grant (without `coin-tag`) matching the job and graph (covering all active saves without a restricting cutoff when `--cutoff` is omitted, or matching the fixed cutoff when `--cutoff` is supplied); exit `2` stops before scoring without mutations or private graph text and prints either `{ ok: false, ..., blockers }` (when a preflight check fails, no `refused` key) or `{ refused: { rule, why } }` (on invalid flags/input or a `--graph` mismatch, no `blockers` key). Missing/unreadable config or unexpected errors exit `1` on stderr. During scheduled submission and reconciliation on `@warmhub/streams-kit` versions after `0.13.4`, run `acts_find`, `acts_prepare`, and `acts_apply` with `--aggregate-only --journal <private-journal-path>` and stdin JSON so the kit CLI emits only counts and sanitized refusal/status codes while opaque IDs stay in the mode `0600` private journal.
 
 ## The job command: the person's agent, with the skill
 

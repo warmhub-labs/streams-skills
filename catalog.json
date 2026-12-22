@@ -157,14 +157,14 @@
     },
     {
       "name": "streams-auto-tagging",
-      "version": "0.3.10",
+      "version": "0.3.11",
       "minimumKit": "0.13.3",
       "source": "warmhub-labs/streams-skills/skills/streams-auto-tagging",
       "scope": "repo:read",
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-auto-tagging",
       "files": {
-        "SKILL.md": "c474e78b90bdbc9c9bdd452293d2e406e520da860f828b954cae475ad9078f66",
+        "SKILL.md": "0719c1a57ca74c65aa8a305af816860f2f151020b01cf2f3d213e202bd763ec7",
         "review.mjs": "df0b26a6a0df9b9c35ea9745b43a8514694dc82b56d7c06003ab9bd28f17c17c",
         "check-recent.mjs": "f1dd7210f18aa0e901221da0a7cf6895f6833cd49ddc61371349c280664a9279"
       }
@@ -478,7 +478,7 @@
     "skills/streams-queue-router/SKILL.md": "052ecd46652d364c445b5275a15f3ec20ceac8a9b49a0936049ce54db39951f2",
     "skills/streams-queue-router/report-roster.mjs": "fec4172097203bcf9ebde222a51affc8d9653346c7d4aa5ba122c0ccb05f54d3",
     "skills/streams-queue-router/kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504",
-    "skills/streams-auto-tagging/SKILL.md": "c474e78b90bdbc9c9bdd452293d2e406e520da860f828b954cae475ad9078f66",
+    "skills/streams-auto-tagging/SKILL.md": "0719c1a57ca74c65aa8a305af816860f2f151020b01cf2f3d213e202bd763ec7",
     "skills/streams-auto-tagging/review.mjs": "df0b26a6a0df9b9c35ea9745b43a8514694dc82b56d7c06003ab9bd28f17c17c",
     "skills/streams-auto-tagging/check-recent.mjs": "f1dd7210f18aa0e901221da0a7cf6895f6833cd49ddc61371349c280664a9279",
     "skills/streams-riverkeeper/SKILL.md": "4dccbce5297adc482198e8f418de8052c2c5df90b94290e3eea46a43b31e2b11",
@@ -521,7 +521,7 @@
     "skills/streams-steward/SKILL.md": "3b8dcf1875f7b955e99cb4326b687cbdf67e98cc41b681a314e5334391cf96a3",
     "skills/streams-steward/kit-profile.json": "b2d304397508d06f4e67110bb9fac60898ac45eafbb6a1f06d539bc586a24637",
     "LICENSE": "09209b50220e9a0d5b664998bedf80f4c344e98dd2c6e7481c7733ac3a275a97",
-    "recipes/README.md": "71dbfa7629d065eed4606262e9d3a4a970c665cc3aba92759b0cfad0710d3e97",
+    "recipes/README.md": "9dc1226cc334d9da7dba5725d3d24563327bb962b1e4f479403f780cbed1f35e",
     "recipes/select-kit.mjs": "43ebe4bc5f9eca7eef518a1ae0617cc95e856c05820ef9f1d28580d39b53b0dd",
     "recipes/launchd/README.md": "d600190c0b9f5d39d3cde672b70d872cdc2a8a0ab5822de107a7d428bdf52bee",
     "recipes/launchd/com.warmhub.streams-acquisition.plist.template": "08ff46ced899d754f446ddca3dc09eeb9ca20350ba4f89760262b3fe4b94d9d0",
@@ -531,7 +531,7 @@
     "recipes/cron-systemd/streams-job.cron": "82bd9664e1137902752a24295d1ce088c1bdc7b2667d6ce3f13117249a3c0fe9",
     "recipes/cron-systemd/streams-job.service": "83a483d312284262145452914cecbbd0a4e62d8dfbd5caddc5b29de4e0d579c6",
     "recipes/cron-systemd/streams-job.timer": "e1c1ec67b9f3374c01ffeb3157c632409bfbb030d1a0876301ffe62d029e2dec",
-    "recipes/orca-bot/README.md": "e1894a6cf66cf6fc7fa8211e0af7ead494925450842e195ff5096655ba8cc384",
+    "recipes/orca-bot/README.md": "c6b6fe245d5f496e44214fbca3ac086b15b368451ccc924d37486ee9d5523d0c",
     "recipes/orca-bot/after-acquisition.py": "bce448347c61a1e8e928fba80a048bb966511484fc1d96c403d6accb4008b56b",
     "recipes/orca-bot/claim-mapper.sh": "6ab061e0e3a720dba069bddb03515421c9a4c0806e4d0b72deb8ad8374e580a4",
     "recipes/orca-bot/compare.mjs": "b46a9d981dda34e80f18a18b40e34c3caf74a58d8290707222c037620fc24eed",
