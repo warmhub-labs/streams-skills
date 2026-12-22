@@ -20,8 +20,9 @@ try {
     skillDrift: 0, duplicateSchedules: 0, missingPrecheck: 0, failedPrecheck: 0, failedDispatch: 0,
     missedWakes: 0, incompatibleKit: false,
     eventsBridgeStale: false, eventsBridgeGateErrors: 0, eventsBridgeCommandFailures: 0,
-    pipelineStalled: 0, pipelineDeferredDailyCap: 0
+    pipelineStalled: 0
   };
+  let pipelineDeferredDailyCap = 0;
   let pipelineDiagnostics;
   if (process.env.EVENTS_BRIDGE_HEALTH) {
     try {
@@ -42,7 +43,7 @@ try {
       (Number(p.stalled?.saved ?? 0) || 0) +
       (Number(p.stalled?.youtubeTranscript ?? 0) || 0) +
       (Number(p.stalled?.summary ?? 0) || 0);
-    findings.pipelineDeferredDailyCap = Number(p.stalled?.summaryDeferredDailyCap ?? 0) || 0;
+    pipelineDeferredDailyCap = Number(p.stalled?.summaryDeferredDailyCap ?? 0) || 0;
     pipelineDiagnostics = {
       stalled: p.stalled ?? {},
       bypassedByGraceWindow: Number(p.bypassedByGraceWindow ?? 0) || 0,
@@ -83,7 +84,7 @@ try {
   const active = Object.keys(findings).filter(key => findings[key]);
   if (entries.length) active.push("queue-" + createHash("sha256").update(entries.join("\n")).digest("hex").slice(0,16));
   const signature = active.join(",") || "healthy";
-  console.log(JSON.stringify({ ...findings, pending, ...(pipelineDiagnostics ? { pipelineDiagnostics } : {}), signature }));
+  console.log(JSON.stringify({ ...findings, pipelineDeferredDailyCap, pending, ...(pipelineDiagnostics ? { pipelineDiagnostics } : {}), signature }));
   process.exitCode = signature === (previous ?? "healthy") ? 10 : 0;
 } catch {
   console.error("riverkeeper-check-failed");

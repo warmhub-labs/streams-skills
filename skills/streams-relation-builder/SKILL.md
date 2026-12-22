@@ -33,11 +33,11 @@ Scheduling model-driven Tier 1 semantic linking requires the person's explicit s
 
 ### Tier 0: Deterministic citation and implementation extraction (zero LLM)
 
-Run `extract_relations` first on recent saved items with stored text:
+Run `extract_relations` first on saved items with stored text (pass `after` from the prior report's `nextAfter` until `hasMore` is `false` for full-backlog sweeps; note that `work-check --kind relations` is for `--recent-captures` event gating rather than `--backlog` completion, and new saves that sort before an active sweep cursor are picked up on the next event wake or rescan):
 
-1. Dry-run when inspecting interactively (`{"dryRun": true, "limit": 20}`); on an authorized scheduled run pass `{"dryRun": false, "limit": 20, "stamp": {"job": "relation-builder", "skillVersion": "0.1.0", "model": "deterministic", "instructions": [...]}}`.
-2. `extract_relations` scans stored text (full WarmHub File when file-backed, local cache, or extract) for arXiv IDs, DOIs, GitHub repository locators, and normalized saved-paper titles strictly inside reference sections, applying the `implements` vs. `cites` safeguards automatically.
-3. Record counts (`scanned`, `candidates`, `written`, `unchanged`) only.
+1. Dry-run when inspecting interactively (`{"dryRun": true, "limit": 20}`); on an authorized scheduled or backfill run pass `{"dryRun": false, "limit": 100, "after": "<nextAfter>", "job": "relation-builder", "skillVersion": "0.1.0", "model": "deterministic", "instructions": [...]}`.
+2. `extract_relations` scans stored text (full WarmHub File when file-backed, local cache, or extract) for arXiv IDs, DOIs, GitHub repository locators, and normalized saved-paper titles strictly inside reference sections, applying the `implements` vs. `cites` safeguards automatically and skipping person-rejected edges (`status: "rejected"`) without failing the rest of the page.
+3. Record counts (`scanned`, `remaining`, `candidates`, `written`, `unchanged`, `rejected`) only.
 
 ### Tier 1: Bounded semantic relation and identity-link pass
 
