@@ -1,0 +1,60 @@
+{
+  "Streams summarizer": {
+    "command": [
+      "__NODE_BIN__",
+      "__STREAMS_KIT_BIN__",
+      "work-check",
+      "--kind",
+      "summary",
+      "--recent-captures",
+      "20"
+    ],
+    "env": {
+      "STREAMS_KIT_CONFIG": "__STREAMS_KIT_CONFIG__"
+    }
+  },
+  "Streams topic keeper": {
+    "command": [
+      "__NODE_BIN__",
+      "__STREAMS_KIT_BIN__",
+      "work-check",
+      "--kind",
+      "collection",
+      "--collection-kind",
+      "topic",
+      "--recent-captures",
+      "20"
+    ],
+    "env": {
+      "STREAMS_KIT_CONFIG": "__STREAMS_KIT_CONFIG__"
+    }
+  },
+  "Streams auto-tagging": {
+    "command": [
+      "__NODE_BIN__",
+      "__STREAMS_KIT_BIN__",
+      "work-check",
+      "--kind",
+      "auto-tagging",
+      "--recent-captures",
+      "20"
+    ],
+    "env": {
+      "STREAMS_KIT_CONFIG": "__STREAMS_KIT_CONFIG__"
+    }
+  },
+  "Streams YouTube passages": {
+    "command": [
+      "__NODE_BIN__",
+      "__STREAMS_KIT_BIN__",
+      "work-check",
+      "--kind",
+      "passages",
+      "--recent-captures",
+      "20"
+    ],
+    "env": {
+      "STREAMS_KIT_CONFIG": "__STREAMS_KIT_CONFIG__"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 ---
 name: streams-topic-keeper
-version: 0.5.2
+version: 0.5.3
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-topic-keeper
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-topic-keeper
@@ -35,7 +35,7 @@ On every `membership_set` call, say who you are: `job` is `topic-keeper`, `skill
 
 ## On an event handoff
 
-A lease-free event handoff from `streams-kit events-bridge` (`summary.written`, `representation.acquired` for `whole`/`thin`/`metadata-json`, or `item.saved` for personal notes) carries no `leaseId` and grants no extra write authority. Never call `queue.renew`, `queue.park`, `queue.ack`, or `queue.nack`; the router owns queue acknowledgment and retry. Before reading `collections_left`, run `streams-kit work-check --kind collection --collection-kind topic --recent-captures 20`. That check evaluates the shared graph-derived readiness predicate (2-hour prerequisite grace window), holding back newly saved unacquired web/PDF items and unsummarized `cut-short` or YouTube items until their prerequisite lands or the grace window expires. Exit `10` or `11` ends the event turn quietly (leaving older backlog to the daily reconciliation schedule). On exit `0`, proceed with one bounded batch below.
+A lease-free event handoff from `streams-kit events-bridge` (`summary.written`, `representation.acquired` for `whole`/`thin`/`metadata-json`, or `item.saved` for personal notes) carries no `leaseId` and grants no extra write authority. Never call `queue.renew`, `queue.park`, `queue.ack`, or `queue.nack`; the router owns queue acknowledgment and retry. Before reading `collections_left`, run `streams-kit work-check --kind collection --collection-kind topic --recent-captures 20`. That check evaluates the shared graph-derived readiness predicate (2-hour prerequisite grace window), holding back newly saved unacquired web/PDF items and unsummarized `cut-short` or YouTube items until their prerequisite lands or the grace window expires. Exit `10` or `11` ends the event turn quietly (leaving older backlog to the daily reconciliation schedule). On exit `0`, proceed with one bounded batch below. Do not reply to the queue router on lease-free event handoffs.
 
 ## The run
 
