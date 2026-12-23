@@ -15,7 +15,7 @@
 //   notes   : {"savedItems":["resource/..."]}  (array, not "savedItem"; or {"topic":"<slug>","limit":20,"after":"<cursor>"})
 //   near    : {"savedItem":"resource/..."}
 //   search  : {"query":"<terms>","mode":"hybrid","limit":10}  (mode, limit, cursor optional)
-//   content : {"savedItem":"resource/...","outlineOnly":true}  (or section, chunk, chunkChars)
+//   content : {"savedItem":"resource/...","outlineOnly":true}  (or {"savedItem":"resource/...","section":"Methods","chunk":0,"chunkChars":12000}; "section" is a non-empty heading title string from outlineOnly untrusted.headings[].title, exact or case-insensitive substring match, not a heading index number)
 //
 // Run `node read.mjs --help` to print usage and per-action JSON examples.
 import { existsSync, realpathSync } from "node:fs";
@@ -30,7 +30,8 @@ const ACTION_EXAMPLES = {
   notes: '{"savedItems":["resource/..."]}  (array, not "savedItem"; or {"topic":"<slug>","limit":20,"after":"<cursor>"})',
   near: '{"savedItem":"resource/..."}',
   search: '{"query":"<terms>","mode":"hybrid","limit":10}  (mode, limit, cursor optional)',
-  content: '{"savedItem":"resource/...","outlineOnly":true}  (or section, chunk, chunkChars)'
+  content:
+    '{"savedItem":"resource/...","outlineOnly":true}  (or {"savedItem":"resource/...","section":"Methods","chunk":0,"chunkChars":12000}; "section" is a non-empty heading title string from outlineOnly untrusted.headings[].title, exact or case-insensitive substring match, not a heading index number)'
 };
 const DEFAULT_STDIN_TIMEOUT_MS = 5_000;
 const MAX_STDIN_TIMEOUT_MS = 60_000;
@@ -236,6 +237,18 @@ if (action === "notes" && Object.prototype.hasOwnProperty.call(input, "savedItem
     example: ACTION_EXAMPLES.notes
   });
 }
+if (
+  action === "content" &&
+  Object.prototype.hasOwnProperty.call(input, "section") &&
+  input.section !== undefined &&
+  (typeof input.section !== "string" || input.section.trim() === "")
+) {
+  fail(
+    2,
+    'content "section" must be a non-empty heading title string from outlineOnly untrusted.headings[].title (exact or case-insensitive substring match, not a heading index number)',
+    { example: ACTION_EXAMPLES.content }
+  );
+}
 const savedItem = action === "inspect" || action === "near" || action === "content" ? requireString("savedItem") : undefined;
 const query = action === "search" ? requireString("query") : undefined;
 
@@ -275,6 +288,13 @@ try {
         });
     }
   });
+  if (action === "content" && result && typeof result === "object" && result.reason === "section-not-found") {
+    fail(
+      2,
+      'content "section" did not match any heading title; run with {"savedItem":"resource/...","outlineOnly":true} and pass a heading title string from untrusted.headings[].title (exact or case-insensitive substring match, not a heading index number)',
+      { reason: "section-not-found", example: ACTION_EXAMPLES.content }
+    );
+  }
   console.log(JSON.stringify(result));
 } catch (err) {
   const rule = refusalRule(err);
