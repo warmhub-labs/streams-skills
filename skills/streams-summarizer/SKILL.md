@@ -50,7 +50,7 @@ A lease-free event handoff from `streams-kit events-bridge` (`representation.acq
 
 To get a video's captions stored in the first place, or to cut passages (the exact words of a moment in a talk or of a saved text) and cite them in claims or relations, use the `streams-passages` skill.
 
-`summaries_left` lists both kinds by default and says which each is; pass `completeness: "cut-short"` (on kit versions after `0.13.4`) for scheduled, unselected runs so `whole` texts do not consume slots ahead of older `cut-short` saves. Omit `completeness` when the person or another job asks for an explicit selection (`savedItems`, `tag`, `list`, or `topic`) so `whole` texts and short stored transcripts remain included. A `thin` record, a page that gave almost no words, is never handed back.
+`summaries_left` lists both kinds by default and says which each is; pass `completeness: "cut-short"` (on kit versions after `0.13.4`) for scheduled, unselected runs so non-transcript `whole` texts do not consume slots ahead of older `cut-short` saves (stored video `transcript` records are included under `completeness: "cut-short"` regardless of whether they were stored `whole` or `cut-short`). Omit `completeness` when the person or another job asks for an explicit selection (`savedItems`, `tag`, `list`, or `topic`) so non-transcript `whole` texts remain included. A `thin` record, a page that gave almost no words, is never handed back.
 
 ## The run
 
