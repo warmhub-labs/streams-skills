@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { readFileSync, realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 // Keep in sync with summaryCoverageFromInspect in summaries.ts.
 // kit.read.inspect omits untrusted.summary when no visible current summary exists.
@@ -385,4 +387,50 @@ export function localSummaryBatch(bin, input) {
       throw Object.assign(Error("Summary read failed (exit 0, invalid_json)"), { stage: "selection", exitStatus: result.status, code: "invalid_json" });
     }
   }, input);
+}
+
+const SAFE_FAILURE_FIELDS = ["stage", "code", "exitStatus", "rule", "stopped", "httpStatus", "detailCode"];
+
+// Command form, so an unattended run selects its batch in one call without writing
+// a wrapper script: `node batch.mjs <kit bin.js>` with the input as JSON on stdin
+// (an inline argument is for input that names nothing private). Prints the batch as one JSON line. On failure prints only the allowlisted
+// diagnostic fields and exits 2 (refused), 3 (graph refused) or 1.
+export async function runBatchCommand(argv, readStdin = () => readFileSync(0, "utf8")) {
+  const [bin, inline] = argv;
+  if (typeof bin !== "string" || bin === "") {
+    return { status: 1, out: { stage: "selection", code: "missing_input" } };
+  }
+  let input;
+  try {
+    const raw = inline ?? readStdin();
+    input = JSON.parse(raw === undefined || raw.trim() === "" ? "{}" : raw);
+  } catch {
+    return { status: 1, out: { stage: "selection", code: "invalid_json" } };
+  }
+  if (input === null || typeof input !== "object" || Array.isArray(input)) {
+    return { status: 1, out: { stage: "selection", code: "invalid_json" } };
+  }
+  try {
+    return { status: 0, out: await localSummaryBatch(bin, input) };
+  } catch (error) {
+    const out = { stage: "selection", code: "unexpected_error" };
+    for (const key of SAFE_FAILURE_FIELDS) {
+      if (error?.[key] !== undefined) out[key] = error[key];
+    }
+    return { status: out.code === "refused" ? 2 : out.code === "graph_refused" ? 3 : 1, out };
+  }
+}
+
+const invokedDirectly = (() => {
+  try {
+    return typeof process.argv[1] === "string" && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+})();
+
+if (invokedDirectly) {
+  const { status, out } = await runBatchCommand(process.argv.slice(2));
+  process.stdout.write(`${JSON.stringify(out)}\n`);
+  process.exitCode = status;
 }
