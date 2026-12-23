@@ -11,6 +11,7 @@
   "gate": {
     "type": "work-check",
     "kind": "notes",
-    "recentCaptures": 20
+    "recentCaptures": 20,
+    "authorLane": "streams-note-weaver"
   }
 }

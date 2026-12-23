@@ -224,7 +224,7 @@
       "files": {
         "SKILL.md": "dfca589004ede0d00c591ad09f5ceded5bce6f49b93becb649611420541df276",
         "kit-profile.json": "be74ada4bd2df4484a87b905260c512544f532a387acb6635048a6928f51f20c",
-        "event-specialist.json": "b7a8cefe2173b748abf31dd74ea5c4d379c7429a5c8ddd675b907b1ed99b5d88"
+        "event-specialist.json": "d017d9bca646cb0e79280652288797b32cf49ce10d587cbdd2a269f1956fe0cc"
       }
     },
     {
@@ -238,7 +238,7 @@
       "files": {
         "SKILL.md": "f6abb0852e095455bf515c062a982d4640da68e72d924056ccbc3f3212f74dc2",
         "kit-profile.json": "6792d43dad10e5991ccb0f4f832e23b74cd1ea6e9dee8f866c9c72ca42674133",
-        "event-specialist.json": "c2388e67e6d84a36d09ea7a59e98047c8cee0477938fa9b25e6a8b309942b512"
+        "event-specialist.json": "fdb3bbd00c0dac5fcbbad8b47efc0bf8ab85f1c188fa154f9867e79ed76880a3"
       }
     },
     {
@@ -252,7 +252,7 @@
       "files": {
         "SKILL.md": "0492177484b04439906475ed0cf1f38ccd1e7e5158ac3bc309c135e15a8ee709",
         "kit-profile.json": "2f8bb2919b3cbab8252518a3bdc6695dfdcc1ccadf61c421129fe3b0763b759c",
-        "event-specialist.json": "1b42e2b0bbe7af3c1abdbb48ce0b895116f571aecafff341cdc24beb41530d57"
+        "event-specialist.json": "44d694bb595969c5d02dbbd109c2408ee575f872b30634b7b03e180e6ba6da05"
       }
     },
     {
@@ -437,13 +437,13 @@
     "bots/deck-builder/kit-profile.json": "30b8aec798534496fbe4a8d5544603c28d3ac50ea64639d8718455b2ad4b79e0",
     "bots/relation-builder/SOUL.md": "0f28b7759e7a6f9de669f1e4ebc8907b13c1f4a91219d43c4617f196204879a8",
     "bots/relation-builder/kit-profile.json": "be74ada4bd2df4484a87b905260c512544f532a387acb6635048a6928f51f20c",
-    "bots/relation-builder/event-specialist.json": "b7a8cefe2173b748abf31dd74ea5c4d379c7429a5c8ddd675b907b1ed99b5d88",
+    "bots/relation-builder/event-specialist.json": "d017d9bca646cb0e79280652288797b32cf49ce10d587cbdd2a269f1956fe0cc",
     "bots/note-weaver/SOUL.md": "f1e4a52d1ad0a300a8d573afefa5fe0a102925cac51a3c45a9edb4e466d82f6f",
     "bots/note-weaver/kit-profile.json": "6792d43dad10e5991ccb0f4f832e23b74cd1ea6e9dee8f866c9c72ca42674133",
-    "bots/note-weaver/event-specialist.json": "c2388e67e6d84a36d09ea7a59e98047c8cee0477938fa9b25e6a8b309942b512",
+    "bots/note-weaver/event-specialist.json": "fdb3bbd00c0dac5fcbbad8b47efc0bf8ab85f1c188fa154f9867e79ed76880a3",
     "bots/claim-mapper/SOUL.md": "42824509d140b6757bd8304c4a4a4f6e8db501bac2d6bfbd99abf33cf5d84a52",
     "bots/claim-mapper/kit-profile.json": "2f8bb2919b3cbab8252518a3bdc6695dfdcc1ccadf61c421129fe3b0763b759c",
-    "bots/claim-mapper/event-specialist.json": "1b42e2b0bbe7af3c1abdbb48ce0b895116f571aecafff341cdc24beb41530d57",
+    "bots/claim-mapper/event-specialist.json": "44d694bb595969c5d02dbbd109c2408ee575f872b30634b7b03e180e6ba6da05",
     "bots/verdict-auditor/SOUL.md": "a5a5eca97c5563f9a3c639e474623a6897f5a5701ee242adc1d9f66a408a44f5",
     "bots/verdict-auditor/kit-profile.json": "82ab4a89217125a12196132c2936a956ac0a3d6606ddfce2c297243a8a67b1f3",
     "bots/hygiene-keeper/SOUL.md": "45874ec5c94889bfb9306eb3003f29d0dee9c1fc8aeb82bb0c0159580a2c85ea",
@@ -495,13 +495,13 @@
     "skills/streams-gap-finder/evidence.md": "92aba19594a12254d050a472bcf314c0a4924c17041486fd0a261a63399c543c",
     "skills/streams-relation-builder/SKILL.md": "dfca589004ede0d00c591ad09f5ceded5bce6f49b93becb649611420541df276",
     "skills/streams-relation-builder/kit-profile.json": "be74ada4bd2df4484a87b905260c512544f532a387acb6635048a6928f51f20c",
-    "skills/streams-relation-builder/event-specialist.json": "b7a8cefe2173b748abf31dd74ea5c4d379c7429a5c8ddd675b907b1ed99b5d88",
+    "skills/streams-relation-builder/event-specialist.json": "d017d9bca646cb0e79280652288797b32cf49ce10d587cbdd2a269f1956fe0cc",
     "skills/streams-note-weaver/SKILL.md": "f6abb0852e095455bf515c062a982d4640da68e72d924056ccbc3f3212f74dc2",
     "skills/streams-note-weaver/kit-profile.json": "6792d43dad10e5991ccb0f4f832e23b74cd1ea6e9dee8f866c9c72ca42674133",
-    "skills/streams-note-weaver/event-specialist.json": "c2388e67e6d84a36d09ea7a59e98047c8cee0477938fa9b25e6a8b309942b512",
+    "skills/streams-note-weaver/event-specialist.json": "fdb3bbd00c0dac5fcbbad8b47efc0bf8ab85f1c188fa154f9867e79ed76880a3",
     "skills/streams-claim-mapper/SKILL.md": "0492177484b04439906475ed0cf1f38ccd1e7e5158ac3bc309c135e15a8ee709",
     "skills/streams-claim-mapper/kit-profile.json": "2f8bb2919b3cbab8252518a3bdc6695dfdcc1ccadf61c421129fe3b0763b759c",
-    "skills/streams-claim-mapper/event-specialist.json": "1b42e2b0bbe7af3c1abdbb48ce0b895116f571aecafff341cdc24beb41530d57",
+    "skills/streams-claim-mapper/event-specialist.json": "44d694bb595969c5d02dbbd109c2408ee575f872b30634b7b03e180e6ba6da05",
     "skills/streams-verdict-auditor/SKILL.md": "82612415d9ee65d7b2ea243b1d57a9dabc59d05d9b441167bda72459dc192466",
     "skills/streams-verdict-auditor/kit-profile.json": "82ab4a89217125a12196132c2936a956ac0a3d6606ddfce2c297243a8a67b1f3",
     "skills/streams-hygiene-keeper/SKILL.md": "1f86423fb6c245c74d9aff697a5294f11da4f7590933b29a1694b861893e3e2f",
@@ -535,7 +535,7 @@
     "recipes/cron-systemd/streams-job.timer": "e1c1ec67b9f3374c01ffeb3157c632409bfbb030d1a0876301ffe62d029e2dec",
     "recipes/orca-bot/README.md": "f579411a056669480cd2e6293cfeaf3ac1dcd265f4e7e2ef0fdb4d59724e317e",
     "recipes/orca-bot/after-acquisition.py": "bce448347c61a1e8e928fba80a048bb966511484fc1d96c403d6accb4008b56b",
-    "recipes/orca-bot/claim-mapper.sh": "6ab061e0e3a720dba069bddb03515421c9a4c0806e4d0b72deb8ad8374e580a4",
+    "recipes/orca-bot/claim-mapper.sh": "5afdd011332df7a335cec1a5b209ef2b9190712fa3066386dbc5f39c4600b85b",
     "recipes/orca-bot/compare.mjs": "b46a9d981dda34e80f18a18b40e34c3caf74a58d8290707222c037620fc24eed",
     "recipes/orca-bot/deck-builder.sh": "fa27ea452c64d3ce3a7baf6241dbecfd4410ff85b36eac25f368889e48845a18",
     "recipes/orca-bot/episode-maker.sh": "933e63dd04aa6d5093318ffbac0ad70fd2cc994e90959e3a9ce7acff88637ca9",
@@ -545,10 +545,10 @@
     "recipes/orca-bot/frontier-scout.sh": "954a789334eb2c8974c306a2f0bfd4142e19e010655b0b77901f0fde6e4257f9",
     "recipes/orca-bot/hygiene-keeper.sh": "efbfafa82f9c49eafd937117c6696501c491a400af3e8ac92dbb001d44141094",
     "recipes/orca-bot/local-acquirer.sh": "6a82e167770be292905a2f374662a7b6bbfe05b1a0fd223f6146b7d9c137356c",
-    "recipes/orca-bot/note-weaver.sh": "f20967036ce54b77325a2505cc53d80fedbbc9874765730586fbae0c2cc1d609",
+    "recipes/orca-bot/note-weaver.sh": "8a9fa89fd985c42d641b7ff10b6130438bb3b972ba51fa273d4d737ee3798ec5",
     "recipes/orca-bot/propose-bot.sh.template": "12c313d206b61941eb5b8d440ac244fc4a095249a8f28435e5b758ceeecd8255",
     "recipes/orca-bot/queue-router.sh": "d78f64fe994ece5bd49d90c16295a52069c3c43f0891684109e96b3a1396c0c9",
-    "recipes/orca-bot/relation-builder.sh": "780441d2066168ad85d67708667b1b3733c2948a87a5a4a57043b674c6ce3fa1",
+    "recipes/orca-bot/relation-builder.sh": "a2743726615e305cbd3ed59567611540c9363bdcd5b56a80f2ea990c8dd55062",
     "recipes/orca-bot/resurfacing-radar.sh": "751bbe09da8437ca95c493c3ba97f71b79d7ed3a12d62f5e5c8318794875e433",
     "recipes/orca-bot/synthesis-steward.sh": "89a92f8e5f95a7ab1f0204a96e30c5a16671839684807c6b690a9cd9a3ee3daf",
     "recipes/orca-bot/synthesizer.sh": "c00a5b43c0c7fec7f7b85656e5d657ce2a3b5c40fad7e290dc4533ffc9195ec2",

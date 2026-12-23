@@ -10,6 +10,7 @@
   "gate": {
     "type": "work-check",
     "kind": "claims",
-    "recentCaptures": 20
+    "recentCaptures": 20,
+    "authorLane": "streams-claim-mapper"
   }
 }

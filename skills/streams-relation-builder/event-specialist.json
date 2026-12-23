@@ -10,6 +10,7 @@
   "gate": {
     "type": "work-check",
     "kind": "relations",
-    "recentCaptures": 20
+    "recentCaptures": 20,
+    "authorLane": "streams-relation-builder"
   }
 }
