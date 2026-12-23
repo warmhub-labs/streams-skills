@@ -1,7 +1,7 @@
 ---
 name: streams-relation-builder
-version: 0.1.0
-kit: ">=0.13.5"
+version: 0.1.1
+kit: ">=0.13.12"
 source: warmhub-labs/streams-skills/skills/streams-relation-builder
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-relation-builder
 description: Build durable cross-item ResourceRelation and IdentityLink edges across a person's saved items in two tiers: deterministic citation/link extraction first, then bounded semantic relation and identity-link proposals grounded in stored text and summaries. Writes through @warmhub/streams-kit and nothing else.
@@ -35,7 +35,7 @@ Scheduling model-driven Tier 1 semantic linking requires the person's explicit s
 
 Run `extract_relations` first on saved items with stored text (pass `after` from the prior report's `nextAfter` until `hasMore` is `false` for full-backlog sweeps; note that `work-check --kind relations` is for `--recent-captures` event gating rather than `--backlog` completion, and new saves that sort before an active sweep cursor are picked up on the next event wake or rescan):
 
-1. Dry-run when inspecting interactively (`{"dryRun": true, "limit": 20}`); on an authorized scheduled or backfill run pass `{"dryRun": false, "limit": 100, "after": "<nextAfter>", "job": "relation-builder", "skillVersion": "0.1.0", "model": "deterministic", "instructions": [...]}`.
+1. Dry-run when inspecting interactively (`{"dryRun": true, "limit": 20}`); on an authorized scheduled or backfill run pass `{"dryRun": false, "limit": 100, "after": "<nextAfter>", "job": "relation-builder", "skillVersion": "0.1.1", "model": "deterministic", "instructions": [...]}`.
 2. `extract_relations` scans stored text (full WarmHub File when file-backed, local cache, or extract) for arXiv IDs, DOIs, GitHub repository locators, and normalized saved-paper titles strictly inside reference sections, applying the `implements` vs. `cites` safeguards automatically and skipping person-rejected edges (`status: "rejected"`) without failing the rest of the page.
 3. Record counts (`scanned`, `remaining`, `candidates`, `written`, `unchanged`, `rejected`) only.
 
@@ -53,7 +53,7 @@ For up to the configured per-run cap (default 10 saved items per wake):
    - `related-to`: use sparingly and only when two items share a concrete mechanism, benchmark, or problem — never for vague same-topic proximity.
 3. Assert a symmetric `IdentityLink` (`same-work`, `mirror`, `cross-post`, `alias`) when two saved resources are the same underlying work across modalities (for example an arXiv preprint and its blog mirror or cross-post). Never claim `IdentityLink` for a discussion *about* a work (use `replies-to` instead).
 4. Include a crisp one-sentence `rationale` (or `evidenceNote` for `IdentityLink`) and attach `Passage` / `TimedPassage` `evidence` pointers whenever available.
-5. On every write, stamp `job: "relation-builder"`, `skillVersion: "0.1.0"`, `model`, and the `instructions` record names applied.
+5. On every write, stamp `job: "relation-builder"`, `skillVersion: "0.1.1"`, `model`, and the `instructions` record names applied.
 
 ## Stopping conditions and safety rules
 

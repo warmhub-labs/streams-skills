@@ -1,7 +1,7 @@
 ---
 name: streams-note-weaver
-version: 0.1.0
-kit: ">=0.13.5"
+version: 0.1.1
+kit: ">=0.13.12"
 source: warmhub-labs/streams-skills/skills/streams-note-weaver
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-note-weaver
 description: Weave a person's PersonalNote records and margin notes into their Streams graph by linking notes to related saved resources, filing them under adopted topics, outlining dense companion resources, and drafting grounded research-note Briefs that synthesize the person's own evolving position. Writes through @warmhub/streams-kit and nothing else.

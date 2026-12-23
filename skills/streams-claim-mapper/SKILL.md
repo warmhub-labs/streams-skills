@@ -1,7 +1,7 @@
 ---
 name: streams-claim-mapper
-version: 0.1.0
-kit: ">=0.13.5"
+version: 0.1.1
+kit: ">=0.13.12"
 source: warmhub-labs/streams-skills/skills/streams-claim-mapper
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-claim-mapper
 description: Extract atomic, version-pinned claim Commentary with stances from saved items with stored text, cross-check claims against topic peers to assert contradicts relations, and draft disagreement Briefs when conflicts cluster. Writes through @warmhub/streams-kit and nothing else.
