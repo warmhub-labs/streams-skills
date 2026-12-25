@@ -85,6 +85,8 @@ export function summarySkipReasons(batch) {
 
 const UNKNOWN_ALLOW_READ_AGAIN_RE = /\bhas no input named allowReadAgain\b/;
 const UNKNOWN_ALLOW_READ_AGAIN = Symbol("unknownAllowReadAgain");
+const UNKNOWN_ITEM_IDS_RE = /^summaries_left has no input named itemIds$/;
+const OPAQUE_ITEM_ID_RE = /^[0-9a-f]{32}$/;
 
 function isUnknownAllowReadAgainJson(stdout, stderr) {
   for (const raw of [stdout, stderr]) {
@@ -120,6 +122,20 @@ function isUnknownAllowReadAgainError(error) {
 export async function summaryBatch(readPage, input) {
   let { limit, after } = input;
   const { allowReadAgain, maxPages, ...restInput } = input;
+  const hasItemIds = restInput.itemIds !== undefined;
+  if (hasItemIds) {
+    if (
+      !Array.isArray(restInput.itemIds) ||
+      restInput.itemIds.length < 1 ||
+      restInput.itemIds.length > 50 ||
+      !restInput.itemIds.every(id => typeof id === "string" && OPAQUE_ITEM_ID_RE.test(id))
+    ) {
+      throw Object.assign(Error("Invalid summary itemIds"), { stage: "selection", code: "invalid_item_ids" });
+    }
+    if (limit === undefined) {
+      limit = restInput.itemIds.length;
+    }
+  }
   const resolvedAllowReadAgain = allowReadAgain === undefined ? false : allowReadAgain;
   let omitAllowReadAgain = false;
   if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
@@ -154,7 +170,7 @@ export async function summaryBatch(readPage, input) {
         throw error;
       }
     }
-    if (!page.complete || page.stopped || page.items.length > limit) {
+    if (!page.complete || page.stopped || page.items.length > limit || (hasItemIds && page.next !== undefined)) {
       const safeStopped =
         typeof page.stopped === "string" && SAFE_RULE_PATTERN.test(page.stopped) ? page.stopped : undefined;
       throw Object.assign(Error("Incomplete summary selection"), {
@@ -219,7 +235,7 @@ const ALLOWLISTED_JSON_ERROR_CODES = new Set([
   "SERVICE_UNAVAILABLE", "UNAVAILABLE", "GATEWAY_TIMEOUT", "INTERNAL_ERROR",
   "BACKEND", "NETWORK", "NETWORK_ERROR", "VALIDATION_ERROR", "VALIDATION_FAILED",
   "CANCELLED", "CLIENT_INCOMPATIBLE", "VIRTUAL_GRAPH_UNSUPPORTED",
-  "ONTOLOGY_MISMATCH", "CONFIG_NOT_FOUND", "CONFIG_INVALID",
+  "ONTOLOGY_MISMATCH", "UNSUPPORTED_ITEM_IDS", "CONFIG_NOT_FOUND", "CONFIG_INVALID",
   "CONFIG_UNREADABLE", "CREDENTIAL_UNREADABLE", "CACHE_UNWRITABLE",
   "STDIN_READ_FAILED", "RUNTIME_ERROR", "EMPTY_ERROR_OUTPUT",
 ]);
@@ -313,6 +329,14 @@ function extractSafeSelectionDetails(stdout, stderr) {
       SAFE_RULE_PATTERN.test(parsed.refused.rule)
     ) {
       details.rule = parsed.refused.rule;
+      if (
+        details.detailCode === undefined &&
+        parsed.refused.rule === "bad-request" &&
+        typeof parsed.refused.why === "string" &&
+        UNKNOWN_ITEM_IDS_RE.test(parsed.refused.why.trim())
+      ) {
+        details.detailCode = "UNSUPPORTED_ITEM_IDS";
+      }
     }
     if (
       details.stopped === undefined &&
