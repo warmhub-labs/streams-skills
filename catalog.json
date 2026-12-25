@@ -98,7 +98,7 @@
       "files": {
         "SKILL.md": "d1593427ee498a1c6cd8e38c09b33c4cad03cdfd359514f3eaa3dc3116c31ed3",
         "scratch.mjs": "19b3314bd6040e28db77a6f181aed8ab18c022ad87ad4b0eeea94bfca16ca609",
-        "check-recent.mjs": "f1dd7210f18aa0e901221da0a7cf6895f6833cd49ddc61371349c280664a9279"
+        "check-recent.mjs": "819bc5745234f2fa5c0c8b08a81bb910e25d8507f04c194ad910b0395279627f"
       }
     },
     {
@@ -164,10 +164,10 @@
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-auto-tagging",
       "files": {
-        "SKILL.md": "9c7b079defbfb752c531d631953ebcb15e9ddd1086c793424f10195572911585",
+        "SKILL.md": "609674aadebcbab1c7c87645562d59719188233a2045198c47502941fa458e46",
         "review.mjs": "df0b26a6a0df9b9c35ea9745b43a8514694dc82b56d7c06003ab9bd28f17c17c",
         "acts.mjs": "36cb9a001a60d5f6f3541e6d094ff5ab28b58fc64e5697d3f6e49a42f31d6d32",
-        "check-recent.mjs": "f1dd7210f18aa0e901221da0a7cf6895f6833cd49ddc61371349c280664a9279"
+        "check-recent.mjs": "819bc5745234f2fa5c0c8b08a81bb910e25d8507f04c194ad910b0395279627f"
       }
     },
     {
@@ -468,7 +468,7 @@
     "skills/streams-composite-summarizer/kit-profile.json": "2f54c337748374fde7e2c55e63cdb15a82108c36102c2a38090370f1ba92b930",
     "skills/streams-passages/SKILL.md": "d1593427ee498a1c6cd8e38c09b33c4cad03cdfd359514f3eaa3dc3116c31ed3",
     "skills/streams-passages/scratch.mjs": "19b3314bd6040e28db77a6f181aed8ab18c022ad87ad4b0eeea94bfca16ca609",
-    "skills/streams-passages/check-recent.mjs": "f1dd7210f18aa0e901221da0a7cf6895f6833cd49ddc61371349c280664a9279",
+    "skills/streams-passages/check-recent.mjs": "819bc5745234f2fa5c0c8b08a81bb910e25d8507f04c194ad910b0395279627f",
     "skills/streams-claim-extraction/SKILL.md": "7ce03346ca7044e77de2a16a794947ee763468dc27c133ef0cb105824e6689a8",
     "skills/streams-episode-maker/SKILL.md": "ffa7be4493c75d2a6751e6bf24d9d75d1dd80dd6ffb1152efd04d1bb5af616d7",
     "skills/streams-episode-maker/kit-profile.json": "530803a044239132b28f2d530c7b2e112bf69fe73c81082598ca4c0681099361",
@@ -479,10 +479,10 @@
     "skills/streams-queue-router/SKILL.md": "68f2693d042b9e10cf2f8a8113e0b56cc5812cbb6bd0ea4418ee9962eb3ccfe9",
     "skills/streams-queue-router/report-roster.mjs": "fec4172097203bcf9ebde222a51affc8d9653346c7d4aa5ba122c0ccb05f54d3",
     "skills/streams-queue-router/kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504",
-    "skills/streams-auto-tagging/SKILL.md": "9c7b079defbfb752c531d631953ebcb15e9ddd1086c793424f10195572911585",
+    "skills/streams-auto-tagging/SKILL.md": "609674aadebcbab1c7c87645562d59719188233a2045198c47502941fa458e46",
     "skills/streams-auto-tagging/review.mjs": "df0b26a6a0df9b9c35ea9745b43a8514694dc82b56d7c06003ab9bd28f17c17c",
     "skills/streams-auto-tagging/acts.mjs": "36cb9a001a60d5f6f3541e6d094ff5ab28b58fc64e5697d3f6e49a42f31d6d32",
-    "skills/streams-auto-tagging/check-recent.mjs": "f1dd7210f18aa0e901221da0a7cf6895f6833cd49ddc61371349c280664a9279",
+    "skills/streams-auto-tagging/check-recent.mjs": "819bc5745234f2fa5c0c8b08a81bb910e25d8507f04c194ad910b0395279627f",
     "skills/streams-riverkeeper/SKILL.md": "c84904e542b5dac39be957445a958db5bed0c40b76396ec582b749b5fb33aff6",
     "skills/streams-riverkeeper/check.mjs": "d0cb1ed1d90cc256f184e74b8b0d64a43dcee4c07f2b0b67f4037a8517b2a06a",
     "skills/streams-riverkeeper/skill-drift.mjs": "f5af22a6bc0b65d3f611ef6433db599520aa5ab649d8a3ee8755e139772cc696",
@@ -533,7 +533,7 @@
     "recipes/cron-systemd/streams-job.cron": "82bd9664e1137902752a24295d1ce088c1bdc7b2667d6ce3f13117249a3c0fe9",
     "recipes/cron-systemd/streams-job.service": "83a483d312284262145452914cecbbd0a4e62d8dfbd5caddc5b29de4e0d579c6",
     "recipes/cron-systemd/streams-job.timer": "e1c1ec67b9f3374c01ffeb3157c632409bfbb030d1a0876301ffe62d029e2dec",
-    "recipes/orca-bot/README.md": "610f3928d1ce6d3c3ced3cba10f13db2dd248ae6c171869905423c26336c2196",
+    "recipes/orca-bot/README.md": "ffb0c47a40f29ee0cf844a0b62dfd8c904229f6d74f4410ecb44f9eaf0df2a31",
     "recipes/orca-bot/after-acquisition.py": "bce448347c61a1e8e928fba80a048bb966511484fc1d96c403d6accb4008b56b",
     "recipes/orca-bot/claim-mapper.sh": "5afdd011332df7a335cec1a5b209ef2b9190712fa3066386dbc5f39c4600b85b",
     "recipes/orca-bot/compare.mjs": "b46a9d981dda34e80f18a18b40e34c3caf74a58d8290707222c037620fc24eed",
