@@ -14,7 +14,7 @@
 //   inspect : {"savedItem":"resource/..."}
 //   notes   : {"savedItems":["resource/..."]}  (array, not "savedItem"; or {"topic":"<slug>","limit":20,"after":"<cursor>"})
 //   near    : {"savedItem":"resource/..."}
-//   search  : {"query":"<terms>","mode":"hybrid","limit":10}  (mode, limit, cursor optional)
+//   search  : {"query":"<terms>","mode":"hybrid","limit":10}  (mode, limit, cursor, maxSummaryChars optional; per-hit summary defaults to 240 chars with summaryTruncated: true, override maxSummaryChars in 0..4000)
 //   content : {"savedItem":"resource/...","outlineOnly":true}  (or {"savedItem":"resource/...","section":"Methods","chunk":0,"chunkChars":12000}; "section" is a non-empty heading title string from outlineOnly untrusted.headings[].title, exact or case-insensitive substring match, not a heading index number)
 //
 // Run `node read.mjs --help` to print usage and per-action JSON examples.
@@ -29,12 +29,16 @@ const ACTION_EXAMPLES = {
   inspect: '{"savedItem":"resource/..."}',
   notes: '{"savedItems":["resource/..."]}  (array, not "savedItem"; or {"topic":"<slug>","limit":20,"after":"<cursor>"})',
   near: '{"savedItem":"resource/..."}',
-  search: '{"query":"<terms>","mode":"hybrid","limit":10}  (mode, limit, cursor optional)',
+  search:
+    '{"query":"<terms>","mode":"hybrid","limit":10}  (mode, limit, cursor, maxSummaryChars optional; per-hit summary defaults to 240 chars with summaryTruncated: true, override maxSummaryChars in 0..4000)',
   content:
     '{"savedItem":"resource/...","outlineOnly":true}  (or {"savedItem":"resource/...","section":"Methods","chunk":0,"chunkChars":12000}; "section" is a non-empty heading title string from outlineOnly untrusted.headings[].title, exact or case-insensitive substring match, not a heading index number)'
 };
 const DEFAULT_STDIN_TIMEOUT_MS = 5_000;
 const MAX_STDIN_TIMEOUT_MS = 60_000;
+const DEFAULT_SEARCH_SUMMARY_CHARS = 240;
+const MAX_SEARCH_SUMMARY_CHARS = 4_000;
+const SEARCH_HIT_KEYS = ["items", "throughCaptures", "throughSummaries"];
 const REFUSAL_RULES = new Set([
   "vocabulary-writer-rule",
   "agent-commentary-rule",
@@ -219,6 +223,64 @@ async function readJsonStdin(timeoutMs) {
   return parsed;
 }
 
+function truncateSummaryText(text, maxChars) {
+  const flat = text.replace(/\s+/g, " ").trim();
+  if (flat.length <= maxChars) return { text: flat, truncated: false };
+  if (maxChars === 0) return { text: undefined, truncated: true };
+  const maxBody = Math.max(0, maxChars - 1);
+  let cut = flat.slice(0, maxBody).replace(/[\uD800-\uDBFF]$/, "");
+  if (cut.length < flat.length && !/\s/.test(flat.charAt(cut.length))) {
+    const space = cut.lastIndexOf(" ");
+    if (space > Math.floor(maxBody / 2)) {
+      cut = cut.slice(0, space).replace(/[,;:\-\u2013\u2014]+$/, "");
+    }
+  }
+  return { text: `${cut.trimEnd()}…`, truncated: true };
+}
+
+function boundSearchHit(hit, maxSummaryChars) {
+  if (!hit || typeof hit !== "object") return { hit, truncated: false };
+  const untrusted = hit.untrusted;
+  if (!untrusted || typeof untrusted !== "object" || typeof untrusted.summary !== "string") {
+    return { hit, truncated: false };
+  }
+  const { text, truncated } = truncateSummaryText(untrusted.summary, maxSummaryChars);
+  if (!truncated) return { hit, truncated: false };
+  const nextUntrusted = { ...untrusted };
+  if (text === undefined) {
+    delete nextUntrusted.summary;
+  } else {
+    nextUntrusted.summary = text;
+  }
+  return {
+    hit: { ...hit, untrusted: nextUntrusted, summaryTruncated: true },
+    truncated: true
+  };
+}
+
+function boundSearchResult(result, maxSummaryChars) {
+  if (!result || typeof result !== "object") return result;
+  let truncatedHits = 0;
+  let changed = false;
+  const next = { ...result };
+  for (const key of SEARCH_HIT_KEYS) {
+    if (!Array.isArray(result[key])) continue;
+    next[key] = result[key].map((hit) => {
+      const bounded = boundSearchHit(hit, maxSummaryChars);
+      if (bounded.truncated) {
+        truncatedHits++;
+        changed = true;
+      }
+      return bounded.hit;
+    });
+  }
+  if (!changed) return result;
+  return {
+    ...next,
+    summaryTruncation: { maxSummaryChars, truncatedHits }
+  };
+}
+
 const { configPath, action, profilePath, kitArg } = parseArgs(process.argv.slice(2));
 const stdinTimeoutMs = resolveStdinTimeoutMs();
 if (!existsSync(configPath)) fail(2, "reader config file was not found");
@@ -251,6 +313,24 @@ if (
 }
 const savedItem = action === "inspect" || action === "near" || action === "content" ? requireString("savedItem") : undefined;
 const query = action === "search" ? requireString("query") : undefined;
+let searchMaxSummaryChars = DEFAULT_SEARCH_SUMMARY_CHARS;
+if (
+  action === "search" &&
+  Object.prototype.hasOwnProperty.call(input, "maxSummaryChars") &&
+  input.maxSummaryChars !== undefined
+) {
+  if (
+    typeof input.maxSummaryChars !== "number" ||
+    !Number.isInteger(input.maxSummaryChars) ||
+    input.maxSummaryChars < 0 ||
+    input.maxSummaryChars > MAX_SEARCH_SUMMARY_CHARS
+  ) {
+    fail(2, `search "maxSummaryChars" must be an integer between 0 and ${MAX_SEARCH_SUMMARY_CHARS}`, {
+      example: ACTION_EXAMPLES.search
+    });
+  }
+  searchMaxSummaryChars = input.maxSummaryChars;
+}
 
 const kitIndex = resolveKitIndex(kitArg);
 
@@ -295,7 +375,8 @@ try {
       { reason: "section-not-found", example: ACTION_EXAMPLES.content }
     );
   }
-  console.log(JSON.stringify(result));
+  const output = action === "search" ? boundSearchResult(result, searchMaxSummaryChars) : result;
+  console.log(JSON.stringify(output));
 } catch (err) {
   const rule = refusalRule(err);
   if (rule !== undefined) {
