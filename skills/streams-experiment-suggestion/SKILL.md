@@ -1,6 +1,6 @@
 ---
 name: streams-experiment-suggestion
-version: 0.1.7
+version: 0.1.8
 kit: ">=0.7.4"
 source: warmhub-labs/streams-skills/skills/streams-experiment-suggestion
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-experiment-suggestion
@@ -48,7 +48,7 @@ Before reporting, check every proposal against all applicable requirements. Drop
 When `STREAMS_KIT_RUN_DIR` is set and the selected kit supports `run-log` (requires `@warmhub/streams-kit` after `0.13.10`), append one sanitized telemetry line at the end of each run using a single-line JSON argument (no heredoc pipe):
 
 ```sh
-streams-kit run-log record '{"job":"experiment-suggestion","trigger":"scheduled","outcome":"ok","skillVersion":"0.1.7","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0}}'
+streams-kit run-log record '{"job":"experiment-suggestion","trigger":"scheduled","outcome":"ok","skillVersion":"0.1.8","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0}}'
 ```
 
 Pass the matching `trigger` (`scheduled` or `manual`) and optional `reasonCode`, `durationMs`, `counts.backlogRemaining`, and snake_case `skipReasons`; never include titles, proposals, locators, record names, or private text. Skip silently on older kits that lack `run-log`.

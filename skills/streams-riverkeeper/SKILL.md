@@ -1,6 +1,6 @@
 ---
 name: streams-riverkeeper
-version: 0.3.5
+version: 0.3.6
 kit: ">=0.13.10"
 source: warmhub-labs/streams-skills/skills/streams-riverkeeper
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-riverkeeper
