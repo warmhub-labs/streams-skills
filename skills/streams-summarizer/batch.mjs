@@ -40,6 +40,49 @@ export async function checkSummaryCoverage(inspectItem, resource) {
   }
 }
 
+const SKIP_REASON_KEY_RE = /^[a-z][a-z0-9_]{0,39}$/;
+const HEX_32_RE = /[0-9a-f]{32}/i;
+const MAX_SKIP_REASONS = 64;
+
+// Keep in sync with summarySkipReasons in run-log.ts.
+// Splits batch notHandedBack / blockedLegacyPassed into sanitized snake_case
+// skipReasons with explicit cache_miss_no_network and legacy_cut_short_blocked counts.
+export function summarySkipReasons(batch) {
+  const counts = {
+    cache_miss_no_network: 0,
+    legacy_cut_short_blocked: 0,
+  };
+  if (batch === null || typeof batch !== "object" || Array.isArray(batch)) {
+    return counts;
+  }
+  let keyCount = 2;
+  if (Array.isArray(batch.notHandedBack)) {
+    for (const entry of batch.notHandedBack) {
+      if (entry === null || typeof entry !== "object" || Array.isArray(entry)) continue;
+      if (typeof entry.why !== "string") continue;
+      const key = entry.why.trim().toLowerCase().replace(/-/g, "_");
+      if (!SKIP_REASON_KEY_RE.test(key) || HEX_32_RE.test(key)) continue;
+      if (!(key in counts)) {
+        if (keyCount >= MAX_SKIP_REASONS) continue;
+        counts[key] = 0;
+        keyCount += 1;
+      }
+      counts[key] += 1;
+    }
+  }
+  const blocked = batch.blockedLegacyPassed;
+  if (
+    typeof blocked === "number" &&
+    Number.isInteger(blocked) &&
+    blocked >= 0 &&
+    blocked <= Number.MAX_SAFE_INTEGER &&
+    blocked > counts.legacy_cut_short_blocked
+  ) {
+    counts.legacy_cut_short_blocked = blocked;
+  }
+  return counts;
+}
+
 const UNKNOWN_ALLOW_READ_AGAIN_RE = /\bhas no input named allowReadAgain\b/;
 const UNKNOWN_ALLOW_READ_AGAIN = Symbol("unknownAllowReadAgain");
 
@@ -142,6 +185,7 @@ export async function summaryBatch(readPage, input) {
   }
   if (after === undefined) delete batch.next;
   else batch.next = after;
+  batch.skipReasons = summarySkipReasons(batch);
   return batch;
 }
 

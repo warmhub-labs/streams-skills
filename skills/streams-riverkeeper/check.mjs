@@ -83,6 +83,16 @@ try {
       entry.written += num(c.written);
       entry.abstained += num(c.abstained);
       entry.skipped += num(c.skipped);
+      if (row.skipReasons && typeof row.skipReasons === "object" && !Array.isArray(row.skipReasons)) {
+        const reasons = entry.skipReasons ?? (entry.skipReasons = {});
+        for (const [key, val] of Object.entries(row.skipReasons)) {
+          if (typeof key !== "string" || !/^[a-z][a-z0-9_]{0,39}$/.test(key) || /[0-9a-f]{32}/i.test(key)) continue;
+          if (typeof val !== "number" || !Number.isInteger(val) || val < 0) continue;
+          if (!(key in reasons) && Object.keys(reasons).length >= 64) continue;
+          reasons[key] = (reasons[key] ?? 0) + val;
+        }
+        if (Object.keys(reasons).length === 0) delete entry.skipReasons;
+      }
       if (tsMs >= entry._lastMs) {
         entry._lastMs = tsMs;
         entry.lastOutcome = outcome;

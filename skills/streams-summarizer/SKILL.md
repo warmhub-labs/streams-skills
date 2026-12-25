@@ -120,10 +120,10 @@ If any call returns `refused.rule === "ontology-mismatch"`, stop immediately wit
 When `STREAMS_KIT_RUN_DIR` is set and the selected kit supports `run-log` (requires `@warmhub/streams-kit` after `0.13.10`), append one sanitized telemetry line at the end of each run using a single-line JSON argument (no heredoc pipe):
 
 ```sh
-streams-kit run-log record '{"job":"summarizer","trigger":"scheduled","outcome":"ok","skillVersion":"0.4.20","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0}}'
+streams-kit run-log record '{"job":"summarizer","trigger":"scheduled","outcome":"ok","skillVersion":"0.4.20","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0},"skipReasons":{"cache_miss_no_network":0,"legacy_cut_short_blocked":0}}'
 ```
 
-Pass the matching `trigger` (`scheduled`, `event:item.saved`, `event:representation.acquired`, `event:collection.updated`, or `manual`) and optional `reasonCode`, `durationMs`, `counts.backlogRemaining`, and snake_case `skipReasons` (for example `{"cache_miss_no_network":0}`); never include titles, locators, record names, or private text. Skip silently on older kits that lack `run-log`.
+Pass the matching `trigger` (`scheduled`, `event:item.saved`, `event:representation.acquired`, `event:collection.updated`, or `manual`) and optional `reasonCode`, `durationMs`, `counts.backlogRemaining`, and snake_case `skipReasons`. Populate `skipReasons` from `batch.skipReasons` (attached by `localSummaryBatch` / `summaryBatch`, or computed via `summarySkipReasons(batch)` from [batch.mjs](batch.mjs) or `@warmhub/streams-kit`) so nightly and scheduled runs emit separate `cache_miss_no_network` (items needing text acquisition or `upgradeCutShort` backfill) and `legacy_cut_short_blocked` (items with permanent `gone`/`paywall`/`sign-in` availability blocks) counts instead of lumping skips and blocks together; never include titles, locators, record names, or private text. Skip silently on older kits that lack `run-log`.
 
 ## What is not known
 
