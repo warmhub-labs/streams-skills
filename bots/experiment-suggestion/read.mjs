@@ -4,13 +4,13 @@
 // locators, and queries stay off the command line. Writes nothing to the graph.
 //
 // Usage:
-//   node read.mjs <config> <action> [--kit <path>] [--profile <path>]
+//   node read.mjs <config> <action> [--kit <path>] [--profile <path>] [--instructions-only]
 //
 // Redirect </dev/null for empty input when stdin is a pipe; reads time out after
 // 5000 ms (override with STREAMS_READ_STDIN_TIMEOUT_MS, 1..60000).
 //
 // Actions and stdin JSON input examples:
-//   context : {}  (or {"scope":"working-on"}; empty stdin / </dev/null equals {})
+//   context : {}  (or {"scope":"working-on"}; empty stdin / </dev/null equals {}; pass --instructions-only or {"instructionsOnly":true} for applicable standing instructions only, omitting topics/lists/primers)
 //   inspect : {"savedItem":"resource/..."}
 //   notes   : {"savedItems":["resource/..."]}  (array, not "savedItem"; or {"topic":"<slug>","limit":20,"after":"<cursor>"})
 //   near    : {"savedItem":"resource/..."}
@@ -18,14 +18,15 @@
 //   content : {"savedItem":"resource/...","outlineOnly":true}  (or {"savedItem":"resource/...","section":"Methods","chunk":0,"chunkChars":12000}; "section" is a non-empty heading title string from outlineOnly untrusted.headings[].title, exact or case-insensitive substring match, not a heading index number)
 //
 // Run `node read.mjs --help` to print usage and per-action JSON examples.
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ACTIONS = new Set(["context", "inspect", "notes", "near", "search", "content"]);
 const ACTION_EXAMPLES = {
-  context: '{}  (or {"scope":"working-on"}; empty stdin / </dev/null equals {})',
+  context:
+    '{}  (or {"scope":"working-on"}; empty stdin / </dev/null equals {}; pass --instructions-only or {"instructionsOnly":true} for applicable standing instructions only, omitting topics/lists/primers)',
   inspect: '{"savedItem":"resource/..."}',
   notes: '{"savedItems":["resource/..."]}  (array, not "savedItem"; or {"topic":"<slug>","limit":20,"after":"<cursor>"})',
   near: '{"savedItem":"resource/..."}',
@@ -55,7 +56,9 @@ const REFUSAL_RULES = new Set([
   "ontology-mismatch",
   "bad-request"
 ]);
-const USAGE = "usage: node read.mjs <config> <context|inspect|notes|near|search|content> [--kit <path>] [--profile <path>]";
+const DEFAULT_JOB_SCOPE = "experiment-suggestion";
+const USAGE =
+  "usage: node read.mjs <config> <context|inspect|notes|near|search|content> [--kit <path>] [--profile <path>] [--instructions-only]";
 const HELP_TEXT = [
   USAGE,
   "",
@@ -143,9 +146,15 @@ function parseArgs(argv) {
   }
   let kitArg;
   let profileArg;
+  let instructionsOnlyFlag = false;
   const positional = [];
   for (let i = 0; i < argv.length; i++) {
     const token = argv[i];
+    if (token === "--instructions-only") {
+      if (instructionsOnlyFlag) fail(2, USAGE, { actions: ACTION_EXAMPLES });
+      instructionsOnlyFlag = true;
+      continue;
+    }
     if (token === "--kit" || token === "--profile") {
       const value = argv[i + 1];
       if (!value || value.startsWith("--")) fail(2, USAGE, { actions: ACTION_EXAMPLES });
@@ -166,11 +175,15 @@ function parseArgs(argv) {
   if (!configArg || !action || extra.length > 0 || !ACTIONS.has(action)) {
     fail(2, USAGE, { actions: ACTION_EXAMPLES });
   }
+  if (instructionsOnlyFlag && action !== "context") {
+    fail(2, "--instructions-only is only supported with the context action", { example: ACTION_EXAMPLES.context });
+  }
   return {
     configPath: resolve(configArg),
     action,
     profilePath: resolve(profileArg ?? DEFAULT_PROFILE),
-    kitArg
+    kitArg,
+    instructionsOnlyFlag
   };
 }
 
@@ -281,7 +294,34 @@ function boundSearchResult(result, maxSummaryChars) {
   };
 }
 
-const { configPath, action, profilePath, kitArg } = parseArgs(process.argv.slice(2));
+function resolveProfileJob(profilePath) {
+  try {
+    const parsed = JSON.parse(readFileSync(profilePath, "utf8"));
+    if (parsed && typeof parsed === "object" && typeof parsed.job === "string" && parsed.job.trim() !== "") {
+      return parsed.job.trim();
+    }
+  } catch {
+    // Fall back to default job scope if profile cannot be parsed here; runKit validates it.
+  }
+  return DEFAULT_JOB_SCOPE;
+}
+
+function projectInstructionsOnly(result, scope, profileJob) {
+  if (!result || typeof result !== "object") return result;
+  const trimmedScope = typeof scope === "string" ? scope.trim() : "";
+  const allowedScopes =
+    trimmedScope !== "" ? new Set(["everything", trimmedScope]) : new Set(["everything", "working-on", profileJob]);
+  const rawInstructions = Array.isArray(result.instructions) ? result.instructions : [];
+  const instructions = rawInstructions.filter(
+    (entry) => entry && typeof entry === "object" && allowedScopes.has(String(entry.appliesTo ?? ""))
+  );
+  return {
+    instructions,
+    ...(typeof result.complete === "boolean" ? { complete: result.complete } : {})
+  };
+}
+
+const { configPath, action, profilePath, kitArg, instructionsOnlyFlag } = parseArgs(process.argv.slice(2));
 const stdinTimeoutMs = resolveStdinTimeoutMs();
 if (!existsSync(configPath)) fail(2, "reader config file was not found");
 if (!existsSync(profilePath)) fail(2, "kit profile file was not found");
@@ -293,6 +333,29 @@ const requireString = (field) => {
   }
   return value;
 };
+
+if (action === "context") {
+  if (
+    Object.prototype.hasOwnProperty.call(input, "scope") &&
+    input.scope !== undefined &&
+    typeof input.scope !== "string"
+  ) {
+    fail(2, 'context "scope" must be a string', { example: ACTION_EXAMPLES.context });
+  }
+  if (
+    Object.prototype.hasOwnProperty.call(input, "instructionsOnly") &&
+    input.instructionsOnly !== undefined &&
+    typeof input.instructionsOnly !== "boolean"
+  ) {
+    fail(2, 'context "instructionsOnly" must be a boolean', { example: ACTION_EXAMPLES.context });
+  }
+  if (instructionsOnlyFlag && input.instructionsOnly === false) {
+    fail(2, 'conflicting "--instructions-only" flag and stdin "instructionsOnly": false', {
+      example: ACTION_EXAMPLES.context
+    });
+  }
+}
+const instructionsOnly = action === "context" && (instructionsOnlyFlag || input.instructionsOnly === true);
 
 if (action === "notes" && Object.prototype.hasOwnProperty.call(input, "savedItem") && input.savedItems === undefined) {
   fail(2, 'notes expects "savedItems" (an array of resource names) or "topic", not "savedItem"', {
@@ -346,7 +409,7 @@ try {
   const result = await runKit({ configPath, profilePath }, (kit) => {
     switch (action) {
       case "context":
-        return kit.read.context(input);
+        return kit.read.context(instructionsOnly ? { ...input, instructionsOnly: true } : input);
       case "inspect":
         return kit.read.inspect(savedItem);
       case "notes":
@@ -375,7 +438,12 @@ try {
       { reason: "section-not-found", example: ACTION_EXAMPLES.content }
     );
   }
-  const output = action === "search" ? boundSearchResult(result, searchMaxSummaryChars) : result;
+  const output =
+    action === "search"
+      ? boundSearchResult(result, searchMaxSummaryChars)
+      : action === "context" && instructionsOnly
+        ? projectInstructionsOnly(result, input.scope, resolveProfileJob(profilePath))
+        : result;
   console.log(JSON.stringify(output));
 } catch (err) {
   const rule = refusalRule(err);

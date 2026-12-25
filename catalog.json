@@ -354,8 +354,8 @@
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-experiment-suggestion",
       "files": {
-        "SKILL.md": "e41cd046f77393fa9e7595b6515a6f1f03aa2b2d430a84cb1877d0c76332e7e6",
-        "read.mjs": "f449a588df43725339e3c9222e0653f47a27e06ff7213d00a21f1d3ca26298d5",
+        "SKILL.md": "386425816c52c2373c19b05feaf7ff4d0b5d9ceb9cea4ab97ae297703c156082",
+        "read.mjs": "e339677053c22e4dcd1cb954a2bf96107edb855b010e424b02d2e704f723399e",
         "kit-profile.json": "99e6e2fded703d0bfe5123844888ab1357fd4189820bddd02eb76081ca22d8aa"
       }
     },
@@ -422,9 +422,9 @@
     "bots/curator/kit-profile.json": "ef054ef821d83751ccc85f4c009693af638cfff4820ed3ae0fb73059e5b41b60",
     "bots/synthesizer/SOUL.md": "76135980a38fe8a8a535d617dc16cc3980b6dc657566b14ebf2d414df5dc25fb",
     "bots/synthesizer/kit-profile.json": "2f54c337748374fde7e2c55e63cdb15a82108c36102c2a38090370f1ba92b930",
-    "bots/experiment-suggestion/SOUL.md": "202890128d7a30fe4a42a262d71204aa5b7439597c5b9ecd7eee4e43deace279",
+    "bots/experiment-suggestion/SOUL.md": "e6bfc9cb6293be4e9a41ef19457c83b42bfa21e805ad9f742141b593786ac2cf",
     "bots/experiment-suggestion/kit-profile.json": "99e6e2fded703d0bfe5123844888ab1357fd4189820bddd02eb76081ca22d8aa",
-    "bots/experiment-suggestion/read.mjs": "f449a588df43725339e3c9222e0653f47a27e06ff7213d00a21f1d3ca26298d5",
+    "bots/experiment-suggestion/read.mjs": "e339677053c22e4dcd1cb954a2bf96107edb855b010e424b02d2e704f723399e",
     "bots/experiment-lab/SOUL.md": "2ad9d9e380d8b3d54b89099fcd3052d2d58a6e6daa13c33a2a23d8e08324f13e",
     "bots/experiment-lab/kit-profile.json": "28a47bf6eb748ec0a9853d88a07314e78e739d4eb040e02ba6d2f191cfa200ca",
     "bots/steward/SOUL.md": "356d4ed28dd1b2c64f0cbd6eaf2b5dce1127418548edfdd34530296f5ed0b151",
@@ -515,8 +515,8 @@
     "skills/streams-local-acquirer/SKILL.md": "c4d1b8cc1bb4b9bcc12cfff5c28f92023041f1b584dd87c3ea881989e215ffbe",
     "skills/streams-local-acquirer/kit-profile.json": "ed87e35e880465bedb66fcbf4318ce3cc6861dc58237b3ea6321c63f12e63b70",
     "skills/streams-knowledge-impact/SKILL.md": "2691c9265072eab322340354e8e996e7242fb9ca3749372472bbd044c4230299",
-    "skills/streams-experiment-suggestion/SKILL.md": "e41cd046f77393fa9e7595b6515a6f1f03aa2b2d430a84cb1877d0c76332e7e6",
-    "skills/streams-experiment-suggestion/read.mjs": "f449a588df43725339e3c9222e0653f47a27e06ff7213d00a21f1d3ca26298d5",
+    "skills/streams-experiment-suggestion/SKILL.md": "386425816c52c2373c19b05feaf7ff4d0b5d9ceb9cea4ab97ae297703c156082",
+    "skills/streams-experiment-suggestion/read.mjs": "e339677053c22e4dcd1cb954a2bf96107edb855b010e424b02d2e704f723399e",
     "skills/streams-experiment-suggestion/kit-profile.json": "99e6e2fded703d0bfe5123844888ab1357fd4189820bddd02eb76081ca22d8aa",
     "skills/streams-experiment-lab/SKILL.md": "7a4821cb768714b513703bc9f86163c26dece19355dee1051f92b9764f85ebf7",
     "skills/streams-experiment-lab/kit-profile.json": "28a47bf6eb748ec0a9853d88a07314e78e739d4eb040e02ba6d2f191cfa200ca",
