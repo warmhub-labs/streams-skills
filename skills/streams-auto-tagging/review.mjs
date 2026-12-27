@@ -1,16 +1,17 @@
+#!/usr/bin/env node
 // A decision about evidence only. This helper has no authority to submit writes.
 export function review({ scores, checks, evidenceReady, eligible }) {
   if (eligible === false) return "abstain";
-  if (evidenceReady !== true || !Array.isArray(scores) || scores.length !== 3 ||
-      !Array.isArray(checks) || checks.length !== 2) return "pending";
+  if (evidenceReady !== true || !Array.isArray(scores) || scores.length !== 3) return "pending";
   for (const score of scores) {
     if (!Number.isFinite(score) || score < 0 || score > 1) return "pending";
   }
+  if (!scores.every(score => score >= 0.90)) return "abstain";
+  if (!Array.isArray(checks) || checks.length !== 2) return "pending";
   for (const check of checks) {
     if (typeof check !== "boolean") return "pending";
   }
-  return scores.every(score => score >= 0.90) && checks.every(Boolean)
-    ? "qualified" : "abstain";
+  return checks.every(Boolean) ? "qualified" : "abstain";
 }
 
 export function candidates(ranked) {
@@ -38,10 +39,13 @@ export function summarizeDecisions(evaluated) {
 
 // Two fresh requests to the approved local Kev service. Neither sees the
 // ranking, the three scores, the other question or the other answer.
+import { randomBytes } from "node:crypto";
+import { realpathSync } from "node:fs";
+import { chmod, lstat, mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { request } from "node:http";
-import { lstat, readFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve as resolvePath } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // Fixed, sanitized reason codes and messages for private JSON run input failures.
 // Never interpolate file paths, raw file contents, tokens, or opaque record IDs.
@@ -49,6 +53,7 @@ export const PRIVATE_RUN_INPUT_REASONS = Object.freeze({
   "missing-input": "Private run input is missing or empty (pass a readable JSON file path or pipe JSON on stdin).",
   "unreadable-file": "Private run input could not be read.",
   "malformed-input": "Private run input is malformed (expected a valid JSON object matching the required shape).",
+  "unwritable-output": "Private decision output could not be written.",
 });
 
 export const PRIVATE_RUN_INPUT_DETAILS = Object.freeze({
@@ -83,7 +88,7 @@ const ALLOWED_FIELD_SEGMENTS = new Set([
   "requested", "resolved", "ready", "alreadyReviewed", "missingEvidence", "skipped",
   "unresolved", "dismissed", "beforeCutoff", "missingCreatedOn",
   // Kev score row, manifest, and decision entries
-  "status", "candidates", "rounds", "wall_ms", "tag", "word", "mean",
+  "kev", "rows", "status", "candidates", "rounds", "wall_ms", "tag", "word", "mean",
   "scores", "checks", "decision", "ranked", "pairId", "itemId",
   "sha256", "checkpoint", "repeats", "threshold", "eligible",
   // acts_find / acts_* private journal
@@ -594,4 +599,423 @@ export async function evidenceChecks({ evidence, tag, assigned, existingTags }) 
   } catch {
     return [];
   }
+}
+
+export const AUTO_TAGGING_DECISIONS_SCHEMA_VERSION = "auto-tagging-decisions.v1";
+
+const expandHome = value => (value === "~" || value.startsWith("~/") ? homedir() + value.slice(1) : value);
+
+export function parseDecideArgv(argv) {
+  if (!Array.isArray(argv)) return privateRunInputFailure("malformed-input", undefined, { detail: "invalid-argv" });
+  let idx = 0;
+  if (argv[0] === "decide") {
+    idx = 1;
+  } else if (typeof argv[0] === "string" && !argv[0].startsWith("-")) {
+    return privateRunInputFailure("malformed-input", undefined, { detail: "unknown-flag" });
+  }
+  let snapshotFile;
+  const kevFiles = [];
+  let outputFile;
+  for (; idx < argv.length; idx += 1) {
+    const token = argv[idx];
+    if (typeof token !== "string") return privateRunInputFailure("malformed-input", undefined, { detail: "invalid-argv" });
+    let flag = token;
+    let value;
+    let hasInlineValue = false;
+    const eqIndex = token.indexOf("=");
+    if (token.startsWith("--") && eqIndex !== -1) {
+      flag = token.slice(0, eqIndex);
+      value = token.slice(eqIndex + 1);
+      hasInlineValue = true;
+    }
+    const readFlagValue = () => {
+      const raw = hasInlineValue ? value : argv[idx + 1];
+      if (!hasInlineValue) idx += 1;
+      if (typeof raw !== "string" || raw.trim() === "" || (!hasInlineValue && raw.startsWith("--"))) {
+        return undefined;
+      }
+      return expandHome(raw.trim());
+    };
+    if (flag === "--snapshot-file" || flag === "--snapshot") {
+      if (snapshotFile !== undefined) {
+        return privateRunInputFailure("malformed-input", undefined, { detail: "duplicate-input" });
+      }
+      const parsed = readFlagValue();
+      if (parsed === undefined) return privateRunInputFailure("missing-input");
+      snapshotFile = parsed;
+    } else if (flag === "--kev-file" || flag === "--kev") {
+      const parsed = readFlagValue();
+      if (parsed === undefined) return privateRunInputFailure("missing-input");
+      kevFiles.push(parsed);
+    } else if (flag === "--output" || flag === "--output-file") {
+      if (outputFile !== undefined) {
+        return privateRunInputFailure("malformed-input", undefined, { detail: "duplicate-input" });
+      }
+      const parsed = readFlagValue();
+      if (parsed === undefined) return privateRunInputFailure("missing-input");
+      outputFile = parsed;
+    } else {
+      return privateRunInputFailure("malformed-input", undefined, { detail: "unknown-flag" });
+    }
+  }
+  if (snapshotFile === undefined || kevFiles.length === 0 || outputFile === undefined) {
+    return privateRunInputFailure("missing-input");
+  }
+  return { ok: true, snapshotFile, kevFiles, outputFile };
+}
+
+// Read one Kev score file: single JSON row object, JSON array of row objects, or JSONL of row objects.
+export async function readKevScoreRowsFile(filePath) {
+  if (typeof filePath !== "string" || filePath.trim() === "") {
+    return privateRunInputFailure("missing-input");
+  }
+  let rawText;
+  try {
+    rawText = await readFile(filePath, "utf8");
+  } catch (error) {
+    return privateRunInputFailure("unreadable-file", error?.code);
+  }
+  rawText = rawText.replace(/^\uFEFF/, "");
+  if (rawText.trim().length === 0) {
+    return privateRunInputFailure("missing-input");
+  }
+  let rows;
+  let multiRow = false;
+  try {
+    const parsed = JSON.parse(rawText);
+    if (Array.isArray(parsed)) {
+      rows = parsed;
+      multiRow = true;
+    } else if (isPlainObject(parsed)) {
+      rows = [parsed];
+    } else {
+      return privateRunInputFailure("malformed-input", undefined, { detail: "non-object-root" });
+    }
+  } catch {
+    const lines = rawText.split(/\r?\n/).map(line => line.trim()).filter(line => line.length > 0);
+    rows = [];
+    multiRow = true;
+    for (let i = 0; i < lines.length; i += 1) {
+      let parsedLine;
+      try {
+        parsedLine = JSON.parse(lines[i]);
+      } catch {
+        return privateRunInputFailure("malformed-input", undefined, { field: `rows[${i}]`, detail: "invalid-json" });
+      }
+      if (!isPlainObject(parsedLine)) {
+        return privateRunInputFailure("malformed-input", undefined, { field: `rows[${i}]`, detail: "non-object-root" });
+      }
+      rows.push(parsedLine);
+    }
+  }
+  for (let i = 0; i < rows.length; i += 1) {
+    const verdict = validateKevScoreRow(rows[i]);
+    if (!verdict.ok) {
+      const field = multiRow
+        ? (verdict.field ? `rows[${i}].${verdict.field}` : `rows[${i}]`)
+        : verdict.field;
+      return privateRunInputFailure("malformed-input", undefined, {
+        field,
+        detail: verdict.detail ?? "validation-failed",
+      });
+    }
+  }
+  return { ok: true, rows };
+}
+
+async function writePrivateJsonAtomic(targetPath, value) {
+  const resolved = resolvePath(targetPath);
+  try {
+    const existing = await lstat(resolved);
+    if (!existing.isFile()) {
+      return privateRunInputFailure("unwritable-output", existing.isDirectory() ? "EISDIR" : "ELOOP");
+    }
+  } catch (error) {
+    if (error?.code !== "ENOENT") {
+      return privateRunInputFailure("unwritable-output", error?.code);
+    }
+  }
+  const dir = dirname(resolved);
+  const tempPath = `${resolved}.${process.pid}.${randomBytes(6).toString("hex")}.tmp`;
+  try {
+    await mkdir(dir, { recursive: true, mode: 0o700 });
+    await writeFile(tempPath, `${JSON.stringify(value, null, 2)}\n`, {
+      encoding: "utf8",
+      mode: 0o600,
+      flag: "wx",
+    });
+    if (process.platform !== "win32") await chmod(tempPath, 0o600);
+    await rename(tempPath, resolved);
+    return { ok: true };
+  } catch (error) {
+    await unlink(tempPath).catch(() => {});
+    return privateRunInputFailure("unwritable-output", error?.code);
+  }
+}
+
+// Directly evaluate a validated `auto-tagging-snapshot.v1` object and validated Kev score rows.
+export async function decideFromSnapshotAndKev({
+  snapshot,
+  kevRows,
+  checkEvidence = evidenceChecks,
+  generatedAt = new Date().toISOString(),
+}) {
+  const snapVerdict = validateSnapshotInput(snapshot);
+  if (!snapVerdict.ok) {
+    return privateRunInputFailure("malformed-input", undefined, {
+      field: snapVerdict.field,
+      detail: snapVerdict.detail ?? "validation-failed",
+    });
+  }
+  if (!Array.isArray(kevRows)) {
+    return privateRunInputFailure("malformed-input", undefined, { field: "rows", detail: "invalid-type" });
+  }
+  const kevById = new Map();
+  for (let i = 0; i < kevRows.length; i += 1) {
+    const row = kevRows[i];
+    const rowVerdict = validateKevScoreRow(row);
+    if (!rowVerdict.ok) {
+      return privateRunInputFailure("malformed-input", undefined, {
+        field: rowVerdict.field ? `rows[${i}].${rowVerdict.field}` : `rows[${i}]`,
+        detail: rowVerdict.detail ?? "validation-failed",
+      });
+    }
+    if (kevById.has(row.id)) {
+      return privateRunInputFailure("malformed-input", undefined, {
+        field: `rows[${i}].id`,
+        detail: "duplicate-input",
+      });
+    }
+    kevById.set(row.id, row);
+  }
+
+  const matchedIds = new Set();
+  const itemDecisions = [];
+  const allEvaluatedCandidates = [];
+  const tagToIds = new Map();
+  let itemsQualified = 0;
+  let itemsAbstained = 0;
+  let itemsPending = 0;
+  let kevNonOk = 0;
+  let missingKevRows = 0;
+
+  for (const snapshotItem of snapshot.items) {
+    const kevRow = kevById.get(snapshotItem.id);
+    if (kevRow === undefined) {
+      missingKevRows += 1;
+      itemsPending += 1;
+      itemDecisions.push({
+        id: snapshotItem.id,
+        evidenceFingerprint: snapshotItem.evidenceFingerprint,
+        status: "pending",
+        pendingReason: "missing-kev-row",
+        kevStatus: "missing",
+        qualifiedTags: [],
+        rejectedTags: [],
+        candidates: [],
+      });
+      continue;
+    }
+    matchedIds.add(snapshotItem.id);
+    if (kevRow.status !== "ok") {
+      kevNonOk += 1;
+      itemsPending += 1;
+      itemDecisions.push({
+        id: snapshotItem.id,
+        evidenceFingerprint: snapshotItem.evidenceFingerprint,
+        status: "pending",
+        pendingReason: "kev-non-ok",
+        kevStatus: kevRow.status,
+        qualifiedTags: [],
+        rejectedTags: [],
+        candidates: [],
+      });
+      continue;
+    }
+
+    const ranked = rankedCandidatesFromKevRow(snapshotItem, kevRow);
+    const prepared = [];
+    for (let slot = 0; slot < ranked.length; slot += 1) {
+      const entry = ranked[slot];
+      const clearedScores =
+        slot < 2 &&
+        entry.eligible === true &&
+        entry.evidenceReady === true &&
+        Array.isArray(entry.scores) &&
+        entry.scores.length === 3 &&
+        entry.scores.every(s => typeof s === "number" && Number.isFinite(s) && s >= 0.90);
+      if (clearedScores) {
+        const checks = await checkEvidence({
+          evidence: snapshotItem.evidence,
+          tag: entry.tag,
+          assigned: snapshotItem.existingTags,
+        });
+        prepared.push({ ...entry, checks });
+      } else {
+        prepared.push(entry);
+      }
+    }
+
+    const evaluated = candidates(prepared);
+    allEvaluatedCandidates.push(...evaluated);
+    const qualifiedTags = [];
+    const rejectedTags = [];
+    let hasPending = false;
+    let checksUnavailable = false;
+    for (const entry of evaluated) {
+      if (entry.decision === "qualified") {
+        qualifiedTags.push(entry.tag);
+        const list = tagToIds.get(entry.tag) ?? [];
+        list.push(snapshotItem.id);
+        tagToIds.set(entry.tag, list);
+      } else if (entry.decision === "pending") {
+        hasPending = true;
+        const scoresValid =
+          Array.isArray(entry.scores) &&
+          entry.scores.length === 3 &&
+          entry.scores.every(s => typeof s === "number" && Number.isFinite(s) && s >= 0.90);
+        if (scoresValid) checksUnavailable = true;
+      } else if (entry.eligible !== false) {
+        rejectedTags.push(entry.tag);
+      }
+    }
+
+    let status;
+    let pendingReason;
+    if (hasPending) {
+      status = "pending";
+      pendingReason = checksUnavailable ? "evidence-checks-unavailable" : "incomplete-scores";
+      itemsPending += 1;
+    } else if (qualifiedTags.length > 0) {
+      status = "qualified";
+      itemsQualified += 1;
+    } else {
+      status = "abstained";
+      itemsAbstained += 1;
+    }
+
+    itemDecisions.push({
+      id: snapshotItem.id,
+      evidenceFingerprint: snapshotItem.evidenceFingerprint,
+      status,
+      ...(pendingReason ? { pendingReason } : {}),
+      kevStatus: "ok",
+      qualifiedTags,
+      rejectedTags,
+      candidates: evaluated,
+    });
+  }
+
+  let unmatchedKevRows = 0;
+  for (const id of kevById.keys()) {
+    if (!matchedIds.has(id)) unmatchedKevRows += 1;
+  }
+
+  const candidateCounts = summarizeDecisions(allEvaluatedCandidates);
+  const tagGroups = [...tagToIds.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([tag, itemIds]) => ({ tag, itemIds }));
+
+  const summary = {
+    items: snapshot.items.length,
+    snapshotPending: snapshot.pending.length,
+    evaluated: candidateCounts.evaluated,
+    qualified: candidateCounts.qualified,
+    abstain: candidateCounts.abstain,
+    pending: candidateCounts.pending,
+    itemsQualified,
+    itemsAbstained,
+    itemsPending,
+    kevRows: kevRows.length,
+    kevNonOk,
+    missingKevRows,
+    unmatchedKevRows,
+    tagsToApply: tagGroups.length,
+  };
+
+  const artifact = {
+    schemaVersion: AUTO_TAGGING_DECISIONS_SCHEMA_VERSION,
+    generatedAt,
+    graph: snapshot.graph,
+    vocabularyHash: snapshot.vocabularyHash,
+    summary,
+    items: itemDecisions,
+    pending: snapshot.pending,
+    tagGroups,
+  };
+
+  return { ok: true, artifact, summary };
+}
+
+// Run the direct decision CLI: `node review.mjs decide --snapshot-file <path> --kev-file <path> [--kev-file <path>...] --output <path>`.
+// Stdout carries only privacy-safe aggregate counts; stderr carries sanitized JSON errors on exit 2.
+export async function runDecideCli(argv, options = {}) {
+  const parsed = parseDecideArgv(argv);
+  if (!parsed.ok) {
+    return { exitCode: parsed.exitCode, stdout: "", stderr: formatPrivateRunInputError(parsed) };
+  }
+
+  const snapResult = await readPrivateRunInput({
+    filePath: parsed.snapshotFile,
+    validate: validateSnapshotInput,
+  });
+  if (!snapResult.ok) {
+    return { exitCode: snapResult.exitCode, stdout: "", stderr: formatPrivateRunInputError(snapResult) };
+  }
+
+  const kevRows = [];
+  for (const kevFile of parsed.kevFiles) {
+    const kevResult = await readKevScoreRowsFile(kevFile);
+    if (!kevResult.ok) {
+      return { exitCode: kevResult.exitCode, stdout: "", stderr: formatPrivateRunInputError(kevResult) };
+    }
+    kevRows.push(...kevResult.rows);
+  }
+
+  const decided = await decideFromSnapshotAndKev({
+    snapshot: snapResult.data,
+    kevRows,
+    checkEvidence: options.checkEvidence,
+    generatedAt: options.generatedAt,
+  });
+  if (!decided.ok) {
+    return { exitCode: decided.exitCode, stdout: "", stderr: formatPrivateRunInputError(decided) };
+  }
+
+  const written = await writePrivateJsonAtomic(parsed.outputFile, decided.artifact);
+  if (!written.ok) {
+    return { exitCode: written.exitCode, stdout: "", stderr: formatPrivateRunInputError(written) };
+  }
+
+  return {
+    exitCode: 0,
+    stdout: JSON.stringify({
+      ok: true,
+      schemaVersion: AUTO_TAGGING_DECISIONS_SCHEMA_VERSION,
+      outputWritten: true,
+      ...decided.summary,
+    }),
+    stderr: "",
+  };
+}
+
+const invokedPath = (() => {
+  try {
+    return process.argv[1] ? realpathSync(process.argv[1]) : undefined;
+  } catch {
+    return undefined;
+  }
+})();
+if (invokedPath !== undefined && realpathSync(fileURLToPath(import.meta.url)) === invokedPath) {
+  runDecideCli(process.argv.slice(2)).then(
+    ({ exitCode, stdout, stderr }) => {
+      if (stdout) process.stdout.write(`${stdout}\n`);
+      if (stderr) process.stderr.write(`${stderr}\n`);
+      process.exitCode = exitCode;
+    },
+    () => {
+      process.stderr.write(`${formatPrivateRunInputError({ reason: "malformed-input" })}\n`);
+      process.exitCode = 2;
+    }
+  );
 }
