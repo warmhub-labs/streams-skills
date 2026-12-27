@@ -157,14 +157,14 @@
     },
     {
       "name": "streams-auto-tagging",
-      "version": "0.3.14",
+      "version": "0.3.15",
       "minimumKit": "0.13.3",
       "source": "warmhub-labs/streams-skills/skills/streams-auto-tagging",
       "scope": "repo:read",
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-auto-tagging",
       "files": {
-        "SKILL.md": "c5ce4b66da962024dad7079fa55df6d31ba4356f97d98a112e57f520b7d6e29f",
+        "SKILL.md": "2d98e62c9d1e1cbdad3505b30b849914db2e3dff52b22e5c50305dcd147a474f",
         "review.mjs": "c0bc8d6244a4075568b47fbb01c07a58db56eb61a193bf262ccca1432997a850",
         "acts.mjs": "36cb9a001a60d5f6f3541e6d094ff5ab28b58fc64e5697d3f6e49a42f31d6d32",
         "check-recent.mjs": "819bc5745234f2fa5c0c8b08a81bb910e25d8507f04c194ad910b0395279627f"
@@ -479,7 +479,7 @@
     "skills/streams-queue-router/SKILL.md": "68f2693d042b9e10cf2f8a8113e0b56cc5812cbb6bd0ea4418ee9962eb3ccfe9",
     "skills/streams-queue-router/report-roster.mjs": "fec4172097203bcf9ebde222a51affc8d9653346c7d4aa5ba122c0ccb05f54d3",
     "skills/streams-queue-router/kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504",
-    "skills/streams-auto-tagging/SKILL.md": "c5ce4b66da962024dad7079fa55df6d31ba4356f97d98a112e57f520b7d6e29f",
+    "skills/streams-auto-tagging/SKILL.md": "2d98e62c9d1e1cbdad3505b30b849914db2e3dff52b22e5c50305dcd147a474f",
     "skills/streams-auto-tagging/review.mjs": "c0bc8d6244a4075568b47fbb01c07a58db56eb61a193bf262ccca1432997a850",
     "skills/streams-auto-tagging/acts.mjs": "36cb9a001a60d5f6f3541e6d094ff5ab28b58fc64e5697d3f6e49a42f31d6d32",
     "skills/streams-auto-tagging/check-recent.mjs": "819bc5745234f2fa5c0c8b08a81bb910e25d8507f04c194ad910b0395279627f",
