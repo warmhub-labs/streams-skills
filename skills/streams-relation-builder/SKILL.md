@@ -61,7 +61,7 @@ For up to the configured per-run cap (default 10 saved items per wake):
 - Never carry `kit.person.*` acts in scheduled mode.
 - Never open, read, or print any token or credential file.
 - Never print saved-item titles, locators, user notes, acquired text, or standing instruction words in persisted logs or summary lines; report counts only (`scanned`, `tier0Written`, `tier1Written`, `unchanged`, `skipped`).
-- On `ontology-mismatch` (`exit 2`), stop immediately without retrying or downgrading and report the rule privately.
+- On `ontology-mismatch` (`exit 2`), stop immediately without retrying or downgrading and report the rule privately. Note that `exit 2` can also represent non-ontology failures (such as `bad-request` or CLI validation errors): do not report `ontology-mismatch` as confirmed unless `refused.rule` (or the error code) is explicitly observed as `ontology-mismatch` in stdout or unfiltered error output — never infer `ontology-mismatch` solely from `exit 2` when an output filter strips error fields.
 
 ## When work is blocked
 
