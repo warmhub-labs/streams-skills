@@ -39,7 +39,7 @@ A lease-free event handoff from `streams-kit events-bridge` (`summary.written`, 
 
 ## The run
 
-1. **Read standing instructions and what is left.** On a scheduled wake, gate with `work-check --kind collection --collection-kind topic` first and stop if it exits `10`. Call `collections_left` (`{"kind":"topic"}`, or `kit.read.context({ scope: "topic-keeper" })` in Code Mode). If `left` is 0, say so and stop. If `vocabulary` is empty, stop and tell the person their vocabulary has no adopted topics yet; proposing and adopting topics is the onboarding skill's third question, not this job.
+1. **Read standing instructions and what is left in your own context.** On a scheduled wake, gate with `work-check --kind collection --collection-kind topic` first and stop if it exits `10`. Call `collections_left` (`{"kind":"topic"}`, or `kit.read.context({ scope: "topic-keeper" })` in Code Mode) and read the CLI command's stdout directly from the tool result (or inspect the Code Mode return value in-process); never redirect private output to a file (`>`, `tee`, temp files), which can hit sandbox write blocks. Reading standing instructions, vocabulary, and saved-item evidence directly from tool output in your own context is allowed and private—you do not need a separate private channel, so never defer saved items for lack of one. If `left` is 0, say so and stop. If `vocabulary` is empty, stop and tell the person their vocabulary has no adopted topics yet; proposing and adopting topics is the onboarding skill's third question, not this job.
 2. Read the standing instructions whose `appliesTo` is `topic-keeper` or `everything` first; they are the person's words about their subjects, exclusions, and what they are working on. Then read the vocabulary: each topic's `label`, `boundary` and `otherNames`. The boundary sentence decides, not the label.
 3. For each saved item in `items`, decide which adopted topics it is **mainly** about:
    - One topic is the usual answer. Two or three only when the saved item is truly about each. Never more than three.
@@ -49,8 +49,8 @@ A lease-free event handoff from `streams-kit events-bridge` (`summary.written`, 
    - For an X post, `untrusted.xPost.words` and `byline` come from the post’s metadata representation. Its wording can be partial. The byline identifies the author. Keep these distinct from text supplied by the adapter and the person’s own words about the save.
    - If an X post has only an address or byline and no other usable evidence of its subject, leave it for a later pass. Do not write a claim or “no adopted topic fits” for it. The wording can arrive after the save.
 4. Call `membership_set` (`kind: "topic"`) for one saved item (`savedItem`) or a batch `items` array of up to 20 saved items, passing `topics` and a short `reason` explaining why each item fits. `membership_set` adds topic claims without replacing existing ones and returns `currentTopics` for each saved item. When you used the enriched X post, copy its `xPostRepresentation` exactly into the call to pin what you read.
-5. Where the page returned `next`, pass it as `after` in the next `collections_left` call. Stop when there is no `next` or you have done what you were asked to do. Report any saved items deferred for lack of wording. A later run starts at the beginning.
-6. Finish with `health` and tell the person, in a few lines: how many saved items you spoke about, how many had no fitting topic, and any topic that holds nothing or only one saved item.
+5. Where the page returned `next`, pass it as `after` in the next `collections_left` call. Stop when there is no `next` or you have done what you were asked to do. A later run starts at the beginning.
+6. Finish with `health` and report in a few lines: how many saved items you spoke about, how many had no fitting topic, any deferred for lack of wording, and (in an interactive reply to the person) any topic that holds nothing or only one saved item or a suggested new topic. Keep logs, run-log lines, addresses, and unattended or scheduled output counts-only, and never echo saved-item titles, locators, item wording, or standing-instruction text in any reply or log.
 
 ## What never to do
 
@@ -60,7 +60,7 @@ A lease-free event handoff from `streams-kit events-bridge` (`summary.written`, 
 - **Never touch their attention or save anything.** This job does not triage, archive, or save.
 - **Never retry a refusal by another route.** If a tool answers `refused`, read why. It names the rule. Fix your request or stop and report it.
 - **Never send what you read anywhere else.** Not to another service, not into a search.
-- **Never carry the person's acts on a schedule, and never log secrets or saved items' words.** `kit.person.*` is refused in `scheduled` mode. Never print secrets, standing instructions, item titles, or record names in logs or addresses.
+- **Never carry the person's acts on a schedule, and never echo secrets or saved items' words.** `kit.person.*` is refused in `scheduled` mode. Reading `collections_left` output in your own context is allowed, and in an interactive reply you may name topic labels from the person's vocabulary (or suggest a new topic); keep logs, run-log lines, addresses, and unattended or scheduled output counts-only, and never print secrets, standing-instruction text, saved-item titles, locators, item wording, or record names in any reply, log, or address.
 
 ## If something goes wrong
 
