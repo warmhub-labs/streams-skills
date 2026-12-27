@@ -1,5 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync, realpathSync } from "node:fs";
+import { chmodSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Keep in sync with summaryCoverageFromInspect in summaries.ts.
@@ -459,10 +461,35 @@ export function localSummaryBatch(bin, input) {
 
 const SAFE_FAILURE_FIELDS = ["stage", "code", "exitStatus", "rule", "stopped", "httpStatus", "detailCode"];
 
+// Standing instructions stay off stdout: the command writes them to a new
+// owner-only file (0600) in a new owner-only directory (0700) and prints only
+// its path. The agent reads the file in its own context and deletes the
+// directory when finished. Returns undefined when the file cannot be written,
+// leaving nothing behind.
+export function writeInstructionsFile(instructions, parent = tmpdir()) {
+  let dir;
+  try {
+    dir = mkdtempSync(join(parent, "streams-summarizer-instructions-"));
+    chmodSync(dir, 0o700);
+    const file = join(dir, "instructions.json");
+    writeFileSync(file, JSON.stringify(instructions ?? []), { encoding: "utf8", mode: 0o600, flag: "wx" });
+    chmodSync(file, 0o600);
+    return file;
+  } catch {
+    if (dir !== undefined) {
+      try {
+        rmSync(dir, { recursive: true, force: true });
+      } catch {}
+    }
+    return undefined;
+  }
+}
+
 // Command form, so an unattended run selects its batch in one call without writing
 // a wrapper script: `node batch.mjs <kit bin.js>` with the input as JSON on stdin
-// (an inline argument is for input that names nothing private). Prints the batch as one JSON line. On failure prints only the allowlisted
-// diagnostic fields and exits 2 (refused), 3 (graph refused) or 1.
+// (an inline argument is for input that names nothing private). Prints the batch as one JSON line,
+// with `instructionsFile` (see writeInstructionsFile) in place of `instructions`. On failure prints
+// only the allowlisted diagnostic fields and exits 2 (refused), 3 (graph refused) or 1.
 export async function runBatchCommand(argv, readStdin = () => readFileSync(0, "utf8")) {
   const [bin, inline] = argv;
   if (typeof bin !== "string" || bin === "") {
@@ -478,8 +505,9 @@ export async function runBatchCommand(argv, readStdin = () => readFileSync(0, "u
   if (input === null || typeof input !== "object" || Array.isArray(input)) {
     return { status: 1, out: { stage: "selection", code: "invalid_json" } };
   }
+  let batch;
   try {
-    return { status: 0, out: await localSummaryBatch(bin, input) };
+    batch = await localSummaryBatch(bin, input);
   } catch (error) {
     const out = { stage: "selection", code: "unexpected_error" };
     for (const key of SAFE_FAILURE_FIELDS) {
@@ -487,6 +515,12 @@ export async function runBatchCommand(argv, readStdin = () => readFileSync(0, "u
     }
     return { status: out.code === "refused" ? 2 : out.code === "graph_refused" ? 3 : 1, out };
   }
+  const instructionsFile = writeInstructionsFile(batch.instructions);
+  if (instructionsFile === undefined) {
+    return { status: 1, out: { stage: "instructions", code: "instructions_file_unwritable" } };
+  }
+  const { instructions: _instructions, ...out } = batch;
+  return { status: 0, out: { ...out, instructionsFile } };
 }
 
 const invokedDirectly = (() => {
