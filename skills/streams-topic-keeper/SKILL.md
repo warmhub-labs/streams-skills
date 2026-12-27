@@ -1,6 +1,6 @@
 ---
 name: streams-topic-keeper
-version: 0.5.4
+version: 0.5.5
 kit: ">=0.13.11"
 source: warmhub-labs/streams-skills/skills/streams-topic-keeper
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-topic-keeper
@@ -73,7 +73,7 @@ A tool that exits with `graphRefused` means the graph did not take a write. Run 
 When `STREAMS_KIT_RUN_DIR` is set and the selected kit supports `run-log` (requires `@warmhub/streams-kit` after `0.13.10`), append one sanitized telemetry line at the end of each run using a single-line JSON argument (no heredoc pipe):
 
 ```sh
-streams-kit run-log record '{"job":"topic-keeper","trigger":"scheduled","outcome":"ok","skillVersion":"0.5.4","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0}}'
+streams-kit run-log record '{"job":"topic-keeper","trigger":"scheduled","outcome":"ok","skillVersion":"0.5.5","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0}}'
 ```
 
 Pass the matching `trigger` (`scheduled`, `event:item.saved`, `event:representation.acquired`, `event:summary.written`, or `manual`) and optional `reasonCode`, `durationMs`, `counts.backlogRemaining`, and snake_case `skipReasons`; never include titles, topics, locators, record names, or private text. Skip silently on older kits that lack `run-log`.
