@@ -361,8 +361,8 @@ export function validateSnapshotInput(data) {
 }
 
 // Validate one Kev JSONL score row (`{ id, status, candidates, rounds, wall_ms }`) without leaking private values.
-// Non-"ok" scorer rows (e.g. status: "error" / "timeout") are accepted with optional/partial candidates, rounds,
-// and wall_ms so scorer failures leave the item pending instead of exiting 2 as malformed-input.
+// Non-"ok" scorer rows (e.g. status: "insufficient-evidence", "error", "timeout") are accepted with optional/partial
+// candidates, rounds, and wall_ms so deferrals and scorer failures leave the item pending instead of exiting 2 as malformed-input.
 export function validateKevScoreRow(data) {
   if (!isPlainObject(data)) return invalidField(undefined, "non-object-root");
   for (const field of ["id", "status"]) {
@@ -796,6 +796,7 @@ export async function decideFromSnapshotAndKev({
   let itemsQualified = 0;
   let itemsAbstained = 0;
   let itemsPending = 0;
+  let kevInsufficientEvidence = 0;
   let kevNonOk = 0;
   let missingKevRows = 0;
 
@@ -817,6 +818,21 @@ export async function decideFromSnapshotAndKev({
       continue;
     }
     matchedIds.add(snapshotItem.id);
+    if (kevRow.status === "insufficient-evidence") {
+      kevInsufficientEvidence += 1;
+      itemsPending += 1;
+      itemDecisions.push({
+        id: snapshotItem.id,
+        evidenceFingerprint: snapshotItem.evidenceFingerprint,
+        status: "pending",
+        pendingReason: "insufficient-evidence",
+        kevStatus: kevRow.status,
+        qualifiedTags: [],
+        rejectedTags: [],
+        candidates: [],
+      });
+      continue;
+    }
     if (kevRow.status !== "ok") {
       kevNonOk += 1;
       itemsPending += 1;
@@ -927,6 +943,7 @@ export async function decideFromSnapshotAndKev({
     itemsAbstained,
     itemsPending,
     kevRows: kevRows.length,
+    kevInsufficientEvidence,
     kevNonOk,
     missingKevRows,
     unmatchedKevRows,
