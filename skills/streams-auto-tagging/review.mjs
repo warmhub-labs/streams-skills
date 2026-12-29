@@ -39,6 +39,7 @@ export function summarizeDecisions(evaluated) {
 
 // Two fresh requests to the approved local Kev service. Neither sees the
 // ranking, the three scores, the other question or the other answer.
+import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { chmod, lstat, mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
@@ -1019,6 +1020,312 @@ export async function runDecideCli(argv, options = {}) {
   };
 }
 
+const SNAPSHOT_ITEM_ID_RE = /^[0-9a-f]{32}$/;
+const MAX_SNAPSHOT_ITEM_IDS = 40;
+const MIN_SNAPSHOT_CHUNK_CHARS = 500;
+const MAX_SNAPSHOT_CHUNK_CHARS = 64000;
+
+function resolveKitCommand(kit = process.env.STREAMS_KIT_BIN) {
+  const target = kit && kit.trim() !== "" ? expandHome(kit.trim()) : "streams-kit";
+  return /\.[cm]?js$/.test(target) ? [process.execPath, [target]] : [target, []];
+}
+
+// Parse CLI arguments for `node review.mjs snapshot --output <path> (--item-id <32-hex>... | --input-file <path> | --recent-captures <1..40>) [--progress-file <path>] [--cutoff <iso>] [--chunk-chars <n>] [--kit <path>]`.
+export function parseSnapshotArgv(argv) {
+  if (!Array.isArray(argv)) return privateRunInputFailure("missing-input");
+  const args = argv[0] === "snapshot" ? argv.slice(1) : argv.slice();
+  if (args.length === 0) return privateRunInputFailure("missing-input");
+
+  let outputFile;
+  let inputFile;
+  let progressFile;
+  let cutoff;
+  let recentCaptures;
+  let chunkChars;
+  let kit;
+  const itemIds = [];
+
+  for (let i = 0; i < args.length; i += 1) {
+    const token = args[i];
+    if (typeof token !== "string" || !token.startsWith("--")) {
+      return privateRunInputFailure("malformed-input", undefined, { detail: "invalid-argv" });
+    }
+    const eqIndex = token.indexOf("=");
+    const flag = eqIndex >= 0 ? token.slice(0, eqIndex) : token;
+    const readFlagValue = () => {
+      if (eqIndex >= 0) {
+        const inline = token.slice(eqIndex + 1).trim();
+        return inline.length > 0 ? inline : undefined;
+      }
+      const next = args[i + 1];
+      if (typeof next !== "string" || next.trim().length === 0 || next.startsWith("--")) {
+        return undefined;
+      }
+      i += 1;
+      return next.trim();
+    };
+
+    if (flag === "--output" || flag === "--output-file") {
+      if (outputFile !== undefined) return privateRunInputFailure("malformed-input", undefined, { detail: "duplicate-input" });
+      const parsed = readFlagValue();
+      if (parsed === undefined) return privateRunInputFailure("missing-input");
+      outputFile = expandHome(parsed);
+    } else if (flag === "--input-file") {
+      if (inputFile !== undefined) return privateRunInputFailure("malformed-input", undefined, { detail: "duplicate-input" });
+      const parsed = readFlagValue();
+      if (parsed === undefined) return privateRunInputFailure("missing-input");
+      inputFile = expandHome(parsed);
+    } else if (flag === "--item-id" || flag === "--itemId") {
+      const parsed = readFlagValue();
+      if (parsed === undefined) return privateRunInputFailure("missing-input");
+      if (!SNAPSHOT_ITEM_ID_RE.test(parsed)) {
+        return privateRunInputFailure("malformed-input", undefined, { field: "itemId", detail: "invalid-value" });
+      }
+      itemIds.push(parsed);
+    } else if (flag === "--progress-file") {
+      if (progressFile !== undefined) return privateRunInputFailure("malformed-input", undefined, { detail: "duplicate-input" });
+      const parsed = readFlagValue();
+      if (parsed === undefined) return privateRunInputFailure("missing-input");
+      progressFile = expandHome(parsed);
+    } else if (flag === "--cutoff") {
+      if (cutoff !== undefined) return privateRunInputFailure("malformed-input", undefined, { detail: "duplicate-input" });
+      const parsed = readFlagValue();
+      if (parsed === undefined) return privateRunInputFailure("missing-input");
+      cutoff = parsed;
+    } else if (flag === "--recent-captures" || flag === "--recentCaptures") {
+      if (recentCaptures !== undefined) return privateRunInputFailure("malformed-input", undefined, { detail: "duplicate-input" });
+      const parsed = readFlagValue();
+      if (parsed === undefined) return privateRunInputFailure("missing-input");
+      const num = Number(parsed);
+      if (!Number.isInteger(num) || num < 1 || num > MAX_SNAPSHOT_ITEM_IDS) {
+        return privateRunInputFailure("malformed-input", undefined, { detail: "invalid-value" });
+      }
+      recentCaptures = num;
+    } else if (flag === "--chunk-chars" || flag === "--chunkChars") {
+      if (chunkChars !== undefined) return privateRunInputFailure("malformed-input", undefined, { detail: "duplicate-input" });
+      const parsed = readFlagValue();
+      if (parsed === undefined) return privateRunInputFailure("missing-input");
+      const num = Number(parsed);
+      if (!Number.isInteger(num) || num < MIN_SNAPSHOT_CHUNK_CHARS || num > MAX_SNAPSHOT_CHUNK_CHARS) {
+        return privateRunInputFailure("malformed-input", undefined, { detail: "invalid-value" });
+      }
+      chunkChars = num;
+    } else if (flag === "--kit") {
+      if (kit !== undefined) return privateRunInputFailure("malformed-input", undefined, { detail: "duplicate-input" });
+      const parsed = readFlagValue();
+      if (parsed === undefined) return privateRunInputFailure("missing-input");
+      kit = expandHome(parsed);
+    } else {
+      return privateRunInputFailure("malformed-input", undefined, { detail: "unknown-flag" });
+    }
+  }
+
+  if (outputFile === undefined) {
+    return privateRunInputFailure("missing-input");
+  }
+  const uniqueItemIds = [...new Set(itemIds)];
+  if (uniqueItemIds.length > MAX_SNAPSHOT_ITEM_IDS) {
+    return privateRunInputFailure("malformed-input", undefined, { field: "items", detail: "invalid-length" });
+  }
+  const hasItemIds = uniqueItemIds.length > 0;
+  const hasInputFile = inputFile !== undefined;
+  const hasRecent = recentCaptures !== undefined;
+  if (hasRecent && (hasItemIds || hasInputFile)) {
+    return privateRunInputFailure("malformed-input", undefined, { detail: "invalid-value" });
+  }
+  if (!hasRecent && !hasItemIds && !hasInputFile) {
+    return privateRunInputFailure("missing-input");
+  }
+
+  return {
+    ok: true,
+    outputFile,
+    ...(hasItemIds ? { itemIds: uniqueItemIds } : {}),
+    ...(hasInputFile ? { inputFile } : {}),
+    ...(hasRecent ? { recentCaptures } : {}),
+    ...(progressFile !== undefined ? { progressFile } : {}),
+    ...(cutoff !== undefined ? { cutoff } : {}),
+    ...(chunkChars !== undefined ? { chunkChars } : {}),
+    ...(kit !== undefined ? { kit } : {}),
+  };
+}
+
+function sanitizeSnapshotSummary(raw) {
+  if (!isPlainObject(raw) || raw.ok !== true) return undefined;
+  const out = { ok: true };
+  if (typeof raw.schemaVersion === "string") out.schemaVersion = raw.schemaVersion;
+  if (typeof raw.mode === "string") out.mode = raw.mode;
+  if (typeof raw.snapshotWritten === "boolean") out.snapshotWritten = raw.snapshotWritten;
+  if (typeof raw.snapshotPath === "string") out.snapshotPath = raw.snapshotPath;
+  if (typeof raw.vocabularyCount === "number" && Number.isFinite(raw.vocabularyCount)) {
+    out.vocabularyCount = raw.vocabularyCount;
+  }
+  if (isPlainObject(raw.counts)) {
+    const counts = {};
+    for (const key of ["requested", "resolved", "ready", "alreadyReviewed", "missingEvidence", "skipped"]) {
+      if (typeof raw.counts[key] === "number" && Number.isFinite(raw.counts[key])) {
+        counts[key] = raw.counts[key];
+      }
+    }
+    out.counts = counts;
+  }
+  for (const key of ["ready", "alreadyReviewed", "missingEvidence", "skipped"]) {
+    if (typeof raw[key] === "number" && Number.isFinite(raw[key])) {
+      out[key] = raw[key];
+    }
+  }
+  if (isPlainObject(raw.skipReasons)) {
+    const skipReasons = {};
+    for (const key of ["unresolved", "dismissed", "beforeCutoff", "missingCreatedOn"]) {
+      if (typeof raw.skipReasons[key] === "number" && Number.isFinite(raw.skipReasons[key])) {
+        skipReasons[key] = raw.skipReasons[key];
+      }
+    }
+    out.skipReasons = skipReasons;
+  }
+  return out;
+}
+
+// Create the mode-0600 snapshot input file (when `--item-id` is supplied) and invoke
+// `streams-kit auto-tagging-snapshot` without any shell or redirections.
+// Stdout carries only privacy-safe aggregate counts; stderr carries sanitized JSON errors.
+export async function runSnapshotCli(argv, options = {}) {
+  const parsed = parseSnapshotArgv(argv);
+  if (!parsed.ok) {
+    return { exitCode: parsed.exitCode, stdout: "", stderr: formatPrivateRunInputError(parsed) };
+  }
+
+  const resolvedOutput = resolvePath(parsed.outputFile);
+  let resolvedInputFile = parsed.inputFile !== undefined ? resolvePath(parsed.inputFile) : undefined;
+
+  if (parsed.itemIds !== undefined) {
+    if (resolvedInputFile === undefined) {
+      resolvedInputFile = `${resolvedOutput}.input.json`;
+    }
+    if (resolvedInputFile === resolvedOutput) {
+      return {
+        exitCode: 2,
+        stdout: "",
+        stderr: formatPrivateRunInputError(privateRunInputFailure("malformed-input", undefined, { detail: "invalid-value" })),
+      };
+    }
+    const written = await writePrivateJsonAtomic(resolvedInputFile, { itemIds: parsed.itemIds });
+    if (!written.ok) {
+      return { exitCode: written.exitCode, stdout: "", stderr: formatPrivateRunInputError(written) };
+    }
+  } else if (resolvedInputFile !== undefined) {
+    let stat;
+    try {
+      stat = await lstat(resolvedInputFile);
+    } catch (error) {
+      return {
+        exitCode: 2,
+        stdout: "",
+        stderr: formatPrivateRunInputError(privateRunInputFailure("unreadable-file", error?.code)),
+      };
+    }
+    if (!stat.isFile()) {
+      return {
+        exitCode: 2,
+        stdout: "",
+        stderr: formatPrivateRunInputError(privateRunInputFailure("unreadable-file", stat.isDirectory() ? "EISDIR" : "ELOOP")),
+      };
+    }
+    if (process.platform !== "win32" && (stat.mode & 0o077) !== 0) {
+      return {
+        exitCode: 2,
+        stdout: "",
+        stderr: formatPrivateRunInputError(privateRunInputFailure("unreadable-file", "EPERM")),
+      };
+    }
+  }
+
+  const kitArgs = ["auto-tagging-snapshot", "--output", resolvedOutput];
+  if (resolvedInputFile !== undefined) {
+    kitArgs.push("--input-file", resolvedInputFile);
+  } else if (parsed.recentCaptures !== undefined) {
+    kitArgs.push("--recent-captures", String(parsed.recentCaptures));
+  }
+  if (parsed.progressFile !== undefined) {
+    kitArgs.push("--progress-file", resolvePath(parsed.progressFile));
+  }
+  if (parsed.cutoff !== undefined) {
+    kitArgs.push("--cutoff", parsed.cutoff);
+  }
+  if (parsed.chunkChars !== undefined) {
+    kitArgs.push("--chunk-chars", String(parsed.chunkChars));
+  }
+
+  const spawn = options.spawn ?? spawnSync;
+  const [command, prefix] = resolveKitCommand(parsed.kit ?? options.kit);
+  const result = spawn(command, [...prefix, ...kitArgs], {
+    encoding: "utf8",
+    shell: false,
+    stdio: ["ignore", "pipe", "ignore"],
+    env: options.env ?? process.env,
+  });
+
+  if (result.error || typeof result.status !== "number") {
+    return {
+      exitCode: 1,
+      stdout: "",
+      stderr: JSON.stringify({ ok: false, code: "kit-unavailable" }),
+    };
+  }
+
+  const rawStdout = (result.stdout ?? "").trim();
+  let parsedStdout;
+  if (rawStdout.length > 0) {
+    try {
+      parsedStdout = JSON.parse(rawStdout);
+    } catch {
+      parsedStdout = undefined;
+    }
+  }
+
+  if (result.status === 0) {
+    const summary = sanitizeSnapshotSummary(parsedStdout);
+    if (summary !== undefined) {
+      return { exitCode: 0, stdout: JSON.stringify(summary), stderr: "" };
+    }
+    return {
+      exitCode: 1,
+      stdout: "",
+      stderr: JSON.stringify({ ok: false, code: "snapshot-invalid-output" }),
+    };
+  }
+
+  if (
+    result.status === 2 &&
+    isPlainObject(parsedStdout) &&
+    isPlainObject(parsedStdout.refused) &&
+    typeof parsedStdout.refused.rule === "string" &&
+    typeof parsedStdout.refused.why === "string"
+  ) {
+    return {
+      exitCode: 2,
+      stdout: JSON.stringify({
+        ok: false,
+        refused: { rule: parsedStdout.refused.rule, why: parsedStdout.refused.why },
+      }),
+      stderr: "",
+    };
+  }
+
+  return {
+    exitCode: result.status,
+    stdout: "",
+    stderr: JSON.stringify({ ok: false, code: "snapshot-failed" }),
+  };
+}
+
+export async function runReviewCli(argv, options = {}) {
+  if (Array.isArray(argv) && argv[0] === "snapshot") {
+    return runSnapshotCli(argv, options);
+  }
+  return runDecideCli(argv, options);
+}
+
 const invokedPath = (() => {
   try {
     return process.argv[1] ? realpathSync(process.argv[1]) : undefined;
@@ -1027,7 +1334,7 @@ const invokedPath = (() => {
   }
 })();
 if (invokedPath !== undefined && realpathSync(fileURLToPath(import.meta.url)) === invokedPath) {
-  runDecideCli(process.argv.slice(2)).then(
+  runReviewCli(process.argv.slice(2)).then(
     ({ exitCode, stdout, stderr }) => {
       if (stdout) process.stdout.write(`${stdout}\n`);
       if (stderr) process.stderr.write(`${stderr}\n`);

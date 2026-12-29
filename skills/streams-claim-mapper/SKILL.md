@@ -53,8 +53,18 @@ A lease-free event handoff from `streams-kit events-bridge` (`representation.acq
 - Never invent quotes or numbers not present in the stored text.
 - Never carry `kit.person.*` acts in scheduled mode.
 - Never open, read, or print any token or credential file.
-- Report counts only (`itemsExamined`, `claimsWritten`, `contradictionsWritten`, `briefsWritten`, `unchanged`, `skipped`).
+- Report counts only (`itemsExamined`, `claimsWritten`, `contradictionsWritten`, `briefsWritten`, `unchanged`, `skipped`) plus allowlisted `skipReasons` codes when `skipped > 0` (never saved titles, URLs, record names, or stored text).
 - On `ontology-mismatch` (`exit 2`), stop immediately and report privately.
+
+## Record run status
+
+When `STREAMS_KIT_RUN_DIR` is set and the selected kit supports `run-log` (requires `@warmhub/streams-kit` with `claim-mapper` in `RUN_LOG_JOBS`), append one sanitized telemetry line at the end of each run using a single-line JSON argument (no heredoc pipe):
+
+```sh
+streams-kit run-log record '{"job":"claim-mapper","trigger":"scheduled","outcome":"ok","skillVersion":"0.1.2","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0}}'
+```
+
+Pass the matching `trigger` (`scheduled`, `event:representation.acquired`, `event:summary.written`, or `manual`) and optional `reasonCode`, `durationMs`, and `counts.backlogRemaining`. Whenever `counts.skipped > 0`, always include `skipReasons` using only the bounded, allowlisted snake_case reason codes (`item_id_unresolved`, `write_auth_missing`, `excluded_by_instruction`, `per_run_cap`, `text_missing`, `text_thin`, `not_a_resource`, `dismissed`, `already_mapped`, `no_supported_proposition`, `unverified_quote`, `rejected_verdict`, `retracted`, `write_refused`, `ontology_mismatch`, `tool_error`, `other`; Code Mode callers can build this map with `claimMapperSkipReasons(...)` from `@warmhub/streams-kit`). Never include saved titles, URLs, locators, record names, opaque 32-hex IDs, standing-instruction text, or stored text in `skipReasons` or `reasonCode`. Skip silently on older kits that lack `run-log` or do not yet recognize `claim-mapper`.
 
 ## When work is blocked
 
