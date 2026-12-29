@@ -1,6 +1,6 @@
 ---
 name: streams-queue-router
-version: 0.5.3
+version: 0.5.4
 kit: ">=0.9.1"
 source: warmhub-labs/streams-skills/skills/streams-queue-router
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-queue-router
@@ -145,7 +145,7 @@ Every specialist bot accepts the same handoff body and runs **autonomously by de
 When `STREAMS_KIT_RUN_DIR` is set and the selected kit supports `run-log` (requires `@warmhub/streams-kit` after `0.13.10`), append one sanitized telemetry line at the end of each run using a single-line JSON argument (no heredoc pipe):
 
 ```sh
-streams-kit run-log record '{"job":"queue-router","trigger":"scheduled","outcome":"ok","skillVersion":"0.5.3","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0}}'
+streams-kit run-log record '{"job":"queue-router","trigger":"scheduled","outcome":"ok","skillVersion":"0.5.4","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0}}'
 ```
 
 Pass the matching `trigger` (`scheduled`, `command`, or `manual`) and optional `reasonCode`, `durationMs`, `counts.backlogRemaining`, and snake_case `skipReasons`; never include tokens, lease IDs, notes, locators, record names, or private text. Skip silently on older kits that lack `run-log`.

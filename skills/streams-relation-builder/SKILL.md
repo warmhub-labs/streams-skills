@@ -1,6 +1,6 @@
 ---
 name: streams-relation-builder
-version: 0.1.2
+version: 0.1.3
 kit: ">=0.13.12"
 source: warmhub-labs/streams-skills/skills/streams-relation-builder
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-relation-builder
@@ -37,7 +37,7 @@ A lease-free event handoff from `streams-kit events-bridge` (`representation.acq
 
 1. Work only on the saves the handoff names in `itemIds` (at most the first 40 ids; leave any beyond that to scheduled reconciliation). If the handoff has no `itemIds`, end the turn quietly.
 2. Run `streams-kit work-check --kind relations --recent-captures 20 --author streams-relation-builder` with one `--item-id <id>` per id. Exit `10` ends the turn quietly. Exit `11` means the 20-capture window did not reach an older routed save, so still check those exact `itemIds` directly rather than falling back to an unscoped backlog scan.
-3. For Tier 0, pass `{"dryRun": false, "itemIds": [...the same ids], "job": "relation-builder", "skillVersion": "0.1.2", "model": "deterministic", "instructions": [...]}` (or `"dryRun": true` when inspecting) to `extract_relations` (opaque 32-hex ids are also resolved when passed in `savedItems`). Never fall back to an unscoped backlog scan on an item-scoped event turn.
+3. For Tier 0, pass `{"dryRun": false, "itemIds": [...the same ids], "job": "relation-builder", "skillVersion": "0.1.3", "model": "deterministic", "instructions": [...]}` (or `"dryRun": true` when inspecting) to `extract_relations` (opaque 32-hex ids are also resolved when passed in `savedItems`). Never fall back to an unscoped backlog scan on an item-scoped event turn.
 4. For Tier 1, resolve each routed opaque 32-hex id via `kit.read.inspect(<id>)` (or `kit.read.near(<id>)`), which returns the canonical `savedItem` record name, and run bounded semantic linking on those items only.
 5. On a tool refusal, nonzero exit, or unresolvable selection (`scope.saved === 0`), do not silently exit green — surface a sanitized error summary (rule/counts only, zero private text).
 
@@ -47,7 +47,7 @@ A lease-free event handoff from `streams-kit events-bridge` (`representation.acq
 
 Run `extract_relations` first on saved items with stored text (pass `after` from the prior report's `nextAfter` until `hasMore` is `false` for full-backlog sweeps; note that `work-check --kind relations` is for `--recent-captures` event gating rather than `--backlog` completion, and new saves that sort before an active sweep cursor are picked up on the next event wake or rescan):
 
-1. Dry-run when inspecting interactively (`{"dryRun": true, "limit": 20}`); on an authorized scheduled, event-driven, or backfill run pass `{"dryRun": false, "limit": 100, "after": "<nextAfter>", "job": "relation-builder", "skillVersion": "0.1.2", "model": "deterministic", "instructions": [...]}`.
+1. Dry-run when inspecting interactively (`{"dryRun": true, "limit": 20}`); on an authorized scheduled, event-driven, or backfill run pass `{"dryRun": false, "limit": 100, "after": "<nextAfter>", "job": "relation-builder", "skillVersion": "0.1.3", "model": "deterministic", "instructions": [...]}`.
 2. `extract_relations` scans stored text (full WarmHub File when file-backed, local cache, or extract) for arXiv IDs, DOIs, GitHub repository locators, and normalized saved-paper titles strictly inside reference sections, applying the `implements` vs. `cites` safeguards automatically and skipping person-rejected edges (`status: "rejected"`) without failing the rest of the page.
 3. Record counts (`scanned`, `remaining`, `candidates`, `written`, `unchanged`, `rejected`) only.
 
@@ -65,7 +65,7 @@ For up to the configured per-run cap (default 10 saved items per wake):
    - `related-to`: use sparingly and only when two items share a concrete mechanism, benchmark, or problem — never for vague same-topic proximity.
 3. Assert a symmetric `IdentityLink` (`same-work`, `mirror`, `cross-post`, `alias`) when two saved resources are the same underlying work across modalities (for example an arXiv preprint and its blog mirror or cross-post). Never claim `IdentityLink` for a discussion *about* a work (use `replies-to` instead).
 4. Include a crisp one-sentence `rationale` (or `evidenceNote` for `IdentityLink`) and attach `Passage` / `TimedPassage` `evidence` pointers whenever available.
-5. On every write, stamp `job: "relation-builder"`, `skillVersion: "0.1.2"`, `model`, and the `instructions` record names applied.
+5. On every write, stamp `job: "relation-builder"`, `skillVersion: "0.1.3"`, `model`, and the `instructions` record names applied.
 
 ## Stopping conditions and safety rules
 

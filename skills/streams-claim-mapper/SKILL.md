@@ -1,6 +1,6 @@
 ---
 name: streams-claim-mapper
-version: 0.1.1
+version: 0.1.2
 kit: ">=0.13.12"
 source: warmhub-labs/streams-skills/skills/streams-claim-mapper
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-claim-mapper
