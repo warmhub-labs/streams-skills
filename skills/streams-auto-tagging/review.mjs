@@ -88,7 +88,7 @@ const ALLOWED_FIELD_SEGMENTS = new Set([
   "requested", "resolved", "ready", "alreadyReviewed", "missingEvidence", "skipped",
   "unresolved", "dismissed", "beforeCutoff", "missingCreatedOn",
   // Kev score row, manifest, and decision entries
-  "kev", "rows", "status", "candidates", "rounds", "wall_ms", "tag", "word", "mean",
+  "kev", "rows", "status", "candidates", "rounds", "wall_ms", "tag", "word", "mean", "score",
   "scores", "checks", "decision", "ranked", "pairId", "itemId",
   "sha256", "checkpoint", "repeats", "threshold", "eligible",
   // acts_find / acts_* private journal
@@ -360,8 +360,11 @@ export function validateSnapshotInput(data) {
   return { ok: true };
 }
 
+const SCORED_KEV_STATUSES = new Set(["ok", "candidates", "no-candidate"]);
+
 // Validate one Kev JSONL score row (`{ id, status, candidates, rounds, wall_ms }`) without leaking private values.
-// Non-"ok" scorer rows (e.g. status: "insufficient-evidence", "error", "timeout") are accepted with optional/partial
+// Scored rows (`"candidates"`, `"no-candidate"`, and legacy `"ok"`) require 3 rounds, a candidates array, and `wall_ms`.
+// Non-scored rows (e.g. status: "insufficient-evidence", "error", "timeout") are accepted with optional/partial
 // candidates, rounds, and wall_ms so deferrals and scorer failures leave the item pending instead of exiting 2 as malformed-input.
 export function validateKevScoreRow(data) {
   if (!isPlainObject(data)) return invalidField(undefined, "non-object-root");
@@ -370,8 +373,8 @@ export function validateKevScoreRow(data) {
       return invalidField(field, data[field] === undefined ? "missing-field" : "invalid-type");
     }
   }
-  const isOk = data.status === "ok";
-  if (isOk || data.candidates !== undefined) {
+  const isScored = SCORED_KEV_STATUSES.has(data.status);
+  if (isScored || data.candidates !== undefined) {
     if (!Array.isArray(data.candidates)) {
       return invalidField("candidates", data.candidates === undefined ? "missing-field" : "invalid-type");
     }
@@ -379,14 +382,14 @@ export function validateKevScoreRow(data) {
       if (!isPlainObject(data.candidates[i])) return invalidField(`candidates[${i}]`, "invalid-type");
     }
   }
-  if (isOk || data.rounds !== undefined) {
+  if (isScored || data.rounds !== undefined) {
     if (!Array.isArray(data.rounds)) {
       return invalidField("rounds", data.rounds === undefined ? "missing-field" : "invalid-type");
     }
-    if (isOk && data.rounds.length !== 3) {
+    if (isScored && data.rounds.length !== 3) {
       return invalidField("rounds", "invalid-length");
     }
-    if (!isOk && data.rounds.length > 3) {
+    if (!isScored && data.rounds.length > 3) {
       return invalidField("rounds", "invalid-length");
     }
     for (let r = 0; r < data.rounds.length; r += 1) {
@@ -397,7 +400,7 @@ export function validateKevScoreRow(data) {
       }
     }
   }
-  if (isOk || data.wall_ms !== undefined) {
+  if (isScored || data.wall_ms !== undefined) {
     if (typeof data.wall_ms !== "number" || !Number.isFinite(data.wall_ms) || data.wall_ms < 0) {
       return invalidField("wall_ms", data.wall_ms === undefined ? "missing-field" : "invalid-value");
     }
@@ -437,7 +440,7 @@ export function validateActsJournalInput(data) {
 // `candidates()` never promotes a 3rd-ranked tag into the top two.
 export function rankedCandidatesFromKevRow(snapshotItem, kevRow) {
   if (!isPlainObject(snapshotItem) || !isPlainObject(kevRow) || snapshotItem.id !== kevRow.id) return [];
-  if (typeof kevRow.status === "string" && kevRow.status !== "ok") return [];
+  if (typeof kevRow.status === "string" && !SCORED_KEV_STATUSES.has(kevRow.status)) return [];
   const excluded = new Set([
     ...(Array.isArray(snapshotItem.existingTags) ? snapshotItem.existingTags : []),
     ...(Array.isArray(snapshotItem.excludedTags) ? snapshotItem.excludedTags : []),
@@ -833,7 +836,7 @@ export async function decideFromSnapshotAndKev({
       });
       continue;
     }
-    if (kevRow.status !== "ok") {
+    if (!SCORED_KEV_STATUSES.has(kevRow.status)) {
       kevNonOk += 1;
       itemsPending += 1;
       itemDecisions.push({
@@ -915,7 +918,7 @@ export async function decideFromSnapshotAndKev({
       evidenceFingerprint: snapshotItem.evidenceFingerprint,
       status,
       ...(pendingReason ? { pendingReason } : {}),
-      kevStatus: "ok",
+      kevStatus: kevRow.status,
       qualifiedTags,
       rejectedTags,
       candidates: evaluated,

@@ -29,6 +29,16 @@ STREAMS_KIT_CONFIG=<path/to/kit.json> streams-kit work-check --kind relations --
 
 Scheduling model-driven Tier 1 semantic linking requires the person's explicit standing instruction (`schedule-relation-builder` or `everything`). Read `instructions_list` (or `kit.read.context({ scope: "relation-builder" })`) before writing, and honor any exclusions and per-run caps.
 
+## On an event handoff
+
+A lease-free event handoff from `streams-kit events-bridge` (`representation.acquired` for evidence-ready text or `summary.written`) carries opaque 32-hex `itemIds`, no `leaseId`, and grants no extra write authority. Never call `queue.renew`, `queue.park`, `queue.ack`, or `queue.nack`, and do not reply to the queue router on lease-free event handoffs.
+
+1. Work only on the saves the handoff names in `itemIds` (at most the first 40 ids; leave any beyond that to scheduled reconciliation). If the handoff has no `itemIds`, end the turn quietly.
+2. Run `streams-kit work-check --kind relations --recent-captures 20 --author streams-relation-builder` with one `--item-id <id>` per id. Exit `10` ends the turn quietly. Exit `11` means the 20-capture window did not reach an older routed save, so still check those exact `itemIds` directly rather than falling back to an unscoped backlog scan.
+3. For Tier 0, pass `{"dryRun": false, "itemIds": [...the same ids], "job": "relation-builder", "skillVersion": "0.1.2", "model": "deterministic", "instructions": [...]}` (or `"dryRun": true` when inspecting) to `extract_relations` (opaque 32-hex ids are also resolved when passed in `savedItems`). Never fall back to an unscoped backlog scan on an item-scoped event turn.
+4. For Tier 1, resolve each routed opaque 32-hex id via `kit.read.inspect(<id>)` (or `kit.read.near(<id>)`), which returns the canonical `savedItem` record name, and run bounded semantic linking on those items only.
+5. On a tool refusal, nonzero exit, or unresolvable selection (`scope.saved === 0`), do not silently exit green — surface a sanitized error summary (rule/counts only, zero private text).
+
 ## Two-tier workflow
 
 ### Tier 0: Deterministic citation and implementation extraction (zero LLM)
