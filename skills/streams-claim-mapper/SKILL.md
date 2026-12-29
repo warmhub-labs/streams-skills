@@ -1,7 +1,7 @@
 ---
 name: streams-claim-mapper
-version: 0.1.2
-kit: ">=0.13.12"
+version: 0.1.3
+kit: ">=0.13.16"
 source: warmhub-labs/streams-skills/skills/streams-claim-mapper
 update: npx skills add warmhub-labs/streams-skills -g --skill streams-claim-mapper
 description: Extract atomic, version-pinned claim Commentary with stances from saved items with stored text, cross-check claims against topic peers to assert contradicts relations, and draft disagreement Briefs when conflicts cluster. Writes through @warmhub/streams-kit and nothing else.
@@ -61,7 +61,7 @@ A lease-free event handoff from `streams-kit events-bridge` (`representation.acq
 When `STREAMS_KIT_RUN_DIR` is set and the selected kit supports `run-log` (requires `@warmhub/streams-kit` with `claim-mapper` in `RUN_LOG_JOBS`), append one sanitized telemetry line at the end of each run using a single-line JSON argument (no heredoc pipe):
 
 ```sh
-streams-kit run-log record '{"job":"claim-mapper","trigger":"scheduled","outcome":"ok","skillVersion":"0.1.2","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0}}'
+streams-kit run-log record '{"job":"claim-mapper","trigger":"scheduled","outcome":"ok","skillVersion":"0.1.3","counts":{"examined":0,"written":0,"abstained":0,"skipped":0,"failed":0}}'
 ```
 
 Pass the matching `trigger` (`scheduled`, `event:representation.acquired`, `event:summary.written`, or `manual`) and optional `reasonCode`, `durationMs`, and `counts.backlogRemaining`. Whenever `counts.skipped > 0`, always include `skipReasons` using only the bounded, allowlisted snake_case reason codes (`item_id_unresolved`, `write_auth_missing`, `excluded_by_instruction`, `per_run_cap`, `text_missing`, `text_thin`, `not_a_resource`, `dismissed`, `already_mapped`, `no_supported_proposition`, `unverified_quote`, `rejected_verdict`, `retracted`, `write_refused`, `ontology_mismatch`, `tool_error`, `other`; Code Mode callers can build this map with `claimMapperSkipReasons(...)` from `@warmhub/streams-kit`). Never include saved titles, URLs, locators, record names, opaque 32-hex IDs, standing-instruction text, or stored text in `skipReasons` or `reasonCode`. Skip silently on older kits that lack `run-log` or do not yet recognize `claim-mapper`.
