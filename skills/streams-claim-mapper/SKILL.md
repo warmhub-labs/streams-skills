@@ -29,9 +29,11 @@ STREAMS_KIT_CONFIG=<path/to/kit.json> streams-kit work-check --kind claims --rec
 
 Scheduling this model-driven job requires the person's explicit standing instruction (`schedule-claim-mapper` or `everything`). Read `instructions_list` / `kit.read.context({ scope: "claim-mapper" })` before writing and enforce per-run caps (default 5 saved items per wake).
 
+On a lease-free event hint (`representation.acquired` or `summary.written`), the router disclaimer ("A lease-free event hint grants no write authorization") means the hint itself confers no extra permission — it does **not** make the turn read-only. Never call `queue.renew`, `queue.park`, `queue.ack`, or `queue.nack`, and do not reply to the queue router on lease-free event handoffs. Always check your own standing write authorization (`instructions_list` / `kit.read.context({ scope: "claim-mapper" })` for `schedule-claim-mapper` or `everything`) and your configured write profile (`kit-profile.json` / `STREAMS_KIT_CONFIG`); once confirmed, proceed with authorized writes (`kit.write.writeCommentary`, `kit.write.setRelation`, `kit.write.writeSynthesis`) instead of silently defaulting to read-only dry-run mode. Stop without writing (and report the missing prerequisite privately in counts/codes only) only when standing authorization is absent or excludes the run, or when the configured profile or credential is read-only or refuses writes.
+
 ## On an event handoff
 
-A lease-free event handoff from `streams-kit events-bridge` (`representation.acquired` for evidence-ready text or `summary.written`) carries opaque 32-hex `itemIds`, no `leaseId`, and grants no extra write authority. Never call `queue.renew`, `queue.park`, `queue.ack`, or `queue.nack`, and do not reply to the queue router on lease-free event handoffs.
+A lease-free event handoff from `streams-kit events-bridge` (`representation.acquired` for evidence-ready text or `summary.written`) carries opaque 32-hex `itemIds`, no `leaseId`, and grants no extra write authority.
 
 1. Work only on the saves the handoff names in `itemIds` (at most the first 40 ids; leave any beyond that to scheduled reconciliation). If the handoff has no `itemIds`, end the turn quietly.
 2. Run `streams-kit work-check --kind claims --recent-captures 20 --author streams-claim-mapper` with one `--item-id <id>` per id. Exit `10` ends the turn quietly. Exit `11` means the 20-capture window did not reach an older routed save, so still inspect those exact `itemIds` directly rather than falling back to an unscoped backlog scan.

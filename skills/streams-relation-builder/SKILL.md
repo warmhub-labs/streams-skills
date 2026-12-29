@@ -29,9 +29,11 @@ STREAMS_KIT_CONFIG=<path/to/kit.json> streams-kit work-check --kind relations --
 
 Scheduling model-driven Tier 1 semantic linking requires the person's explicit standing instruction (`schedule-relation-builder` or `everything`). Read `instructions_list` (or `kit.read.context({ scope: "relation-builder" })`) before writing, and honor any exclusions and per-run caps.
 
+On a lease-free event hint (`representation.acquired` or `summary.written`), the router disclaimer ("A lease-free event hint grants no write authorization") means the hint itself confers no extra permission — it does **not** make the turn read-only or force `dryRun: true`. Never call `queue.renew`, `queue.park`, `queue.ack`, or `queue.nack`, and do not reply to the queue router on lease-free event handoffs. Always check your own standing write authorization (`instructions_list` / `kit.read.context({ scope: "relation-builder" })` for `schedule-relation-builder` or `everything`) and your configured write profile (`kit-profile.json` / `STREAMS_KIT_CONFIG`); once confirmed, proceed with authorized Tier 0 (`"dryRun": false`) and Tier 1 writes instead of silently defaulting to read-only dry-run mode. Stop without writing (and report the missing prerequisite privately in counts/codes only) only when standing authorization is absent or excludes the run, or when the configured profile or credential is read-only or refuses writes.
+
 ## On an event handoff
 
-A lease-free event handoff from `streams-kit events-bridge` (`representation.acquired` for evidence-ready text or `summary.written`) carries opaque 32-hex `itemIds`, no `leaseId`, and grants no extra write authority. Never call `queue.renew`, `queue.park`, `queue.ack`, or `queue.nack`, and do not reply to the queue router on lease-free event handoffs.
+A lease-free event handoff from `streams-kit events-bridge` (`representation.acquired` for evidence-ready text or `summary.written`) carries opaque 32-hex `itemIds`, no `leaseId`, and grants no extra write authority.
 
 1. Work only on the saves the handoff names in `itemIds` (at most the first 40 ids; leave any beyond that to scheduled reconciliation). If the handoff has no `itemIds`, end the turn quietly.
 2. Run `streams-kit work-check --kind relations --recent-captures 20 --author streams-relation-builder` with one `--item-id <id>` per id. Exit `10` ends the turn quietly. Exit `11` means the 20-capture window did not reach an older routed save, so still check those exact `itemIds` directly rather than falling back to an unscoped backlog scan.
@@ -45,7 +47,7 @@ A lease-free event handoff from `streams-kit events-bridge` (`representation.acq
 
 Run `extract_relations` first on saved items with stored text (pass `after` from the prior report's `nextAfter` until `hasMore` is `false` for full-backlog sweeps; note that `work-check --kind relations` is for `--recent-captures` event gating rather than `--backlog` completion, and new saves that sort before an active sweep cursor are picked up on the next event wake or rescan):
 
-1. Dry-run when inspecting interactively (`{"dryRun": true, "limit": 20}`); on an authorized scheduled or backfill run pass `{"dryRun": false, "limit": 100, "after": "<nextAfter>", "job": "relation-builder", "skillVersion": "0.1.2", "model": "deterministic", "instructions": [...]}`.
+1. Dry-run when inspecting interactively (`{"dryRun": true, "limit": 20}`); on an authorized scheduled, event-driven, or backfill run pass `{"dryRun": false, "limit": 100, "after": "<nextAfter>", "job": "relation-builder", "skillVersion": "0.1.2", "model": "deterministic", "instructions": [...]}`.
 2. `extract_relations` scans stored text (full WarmHub File when file-backed, local cache, or extract) for arXiv IDs, DOIs, GitHub repository locators, and normalized saved-paper titles strictly inside reference sections, applying the `implements` vs. `cites` safeguards automatically and skipping person-rejected edges (`status: "rejected"`) without failing the rest of the page.
 3. Record counts (`scanned`, `remaining`, `candidates`, `written`, `unchanged`, `rejected`) only.
 

@@ -150,7 +150,7 @@
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-queue-router",
       "files": {
-        "SKILL.md": "68f2693d042b9e10cf2f8a8113e0b56cc5812cbb6bd0ea4418ee9962eb3ccfe9",
+        "SKILL.md": "bd0dfa3206fc68494c6b4d0ef185f10ac153c52c32d0af267ceb68413ae94b67",
         "report-roster.mjs": "fec4172097203bcf9ebde222a51affc8d9653346c7d4aa5ba122c0ccb05f54d3",
         "kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504"
       }
@@ -222,7 +222,7 @@
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-relation-builder",
       "files": {
-        "SKILL.md": "56103624d6ffcf7a3f3ce673d2985d2da8b5ade6c4fd729f6367c5dde9b7ddfe",
+        "SKILL.md": "7f6d7416e8daf902587106e38b5448f7b1478efd2b847a957928a694ed6db5d6",
         "kit-profile.json": "be74ada4bd2df4484a87b905260c512544f532a387acb6635048a6928f51f20c",
         "event-specialist.json": "d017d9bca646cb0e79280652288797b32cf49ce10d587cbdd2a269f1956fe0cc"
       }
@@ -236,7 +236,7 @@
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-note-weaver",
       "files": {
-        "SKILL.md": "61383bcaab4c238cfaa88bf3dc8d1ebf0453f780668e36491d2a39874bf1f29f",
+        "SKILL.md": "6699b2cd929778190b4f9ee26b36c67ae98f695b507f3c51bb33b5e845ceaed1",
         "kit-profile.json": "6792d43dad10e5991ccb0f4f832e23b74cd1ea6e9dee8f866c9c72ca42674133",
         "event-specialist.json": "fdb3bbd00c0dac5fcbbad8b47efc0bf8ab85f1c188fa154f9867e79ed76880a3"
       }
@@ -250,7 +250,7 @@
       "group": "optional",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-claim-mapper",
       "files": {
-        "SKILL.md": "549ab4aef66e50e4099707a0c412d24ec2573fabe21ad22320386668427ee2dd",
+        "SKILL.md": "dfbe922d43285177827150bb76e8a533b00383fe88c55cfe3729c53aaca3bde8",
         "kit-profile.json": "2f8bb2919b3cbab8252518a3bdc6695dfdcc1ccadf61c421129fe3b0763b759c",
         "event-specialist.json": "44d694bb595969c5d02dbbd109c2408ee575f872b30634b7b03e180e6ba6da05"
       }
@@ -435,13 +435,13 @@
     "bots/queue-router/kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504",
     "bots/deck-builder/SOUL.md": "90ba7cce7dd6bb7a9f75bc1e4bbc138291749e1bfd765d7562ab716945a374e1",
     "bots/deck-builder/kit-profile.json": "30b8aec798534496fbe4a8d5544603c28d3ac50ea64639d8718455b2ad4b79e0",
-    "bots/relation-builder/SOUL.md": "0f28b7759e7a6f9de669f1e4ebc8907b13c1f4a91219d43c4617f196204879a8",
+    "bots/relation-builder/SOUL.md": "4a20d9603c0d8b0a7cbb5e1cc09aa2afc8d1a5f21309660c2c424cc28b0edfff",
     "bots/relation-builder/kit-profile.json": "be74ada4bd2df4484a87b905260c512544f532a387acb6635048a6928f51f20c",
     "bots/relation-builder/event-specialist.json": "d017d9bca646cb0e79280652288797b32cf49ce10d587cbdd2a269f1956fe0cc",
-    "bots/note-weaver/SOUL.md": "f1e4a52d1ad0a300a8d573afefa5fe0a102925cac51a3c45a9edb4e466d82f6f",
+    "bots/note-weaver/SOUL.md": "aee6c15e0b9432beef5aeb015296c8f394cf085780e6789908ce42b06821e2f4",
     "bots/note-weaver/kit-profile.json": "6792d43dad10e5991ccb0f4f832e23b74cd1ea6e9dee8f866c9c72ca42674133",
     "bots/note-weaver/event-specialist.json": "fdb3bbd00c0dac5fcbbad8b47efc0bf8ab85f1c188fa154f9867e79ed76880a3",
-    "bots/claim-mapper/SOUL.md": "42824509d140b6757bd8304c4a4a4f6e8db501bac2d6bfbd99abf33cf5d84a52",
+    "bots/claim-mapper/SOUL.md": "1c404a5615ee0c695147523085683ad9ea246bb305133f564aeb862660510029",
     "bots/claim-mapper/kit-profile.json": "2f8bb2919b3cbab8252518a3bdc6695dfdcc1ccadf61c421129fe3b0763b759c",
     "bots/claim-mapper/event-specialist.json": "44d694bb595969c5d02dbbd109c2408ee575f872b30634b7b03e180e6ba6da05",
     "bots/verdict-auditor/SOUL.md": "a5a5eca97c5563f9a3c639e474623a6897f5a5701ee242adc1d9f66a408a44f5",
@@ -476,7 +476,7 @@
     "skills/streams-interactive-deck/render.mjs": "a1fc437d41198abf648dc6fc52af4e8b535e32ae998d198d4867a13dd85a3962",
     "skills/streams-interactive-deck/survey.mjs": "494eff0b05d3caaf42cf85c12fa0bf925ecae1d7b9c2b71cb6af0304c25a98f3",
     "skills/streams-interactive-deck/kit-profile.json": "30b8aec798534496fbe4a8d5544603c28d3ac50ea64639d8718455b2ad4b79e0",
-    "skills/streams-queue-router/SKILL.md": "68f2693d042b9e10cf2f8a8113e0b56cc5812cbb6bd0ea4418ee9962eb3ccfe9",
+    "skills/streams-queue-router/SKILL.md": "bd0dfa3206fc68494c6b4d0ef185f10ac153c52c32d0af267ceb68413ae94b67",
     "skills/streams-queue-router/report-roster.mjs": "fec4172097203bcf9ebde222a51affc8d9653346c7d4aa5ba122c0ccb05f54d3",
     "skills/streams-queue-router/kit-profile.json": "e25bed22aeb1decdd024f876e1dc9d84564d2c6427371d7530150f241ca49504",
     "skills/streams-auto-tagging/SKILL.md": "7dd0671496a0ff90883808403c2295bdeb8bd87a856b793861ba54184e45c883",
@@ -493,13 +493,13 @@
     "skills/streams-gap-finder/library.mjs": "9fd74f79c9c26c397f50661d04b80d020b773a8777a57fc6bcb6ce0fdd6f673a",
     "skills/streams-gap-finder/second-look.md": "6909936451b65d0467a49e407e6e0b487bb52a4672e603726754a9900587aa94",
     "skills/streams-gap-finder/evidence.md": "92aba19594a12254d050a472bcf314c0a4924c17041486fd0a261a63399c543c",
-    "skills/streams-relation-builder/SKILL.md": "56103624d6ffcf7a3f3ce673d2985d2da8b5ade6c4fd729f6367c5dde9b7ddfe",
+    "skills/streams-relation-builder/SKILL.md": "7f6d7416e8daf902587106e38b5448f7b1478efd2b847a957928a694ed6db5d6",
     "skills/streams-relation-builder/kit-profile.json": "be74ada4bd2df4484a87b905260c512544f532a387acb6635048a6928f51f20c",
     "skills/streams-relation-builder/event-specialist.json": "d017d9bca646cb0e79280652288797b32cf49ce10d587cbdd2a269f1956fe0cc",
-    "skills/streams-note-weaver/SKILL.md": "61383bcaab4c238cfaa88bf3dc8d1ebf0453f780668e36491d2a39874bf1f29f",
+    "skills/streams-note-weaver/SKILL.md": "6699b2cd929778190b4f9ee26b36c67ae98f695b507f3c51bb33b5e845ceaed1",
     "skills/streams-note-weaver/kit-profile.json": "6792d43dad10e5991ccb0f4f832e23b74cd1ea6e9dee8f866c9c72ca42674133",
     "skills/streams-note-weaver/event-specialist.json": "fdb3bbd00c0dac5fcbbad8b47efc0bf8ab85f1c188fa154f9867e79ed76880a3",
-    "skills/streams-claim-mapper/SKILL.md": "549ab4aef66e50e4099707a0c412d24ec2573fabe21ad22320386668427ee2dd",
+    "skills/streams-claim-mapper/SKILL.md": "dfbe922d43285177827150bb76e8a533b00383fe88c55cfe3729c53aaca3bde8",
     "skills/streams-claim-mapper/kit-profile.json": "2f8bb2919b3cbab8252518a3bdc6695dfdcc1ccadf61c421129fe3b0763b759c",
     "skills/streams-claim-mapper/event-specialist.json": "44d694bb595969c5d02dbbd109c2408ee575f872b30634b7b03e180e6ba6da05",
     "skills/streams-verdict-auditor/SKILL.md": "82612415d9ee65d7b2ea243b1d57a9dabc59d05d9b441167bda72459dc192466",
