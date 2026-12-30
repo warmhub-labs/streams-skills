@@ -65,7 +65,18 @@ Do not write to the graph any other way, even if you can. Never open, read or pr
 
    An answer naming `representation` (`rep/…/transcript@vN`) means the transcript is there; go to the moments. A refusal saying it `has no stored transcript` means it is not.
 2. **Get the captions, only by a route the person allows.** Ask which routes they allow if you do not know. Routes an agent might be given: a caption file the person saves, or lets you fetch with a tool on their machine, a transcription they run locally on audio they have, captions read from a page in their own signed-in browser, or a transcript they paste. None of these is built into or checked by the kit, and none has been observed working here. Use only one the person has named.
-   - **Keep temporary caption files in a managed scratch directory and clean them up in-place.** Whenever an allowed route writes temporary caption files to disk, wrap the step with the sibling [scratch.mjs](scratch.mjs) helper (`node scratch.mjs run -- <command> [args...]`, or `create` / `cleanup` across steps). It creates a private (`0o700`) `streams-captions-*` directory inside a sandbox-writable root (`--root`, `STREAMS_KIT_SCRATCH_DIR`, the temp directory, or the current working directory if the temp directory is not writable), exports it as `STREAMS_CAPTION_SCRATCH_DIR`, and removes it via bounded Node `fs.rm` on both success and failure (if the temp directory is unwritable and the run is killed before cleanup, remove any leftover `streams-captions-*` directory from the working directory with `node scratch.mjs cleanup` and do not commit it). Never move a caption scratch directory to `~/.Trash` (`trash`) — sandboxes often deny writes outside the workspace — and never shell out to `rm`.
+   - **Keep temporary caption files in a managed scratch directory, invoke `yt-dlp` directly, and clean up in-place.** Whenever an allowed route writes temporary caption files to disk, manage the temp path with the sibling [scratch.mjs](scratch.mjs) helper (`create` / `cleanup` across steps, or `node scratch.mjs run -- <command> [args...]` when a single command needs no files after exit). It creates a private (`0o700`) `streams-captions-*` directory inside a sandbox-writable root (`--root`, `STREAMS_KIT_SCRATCH_DIR`, the temp directory, or the current working directory if the temp directory is not writable), exports it as `STREAMS_CAPTION_SCRATCH_DIR` under `run`, and removes it via bounded Node `fs.rm` on both success and failure (if the temp directory is unwritable and the run is killed before cleanup, remove any leftover `streams-captions-*` directory from the working directory with `node scratch.mjs cleanup` and do not commit it). Never move a caption scratch directory to `~/.Trash` (`trash`) — sandboxes often deny writes outside the workspace — and never shell out to `rm`.
+   - **Canonical scheduled and event-run caption fetch (`yt-dlp`):** when the person allows `yt-dlp`, allocate the scratch directory with `scratch.mjs create`, invoke `yt-dlp` directly into that directory, and remove the directory with `scratch.mjs cleanup` on both success and failure:
+
+     ```sh
+     SCRATCH_DIR="$(node scratch.mjs create)"
+     yt-dlp --skip-download --write-subs --write-auto-subs --sub-lang en --sub-format vtt \
+       -o "$SCRATCH_DIR/%(id)s.%(ext)s" "https://www.youtube.com/watch?v=<id>"
+     # Read the caption file from "$SCRATCH_DIR", format as m:ss / h:mm:ss lines, and store via transcript_store (step 4).
+     node scratch.mjs cleanup "$SCRATCH_DIR"
+     ```
+
+     **Never wrap `yt-dlp` in an inline `node -e` / `spawnSync` (or `execSync`) command.** Inline `node -e` / `spawnSync` wrappers trip command safety hooks on scheduled and event runs and cause zero writes; always invoke `yt-dlp` directly using the path returned by `node scratch.mjs create`.
    - **If the video has no captions and no allowed route can produce them, stop and say so.** Never write a transcript from memory, from a summary, or from another video, and never make up a time.
 3. **Set the captions out as the kit reads them:** plain UTF-8, one caption per line, starting at the first character with `m:ss` or `h:mm:ss`, a space, then the words. Write whole seconds only. Drop caption numbers, WebVTT and SRT headers, `-->` ranges, styling tags and blank lines.
 
@@ -77,7 +88,15 @@ Do not write to the graph any other way, even if you can. Never open, read or pr
    A line that does not start with a time is kept in the file but is never a caption line: no read, search or passage finds it.
 4. **Store them.** Pass `language` (such as `en`) and `trackKind` (`manual` or `auto`) when you know them.
 
+   For scheduled and event runs (and any full-length transcript), keep captions off the command line by writing the JSON payload to an owner-only (`chmod 600`, non-symlink) file inside `$SCRATCH_DIR` and passing `--input-file` (do not combine `--input-file` with a positional JSON argument):
+
+   ```sh
+   streams-kit transcript_store --input-file "$SCRATCH_DIR/transcript.json"
    ```
+
+   With neither `--input-file` nor a positional JSON argument, `transcript_store` reads the single JSON object from standard input (`stdin`). For short interactive calls, a positional JSON argument also works:
+
+   ```sh
    npx -y @warmhub/streams-kit@latest transcript_store '{"savedItem":"resource/youtube/<id>","captions":"<the lines>","language":"en","trackKind":"auto"}'
    ```
 
@@ -164,6 +183,7 @@ Call `passages_list` for each saved item you worked on and tell the person, in a
 - **Scheduled runs require explicit standing permission.** Obtaining external video captions always needs a route the person allowed. Cutting verbatim `Passage` records from already-stored text on a schedule requires the person's explicit standing instruction (`schedule-passages` or `everything`) and a per-run item cap.
 - **Never retry a refusal by another route.** Fix the request once, or stop and report it.
 - **Never leave temporary caption files behind or send them to `~/.Trash`.** Use `scratch.mjs` so private caption scratch directories are created in a sandbox-writable path and deleted via bounded Node `fs.rm` on success and failure, without `trash` or `rm`.
+- **Never wrap `yt-dlp` in an inline `node -e` / `spawnSync` command.** Allocate a managed directory with `node scratch.mjs create`, invoke `yt-dlp` directly, and clean up with `node scratch.mjs cleanup "$SCRATCH_DIR"`.
 
 ## If something goes wrong
 
