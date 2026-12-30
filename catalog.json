@@ -89,14 +89,14 @@
     },
     {
       "name": "streams-passages",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "minimumKit": "0.7.4",
       "source": "warmhub-labs/streams-skills/skills/streams-passages",
       "scope": "repo:read,repo:write",
       "group": "core",
       "install": "npx skills add warmhub-labs/streams-skills -g --skill streams-passages",
       "files": {
-        "SKILL.md": "6a149a887b868623a81a05c3c4b56a1984275417f0144a1d7002402db9f681c0",
+        "SKILL.md": "e51577df585276f7a6c190403b78e76222decc69517e6c35335111e506bfb905",
         "scratch.mjs": "19b3314bd6040e28db77a6f181aed8ab18c022ad87ad4b0eeea94bfca16ca609",
         "check-recent.mjs": "819bc5745234f2fa5c0c8b08a81bb910e25d8507f04c194ad910b0395279627f"
       }
@@ -478,7 +478,7 @@
     "skills/streams-primer-keeper/SKILL.md": "e82b609973cc6376443f19a2acd53d6798446ebd7143aff444d95ff4c7d314ac",
     "skills/streams-composite-summarizer/SKILL.md": "a47d18c8aefe797625ccb1049a05bbdf12f122375c9f3bf67384c03f19d4788c",
     "skills/streams-composite-summarizer/kit-profile.json": "2f54c337748374fde7e2c55e63cdb15a82108c36102c2a38090370f1ba92b930",
-    "skills/streams-passages/SKILL.md": "6a149a887b868623a81a05c3c4b56a1984275417f0144a1d7002402db9f681c0",
+    "skills/streams-passages/SKILL.md": "e51577df585276f7a6c190403b78e76222decc69517e6c35335111e506bfb905",
     "skills/streams-passages/scratch.mjs": "19b3314bd6040e28db77a6f181aed8ab18c022ad87ad4b0eeea94bfca16ca609",
     "skills/streams-passages/check-recent.mjs": "819bc5745234f2fa5c0c8b08a81bb910e25d8507f04c194ad910b0395279627f",
     "skills/streams-claim-extraction/SKILL.md": "7ce03346ca7044e77de2a16a794947ee763468dc27c133ef0cb105824e6689a8",
