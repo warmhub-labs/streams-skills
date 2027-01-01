@@ -28,18 +28,206 @@ function isKitRefusal(error) {
   );
 }
 
+const EFFECT_V3_TYPE_ID = Symbol.for("effect/Effect");
+
+function isUnevaluatedEffect(value) {
+  return (
+    value !== null &&
+    (typeof value === "object" || typeof value === "function") &&
+    ("~effect/Effect" in value || EFFECT_V3_TYPE_ID in value)
+  );
+}
+
+function isProgrammingOrContractError(error) {
+  if (
+    error instanceof TypeError ||
+    error instanceof ReferenceError ||
+    error instanceof SyntaxError ||
+    error instanceof RangeError
+  ) {
+    return true;
+  }
+  if (error !== null && typeof error === "object") {
+    if (
+      error._tag === "KitInvalidCallbackError" ||
+      error.name === "KitInvalidCallbackError" ||
+      error.code === "invalid_kit_callback" ||
+      error.code === "unevaluated_effect_reader" ||
+      error.code === "invalid_coverage_reader"
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // Keep in sync with summaryCoverageEffect in summaries.ts.
-// Check visible summary coverage via an inspect reader. Rethrows KitRefusal
-// (including ontology-mismatch) so callers never swallow rule refusals; maps
-// non-refusal failures and unavailable reads to "unknown" without private data.
+// Check visible summary coverage via an async/Promise inspect reader. Rethrows
+// KitRefusal (including ontology-mismatch) and programming/contract errors
+// (including unevaluated Effect readers, TypeError, ReferenceError, SyntaxError,
+// RangeError, and KitInvalidCallbackError) so callers never swallow defects or
+// rule refusals; maps operational/read failures and unavailable reads to
+// "unknown" without private data.
 export async function checkSummaryCoverage(inspectItem, resource) {
+  if (typeof inspectItem !== "function") {
+    throw Object.assign(
+      new TypeError("checkSummaryCoverage requires an async/Promise inspectItem function."),
+      { stage: "coverage", code: "invalid_coverage_reader" }
+    );
+  }
   if (typeof resource !== "string" || resource.trim() === "") return "unknown";
   try {
-    return summaryCoverageFromInspect(await inspectItem(resource));
+    const detail = await inspectItem(resource);
+    if (isUnevaluatedEffect(detail)) {
+      throw Object.assign(
+        new TypeError(
+          "checkSummaryCoverage received an unevaluated Effect instead of an inspect result. Use summaryCoverageEffect inside runKit for Effect readers, or pass an async/Promise inspectItem function."
+        ),
+        { stage: "coverage", code: "unevaluated_effect_reader" }
+      );
+    }
+    return summaryCoverageFromInspect(detail);
   } catch (error) {
-    if (isKitRefusal(error)) throw error;
+    if (isKitRefusal(error) || isProgrammingOrContractError(error)) throw error;
     return "unknown";
   }
+}
+
+const VALID_COMPLETENESS = new Set(["whole", "cut-short", "not-recorded"]);
+const KNOWN_COVERAGE = new Set(["missing", "visible"]);
+const ALL_COVERAGE = new Set(["missing", "visible", "unknown"]);
+
+// Validate and project selected summary batch items for split chunk handoffs.
+// Preserves exact item order and known coverage ("missing" | "visible") from
+// the validated batch so child workers never re-select or re-check coverage.
+// Rejects absent or invalid coverage when requireKnownCoverage is true (default).
+export function projectSummaryChunk(items, options = {}) {
+  const { requireKnownCoverage = true } = options ?? {};
+  if (!Array.isArray(items)) {
+    throw Object.assign(new TypeError("Invalid summary chunk items"), {
+      stage: "handoff",
+      code: "invalid_chunk_items",
+    });
+  }
+  const seen = new Set();
+  const projected = [];
+  for (const item of items) {
+    if (item === null || typeof item !== "object" || Array.isArray(item)) {
+      throw Object.assign(new TypeError("Invalid summary chunk item"), {
+        stage: "handoff",
+        code: "invalid_chunk_item",
+      });
+    }
+    if (typeof item.resource !== "string" || item.resource.trim() === "") {
+      throw Object.assign(new TypeError("Invalid summary chunk item resource"), {
+        stage: "handoff",
+        code: "invalid_chunk_item",
+      });
+    }
+    if (seen.has(item.resource)) {
+      throw Object.assign(new TypeError("Duplicate summary chunk item resource"), {
+        stage: "handoff",
+        code: "duplicate_chunk_item",
+      });
+    }
+    seen.add(item.resource);
+
+    let coverage = item.coverage;
+    if (requireKnownCoverage) {
+      if (typeof coverage !== "string" || !KNOWN_COVERAGE.has(coverage)) {
+        throw Object.assign(new TypeError("Summary chunk item must carry known coverage (missing or visible)"), {
+          stage: "handoff",
+          code: "invalid_item_coverage",
+        });
+      }
+    } else if (coverage === undefined) {
+      coverage = "unknown";
+    } else if (typeof coverage !== "string" || !ALL_COVERAGE.has(coverage)) {
+      throw Object.assign(new TypeError("Invalid summary chunk item coverage"), {
+        stage: "handoff",
+        code: "invalid_item_coverage",
+      });
+    }
+
+    if (item.completeness !== undefined && (typeof item.completeness !== "string" || !VALID_COMPLETENESS.has(item.completeness))) {
+      throw Object.assign(new TypeError("Invalid summary chunk item completeness"), {
+        stage: "handoff",
+        code: "invalid_chunk_item",
+      });
+    }
+
+    const untrusted = item.untrusted;
+    if (
+      untrusted === null ||
+      typeof untrusted !== "object" ||
+      Array.isArray(untrusted) ||
+      typeof untrusted.file !== "string" ||
+      untrusted.file.trim() === "" ||
+      !Number.isInteger(untrusted.bytes) ||
+      untrusted.bytes < 0 ||
+      !Number.isInteger(untrusted.characters) ||
+      untrusted.characters < 0
+    ) {
+      throw Object.assign(new TypeError("Invalid summary chunk item untrusted file descriptor"), {
+        stage: "handoff",
+        code: "invalid_chunk_item",
+      });
+    }
+
+    const next = {
+      resource: item.resource,
+      coverage,
+      untrusted: {
+        file: untrusted.file,
+        bytes: untrusted.bytes,
+        characters: untrusted.characters,
+      },
+    };
+    if (typeof item.representation === "string" && item.representation.trim() !== "") {
+      next.representation = item.representation;
+    }
+    if (item.completeness !== undefined) {
+      next.completeness = item.completeness;
+    }
+    if (typeof item.savedAt === "string" && item.savedAt.trim() !== "") {
+      next.savedAt = item.savedAt;
+    }
+    if (typeof item.moreThanStored === "boolean") {
+      next.moreThanStored = item.moreThanStored;
+    }
+    if (item.readAgain === true) {
+      next.readAgain = true;
+    }
+    if (typeof item.beginsWithStoredText === "boolean") {
+      next.beginsWithStoredText = item.beginsWithStoredText;
+    }
+    projected.push(next);
+  }
+  return projected;
+}
+
+// Split a validated summary batch into ordered chunks using projectSummaryChunk,
+// keeping one claim, the daily cap, no refill, and no child re-selection intact.
+export function splitSummaryBatch(batch, options = {}) {
+  if (batch === null || typeof batch !== "object" || Array.isArray(batch) || !Array.isArray(batch.items)) {
+    throw Object.assign(new TypeError("Invalid summary batch"), {
+      stage: "handoff",
+      code: "invalid_chunk_items",
+    });
+  }
+  const { chunkSize, requireKnownCoverage = true } = options ?? {};
+  if (!Number.isInteger(chunkSize) || chunkSize < 1) {
+    throw Object.assign(new TypeError("Invalid summary chunkSize"), {
+      stage: "handoff",
+      code: "invalid_chunk_size",
+    });
+  }
+  const projected = projectSummaryChunk(batch.items, { requireKnownCoverage });
+  const chunks = [];
+  for (let start = 0; start < projected.length; start += chunkSize) {
+    chunks.push(projected.slice(start, start + chunkSize));
+  }
+  return chunks;
 }
 
 const SKIP_REASON_KEY_RE = /^[a-z][a-z0-9_]{0,39}$/;
